@@ -42,6 +42,7 @@ public namespace underlayer_content {
         #html {
             <div class="journey-shell" id="ul-journey" data-course="" data-concept="" data-minutes="" data-difficulty="" data-prereq="" hidden>
                 <div class="journey-arrival" id="ul-journey-arrival">
+                    <h1 class="journey-title" id="ul-journey-title">Lesson</h1>
                     <p class="journey-aim" id="ul-journey-aim">In this step you will be able to work through this lesson one idea at a time.</p>
                     <p class="journey-arrival-meta" id="ul-journey-meta" hidden></p>
                     <div class="journey-energy" id="ul-journey-energy" role="group" aria-label="How are you feeling?">
@@ -72,9 +73,15 @@ public namespace underlayer_content {
                 </div>
                 <div class="journey-retrieve" id="ul-journey-retrieve" hidden>
                     <p class="journey-retrieve-ask" id="ul-journey-ask"></p>
+                    <label class="journey-recall-label" for="ul-journey-recall">Your answer, in your own words</label>
+                    <input type="text" class="journey-recall-input" id="ul-journey-recall" maxlength="300" autocomplete="off" placeholder="Put it in your own words..." />
+                    <button type="button" class="journey-btn journey-recall-submit" id="ul-journey-recall-submit" aria-label="Submit your answer to this recall question">I had it</button>
                     <button type="button" class="journey-btn journey-reveal" id="ul-journey-reveal" aria-label="Reveal the answer to this recall question">I'm stuck - show me</button>
                     <p class="journey-retrieve-answer" id="ul-journey-answer" aria-live="polite" hidden></p>
                     <p class="journey-retrieve-ask journey-ask-earlier" id="ul-journey-ask-earlier" hidden></p>
+                    <label class="journey-recall-label" for="ul-journey-recall-earlier" id="ul-journey-recall-label-earlier" hidden>From earlier, in your own words</label>
+                    <input type="text" class="journey-recall-input" id="ul-journey-recall-earlier" maxlength="300" autocomplete="off" placeholder="What did it mean?" hidden />
+                    <button type="button" class="journey-btn journey-recall-submit" id="ul-journey-recall-submit-earlier" aria-label="Submit your answer to the earlier recall question" hidden>I had it</button>
                     <button type="button" class="journey-btn journey-reveal" id="ul-journey-reveal-earlier" aria-label="Reveal the answer to the earlier recall question" hidden>I'm stuck - show me</button>
                     <p class="journey-retrieve-answer" id="ul-journey-answer-earlier" aria-live="polite" hidden></p>
                 </div>
@@ -116,14 +123,20 @@ public namespace underlayer_content {
     // toggled dark mode met unreadable panels. There are no lesson-only
     // tokens: --primary is 11 100% 60% in both themes, and --card / --foreground
     // / --muted-foreground flip together.
+    // The base lesson override below outranks a lesson's own .correct/.wrong
+    // rules, so the verdict is restated at the same specificity: a wrong guess
+    // must still show the right answer visually.
     public func render_journey_css(page : &mut HtmlPage) {
         #css {
             .journey-shell { max-width: 68ch; margin: 1.5rem auto 2.5rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: hsl(var(--foreground)); }
             .journey-shell [hidden] { display: none !important; }
             html .lesson:not(.high-contrast) .unit, html .lesson:not(.high-contrast) .quiz-option, html .lesson:not(.high-contrast) .fill-blank, html .lesson:not(.high-contrast) .fill-check-btn, html .lesson:not(.high-contrast) .exercise-option, html .lesson:not(.high-contrast) .tf-option, html .lesson:not(.high-contrast) .recognize-option, html .lesson:not(.high-contrast) th, html .lesson:not(.high-contrast) code, html .lesson:not(.high-contrast) .toc, html .lesson:not(.high-contrast) .shortcuts-dialog { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
             html .lesson:not(.high-contrast) .unit { border-left-color: hsl(var(--primary)); }
+            html .lesson:not(.high-contrast) .quiz-option.correct { background: hsl(var(--primary) / 14%); border-color: hsl(var(--primary)); color: hsl(var(--foreground)); }
+            html .lesson:not(.high-contrast) .quiz-option.wrong { background: hsl(var(--destructive) / 12%); border-color: hsl(var(--destructive)); color: hsl(var(--foreground)); }
             .journey-arrival { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; text-align: center; color: hsl(var(--foreground)); }
-            .journey-aim { font-size: 1.15rem; margin: 0 0 0.75rem; max-width: 68ch; margin-left: auto; margin-right: auto; line-height: 1.6; }
+            .journey-title { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.75rem; color: hsl(var(--foreground)); }
+            .journey-aim { font-size: 1.05rem; color: hsl(var(--foreground)); margin: 0 0 0.75rem; max-width: 68ch; margin-left: auto; margin-right: auto; line-height: 1.6; }
             .journey-arrival-meta { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0 0 1.25rem; }
             .journey-energy { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; align-items: center; margin: 0 0 0.75rem; }
             .journey-energy-label { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-right: 0.25rem; }
@@ -146,8 +159,21 @@ public namespace underlayer_content {
             .journey-words { display: block; margin-top: 0.35rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .journey-retrieve { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); color: hsl(var(--foreground)); }
             .journey-retrieve-ask { margin: 0 0 0.75rem; font-size: 1rem; }
+            .journey-recall-label { display: block; font-size: 0.85rem; font-weight: 600; color: hsl(var(--muted-foreground)); margin: 0 0 0.35rem; }
+            .journey-recall-input { display: block; width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; margin: 0 0 0.5rem; border: 1px solid hsl(var(--border)); border-radius: 6px; font: inherit; font-size: 1rem; background: hsl(var(--card)); color: hsl(var(--foreground)); }
+            .journey-recall-submit { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
             .journey-ask-earlier { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid hsl(var(--border)); }
             .journey-retrieve-answer { margin: 0.75rem 0 0; font-size: 1rem; color: hsl(var(--muted-foreground)); }
+            /* The "Was this helpful?" row is authored in each lesson with
+               light-only literals. These overrides ride on the one journey
+               stylesheet so the widget is readable in the dark theme on all
+               398 lessons without editing each lesson source. */
+            .feedback-rating { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+            .feedback-rating span { color: hsl(var(--muted-foreground)); }
+            .feedback-btn { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+            .feedback-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
+            .feedback-btn.selected { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+            .feedback-thanks { color: hsl(var(--primary)); }
             .journey-action-feedback { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 1rem; }
             .journey-deep .journey-action-feedback { display: none !important; }
             .journey-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border)); }

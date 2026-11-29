@@ -99,7 +99,7 @@ public namespace underlayer_web {
                 <header class="page-head">
                     <h1>All courses</h1>
                     <p class="lede">Find the course you need, or follow one ordered route from the first lesson. Every count on this page comes from the manifests.</p>
-                    <p class="tally">{tally}</p>
+                    <p class="tally" id="catalogue-tally">{tally}</p>
                     <p class="courses-actions"><a class="btn btn-primary" href={start}>Start at step 1</a> <a class="text-link" href="/learning-path">See the ordered path</a></p>
                     <div class="budget-control" role="group" aria-label="Choose a time budget">
                         <span>How much time have you got?</span>
@@ -116,7 +116,6 @@ public namespace underlayer_web {
                         <input id="course-search" class="course-search" type="search" placeholder="Search by name or topic" autocomplete="off" />
                         <div class="course-filters" role="group" aria-label="Filter by level">
                             <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">All</button>
-                            <button type="button" class="filter-chip" data-filter="beginner" aria-pressed="false">Beginner</button>
                             <button type="button" class="filter-chip" data-filter="intermediate" aria-pressed="false">Intermediate</button>
                             <button type="button" class="filter-chip" data-filter="advanced" aria-pressed="false">Advanced</button>
                         </div>
@@ -125,6 +124,7 @@ public namespace underlayer_web {
                     <div class="course-grid" id="course-grid">
                         {render_all_cards(&catalog, page, budget)}
                     </div>
+                    <p class="course-empty" id="course-empty" role="status" aria-live="polite" hidden>No courses match this search or filter. Clear the filter to see the whole catalogue.</p>
                 </section>
             </main>
         }

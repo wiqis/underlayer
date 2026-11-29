@@ -193,15 +193,21 @@ public namespace underlayer_content {
                     });
             };
 
+            // A browser session is an HttpOnly cookie, not a localStorage
+            // token. Asking /api/auth/me only when a local token exists made a
+            // cookie-only sign-in look anonymous forever. Probe unconditionally
+            // with same-origin credentials; the server's resolve_session_token
+            // prefers a Bearer header but falls back to the cookie. Backend-
+            // optional pages simply get a 401/transport error and paint
+            // "Sign in", exactly as before.
             window.__ulLoadIdentity = function() {
-                if (window.__ulToken().length === 0) {
-                    window.__ulPaintIdentity(null);
-                    return;
-                }
-                fetch('/api/auth/me', { headers: window.__ulHeaders() })
-                    .then(function(r) { return r.json(); })
+                fetch('/api/auth/me', { credentials: 'same-origin', headers: window.__ulHeaders() })
+                    .then(function(r) {
+                        if (!r.ok) { return null; }
+                        return r.json();
+                    })
                     .then(function(d) {
-                        if (d && d.error) { window.__ulPaintIdentity(null); return; }
+                        if (!d || d.error) { window.__ulPaintIdentity(null); return; }
                         window.__ulPaintIdentity(d);
                     })
                     .catch(function() { window.__ulPaintIdentity(null); });

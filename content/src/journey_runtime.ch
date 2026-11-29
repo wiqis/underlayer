@@ -189,6 +189,14 @@ public namespace underlayer_content {
                     var aim0 = jqTrim(first.getAttribute('data-aim') || '');
                     if(aim0.length > 0) { arrival.textContent = aim0; }
                 }
+                // The authored h1 is hidden while the journey is active, so
+                // give the arrival screen its own heading for screen readers.
+                var jqTitleEl = jqEl('ul-journey-title');
+                var authoredTitle = document.querySelector('.lesson h1');
+                if(jqTitleEl && authoredTitle) {
+                    var heading = jqTrim(jqText(authoredTitle));
+                    if(heading.length > 0) { jqTitleEl.textContent = heading; }
+                }
                 jqHideIntro(true);
                 root.hidden = false;
                 var savedStep = parseInt(jqGet(jqKey('step')), 10);

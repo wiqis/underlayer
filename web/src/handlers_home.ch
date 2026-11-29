@@ -64,9 +64,9 @@ public namespace underlayer_web {
 
             <main class="container home-main" id="main-content">
                 <section class="home-next" aria-labelledby="home-next-heading">
-                    <h2 id="home-next-heading">Your next lesson</h2>
+                    <h2 id="home-next-heading">Start here</h2>
                     <article class="home-course-card">
-                        <h3 id="home-course-title">Loading the first course…</h3>
+                        <h3 id="home-course-title">Your first lesson</h3>
                         <p class="home-course-meta" id="home-course-meta"></p>
                         <a id="home-course-cta" class="home-course-link" href={start}>Open the first lesson</a>
                     </article>

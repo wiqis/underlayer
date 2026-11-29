@@ -106,6 +106,17 @@ public namespace underlayer_web {
 
             function loadHomeCourses() {
                 homePaintCta();
+                // The default copy is for a first-time visitor. A resolved
+                // cookie session turns it into "Your next lesson" without
+                // making the anonymous page claim progress they do not have.
+                fetch('/api/auth/me', { credentials: 'same-origin' })
+                    .then(function(r) { if(!r.ok) { return null; } return r.json(); })
+                    .then(function(d) {
+                        if(d && !d.error) {
+                            var h = document.getElementById('home-next-heading');
+                            if(h) { h.textContent = 'Your next lesson'; }
+                        }
+                    }).catch(function() { });
                 fetch('/api/courses').then(function(r) { return r.json(); }).then(function(courses) {
                     if(!courses || courses.length === 0) { return; }
                     var featured = courses[0];

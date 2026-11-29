@@ -5,32 +5,13 @@ using underlayer_db::DbClient
 
 public namespace underlayer_web {
 
+    // One identity answer for every profile read/write. This delegates to the
+    // shared resolver in handlers_auth.ch: Bearer first, HttpOnly cookie
+    // fallback, and a malformed Authorization header reads as signed out. The
+    // old local copy read ONLY the bearer header, so a browser cookie session
+    // got 401 on every profile call. Do not weaken has_session to "fix" this.
     private func get_learner_id_from_token(db : *DbClient, req : &http::Request) : string {
-        var auth_opt = req.headers.get("Authorization")
-        if(auth_opt is std::Option.None) { return string() }
-        var Some(auth_header) = auth_opt else return string()
-        if(auth_header.size() < 8) { return string() }
-        var ok = auth_header.at(0) == 'B' && auth_header.at(1) == 'e' && auth_header.at(2) == 'a' && auth_header.at(3) == 'r' && auth_header.at(4) == 'e' && auth_header.at(5) == 'r' && auth_header.at(6) == ' '
-        if(!ok) { return string() }
-        var token = string()
-        var ti : size_t = 7
-        while(ti < auth_header.size()) { token.append(auth_header.at(ti)); ti = ti + 1 }
-        var token_view = token.to_view()
-        var token_hash = underlayer_core::sha256_hex(&token_view)
-        var sql = string("SELECT learner_id FROM auth_sessions WHERE token_hash = '")
-        sql.append_string(&token_hash)
-        sql.append_view("' AND expires_at > ")
-        var now = underlayer_core::int_to_string(underlayer_core::current_timestamp())
-        sql.append_view(now.to_view())
-        sql.append_view(" LIMIT 1")
-        var result = underlayer_db::query_sql(db, &raw sql)
-        if(result.rows.size() > 0) {
-            var row = result.rows.at_ref(0)
-            if(row.vals.size() > 0) {
-                return row.vals.at_ref(0).copy()
-            }
-        }
-        return string()
+        return auth_get_learner_id(db, req)
     }
 
     public func handle_get_profile(db : *DbClient, req : &http::Request) : http::Response {

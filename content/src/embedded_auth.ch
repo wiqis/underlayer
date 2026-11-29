@@ -127,7 +127,15 @@ public namespace underlayer_content {
                 };
 
                 var loaded = false;
+                var dialogTimer = null;
+                function showDialogFallback() {
+                    if (dialogTimer) { clearTimeout(dialogTimer); dialogTimer = null; }
+                    frameHost.hidden = true;
+                    if (fallback) { fallback.hidden = false; }
+                    status.hidden = true;
+                }
                 function loadFrame() {
+                    if (dialogTimer) { clearTimeout(dialogTimer); dialogTimer = null; }
                     if (fallback) { fallback.hidden = true; }
                     frameHost.hidden = true;
                     status.hidden = false;
@@ -135,11 +143,20 @@ public namespace underlayer_content {
                     window.__ulAuthProbe(account, function (ok) {
                         status.hidden = true;
                         if (ok) {
-                            if (!loaded) { frame.setAttribute('src', account + '/login?next=close'); loaded = true; }
+                            if (!loaded) {
+                                frame.setAttribute('src', account + '/login?next=close');
+                                loaded = true;
+                            }
+                            // The frame cannot report a CSP refusal to its
+                            // parent. After a bounded wait with no sign-in
+                            // message, reveal the fallback. Do NOT hide the
+                            // frame here: a slow learner may still be typing.
+                            dialogTimer = setTimeout(function () {
+                                if (dialog.open && !frameHost.hidden && fallback) { fallback.hidden = false; }
+                            }, 5000);
                             frameHost.hidden = false;
                         } else {
-                            frameHost.hidden = true;
-                            if (fallback) { fallback.hidden = false; }
+                            showDialogFallback();
                         }
                     });
                 }
@@ -196,6 +213,7 @@ public namespace underlayer_content {
                     // Only the account service may claim a successful sign-in.
                     if (event.origin !== account) { return; }
                     if (event.data && event.data.type === 'login_success') {
+                        if (dialogTimer) { clearTimeout(dialogTimer); dialogTimer = null; }
                         if (dialog.open) { dialog.close(); }
                         window.__ulCompleteSignIn(function () {
                             var next = window.__ulNextPath ? window.__ulNextPath() : '';
@@ -242,8 +260,8 @@ public namespace underlayer_content {
                         allow="publickey-credentials-get"
                     ></iframe>
                     <div id="ul-auth-fallback-template" hidden>
-                        <p class="ul-auth-fallback-text">Sign-in is temporarily unavailable — you can keep learning; progress is saved on this device.</p>
-                        <button type="button" class="ul-auth-retry">Retry</button>
+                        <p class="ul-auth-fallback-text">The account sign-in page could not be displayed in this browser. You can keep learning — progress is saved on this device.</p>
+                        <button type="button" class="ul-auth-retry">Retry sign-in</button>
                     </div>
                     <div class="wq-foot">One Wiqis account signs you in to every app. <a href="/">Back to Underlayer</a></div>
                 </div>
@@ -301,10 +319,12 @@ public namespace underlayer_content {
             // The static page has no dialog config; the account origin comes
             // from the iframe's own absolute src, captured before probing.
             var ulStageAccount = '';
+            var ulStageTimer = null;
 
             window.addEventListener('message', function (event) {
                 if (!ulStageAccount || event.origin !== ulStageAccount) { return; }
                 if (event.data && event.data.type === 'login_success') {
+                    if (ulStageTimer) { clearTimeout(ulStageTimer); ulStageTimer = null; }
                     window.__ulCompleteSignIn(function () { window.location.href = '/'; });
                 }
             });
@@ -319,7 +339,21 @@ public namespace underlayer_content {
                 // Stop the frame before it can paint a connection-error page.
                 frame.setAttribute('src', 'about:blank');
                 var panel = null;
+                // A reachability probe cannot see the account service's
+                // frame-ancestors CSP: it answers 200 to the fetch, then the
+                // browser renders a blank "sad tab" frame. A blocked frame is
+                // cross-origin, so its document cannot be inspected from here.
+                // If no sign-in message has arrived in a bounded window, show
+                // the calm fallback; Retry restores the frame for a slow or
+                // working sign-in. This is honest about what the page can know.
+                function watchFrame() {
+                    if (ulStageTimer) { clearTimeout(ulStageTimer); }
+                    ulStageTimer = setTimeout(function () {
+                        if (!frame.hidden) { showFallback(); }
+                    }, 5000);
+                }
                 function showFallback() {
+                    if (ulStageTimer) { clearTimeout(ulStageTimer); ulStageTimer = null; }
                     frame.hidden = true;
                     if (panel) { panel.hidden = false; return; }
                     panel = template.cloneNode(true);
@@ -331,7 +365,7 @@ public namespace underlayer_content {
                         retry.addEventListener('click', function () {
                             panel.hidden = true;
                             window.__ulAuthProbe(ulStageAccount, function (ok) {
-                                if (ok) { frame.hidden = false; frame.setAttribute('src', original); }
+                                if (ok) { frame.hidden = false; frame.setAttribute('src', original); watchFrame(); }
                                 else { panel.hidden = false; }
                             });
                         });
@@ -339,7 +373,7 @@ public namespace underlayer_content {
                     frame.parentNode.appendChild(panel);
                 }
                 window.__ulAuthProbe(ulStageAccount, function (ok) {
-                    if (ok) { frame.setAttribute('src', original); }
+                    if (ok) { frame.setAttribute('src', original); watchFrame(); }
                     else { showFallback(); }
                 });
             }

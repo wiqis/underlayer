@@ -119,7 +119,7 @@ using underlayer_models::Course
                         <span class="meta-item">Licence: <strong id="meta-license">not recorded</strong></span>
                         <span class="meta-item">Verified: <strong id="meta-verified">not recorded</strong></span>
                         <span class="meta-item">Author: <strong id="meta-author">not recorded</strong></span>
-                        <span class="meta-item" id="meta-limits-wrap" hidden>Limits: <span id="meta-limits"></span></span>
+                        <span class="meta-item" id="meta-limits-wrap" hidden>Verification notes: <span id="meta-limits"></span></span>
                     </div>
                     <div class="course-actions">
                         <a class="btn-start" id="start-btn" href="#module-list">Start learning</a>
@@ -133,9 +133,9 @@ using underlayer_models::Course
                          data-prereq-source={prereq_source}
                          data-total-minutes={minutes_str}>
                     <h2>Before you start</h2>
-                    <p class="prereq-lead">Read these first, in this order. Each one states the mastery this course expects.</p>
+                    <p class="prereq-lead" id="prereq-lead" hidden>Read these first, in this order. Each one states the mastery this course expects.</p>
                     <ol class="prereq-list" id="prereq-list"></ol>
-                    <p class="prereq-status" id="prereq-status" aria-live="polite">Sign in to see whether you meet these prerequisites.</p>
+                    <p class="prereq-status" id="prereq-status" aria-live="polite" hidden><a href="/sign-in" data-auth-open>Sign in</a> to see whether you meet these prerequisites.</p>
                     <p class="course-time">Estimated reading time: <strong>{minutes_str} minutes</strong> across {concept_count} concepts. Every concept carries its own estimate in the list below; these are reading estimates, not a timed test.</p>
                     <p class="enrol-state" id="enrol-state" aria-live="polite">Checking enrolment…</p>
                 </section>
@@ -160,6 +160,8 @@ using underlayer_models::Course
             .course-metadata { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.75rem 0; }
             .course-metadata .meta-item { font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .course-metadata strong { color: hsl(var(--foreground)); font-weight: 600; }
+            .btn-start { display: inline-block; padding: 0.7rem 1.3rem; border-radius: 8px; border: 1px solid hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font: inherit; font-size: 0.95rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+            .btn-start:hover { filter: brightness(1.06); text-decoration: none; }
             .course-prereqs { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
             .course-prereqs h2 { font-size: 1.15rem; margin: 0 0 0.5rem 0; }
             .prereq-lead, .prereq-status, .course-time, .enrol-state { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0.5rem 0; }
@@ -189,8 +191,12 @@ using underlayer_models::Course
                 var prereqList = document.getElementById('prereq-list');
                 if (prereqSection && prereqList) {
                     var deps = (prereqSection.getAttribute('data-dependencies') || '').split('|').filter(function(x) { return x.length > 0; });
+                    var prereqLead = document.getElementById('prereq-lead');
                     if (deps.length === 0) {
                         prereqList.appendChild(document.createTextNode('This course declares no prerequisites — you can start anywhere.'));
+                        if (prereqLead) { prereqLead.hidden = true; }
+                    } else if (prereqLead) {
+                        prereqLead.hidden = false;
                     }
                     for (var d = 0; d < deps.length; d++) {
                         var item = document.createElement('li');
@@ -229,7 +235,18 @@ using underlayer_models::Course
                     if (enrol) {
                         fetch('/api/courses/' + encodeURIComponent(courseId) + '/can-enroll', { credentials: 'same-origin' })
                         .then(function(r) {
-                            if (r.status === 401) { enrol.textContent = 'Sign in to see whether this course is open to you.'; return null; }
+                            if (r.status === 401) {
+                                enrol.textContent = '';
+                                var signIn = document.createElement('a');
+                                signIn.href = '/sign-in';
+                                signIn.setAttribute('data-auth-open', 'true');
+                                signIn.textContent = 'Sign in';
+                                enrol.appendChild(signIn);
+                                enrol.appendChild(document.createTextNode(' to see whether this course is open to you.'));
+                                var statusLine = document.getElementById('prereq-status');
+                                if (statusLine) { statusLine.hidden = false; }
+                                return null;
+                            }
                             if (!r.ok) { throw new Error('http ' + r.status); }
                             return r.json();
                         }).then(function(d) {
@@ -264,7 +281,10 @@ using underlayer_models::Course
                     if(limitsEl && limitsWrap) {
                         var limits = course.limitations || [];
                         if(limits.length > 0) {
-                            limitsEl.textContent = limits.join('; ');
+                            // Internal notes and repo paths are for the authoring
+                            // record, not a learner-facing "Limits" pill. Say
+                            // what the reader can do with that fact instead.
+                            limitsEl.textContent = 'Scope notes are kept in the course authoring record; the lesson text states what each claim covers.';
                             limitsWrap.hidden = false;
                         }
                     }

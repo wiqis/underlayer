@@ -232,9 +232,12 @@ indexes, every per-file SHA-256, the archive SHA-256 and the named toolchain.
 
 ## 6. I5 — learner specimen packs (2026-11-27)
 
-Each of the 33 courses now has
-`courses/<id>/assets/samples/<id>-specimen.zip` and a sibling
-`<id>-specimen.json` index. The index records the archive SHA-256, every
+Each course now has `courses/<id>/assets/samples/<id>-specimen.zip` and a
+sibling `<id>-specimen.json` index. The original 33-course corpus is covered;
+`binread` and `front` were added to the repository afterwards by another
+package (with their own `SOURCES.md` and toolchain contracts — `binread`
+reader readelf 2.39, `front` CPython 3.12.2). On 2026-11-29 the checker
+reports **35/35** bundles. The index records the archive SHA-256, every
 member's size and SHA-256, the producer toolchain (`gcc 15.2.0`,
 `clang 21.1.8`, `readelf/binutils 2.46`), the verification date and an explicit
 `not_checked` list. Zip timestamps are fixed at 1980-01-01 so the archive hash
@@ -256,12 +259,12 @@ say so in the index — no specimen was fabricated for them.
 ### Verification
 
 ```
-tools/specimen_link_check.py --selftest                      -> 3/3 plants rejected
-tools/specimen_link_check.py --base http://localhost:9042 \
-    --workers 8                                             -> 0 failures
-  bundle manifests + checksums: 33/33
+tools/specimen_link_check.py --selftest   -> 8/8 (5 default + 3 contract plants)
+tools/specimen_link_check.py --base http://localhost:9042 --workers 8
+  bundle manifests + checksums: 35/35
   downloadable bundles: SKIPPED (no --download-base — see blocker below)
-tools/specimen_link_check.py --plant <fixture>              -> 2 failures (missing link + planted bad SHA)
+  SPECIMEN LINK CHECK 0 failure(s)
+tools/specimen_link_check.py --plant <fixture>  -> 2 failures (missing link + planted bad SHA)
 ```
 
 The checker verifies each zip against BOTH the recorded SHA-256 and the hash
@@ -360,8 +363,8 @@ Built `build/underlayer-i5c7d.exe` with the pinned compiler; served on `:9042`
 |---|---|
 | `GET /api/health` on :9042 | 200 |
 | `course_landing_contract.py --base :9042` | 33/33 parity, 0 uniform, 0 failures |
-| `specimen_link_check.py --base :9042 --workers 8` | 33/33 bundles, 0 failures (served-link assertion documented as blocked) |
-| `specimen_link_check.py --selftest` / `--plant` | 3/3 and 2 failures respectively |
+| `specimen_link_check.py --base :9042 --workers 8` | 35/35 bundles, 0 failures (served-link assertion documented as blocked; re-measured 2026-11-29 after two later courses were added) |
+| `specimen_link_check.py --selftest` / `--plant` | 8/8 and 2 failures respectively (contract plants added by the later package) |
 | 33 `verify_*.py` harnesses on :9000 | 27 PASS, 6 BLOCKED (pre-existing exe/img/isa/mem/rvat/sec) |
 | `journey_quality_check.py :9000 --all --workers 4` | 364 passed, 0 failed |
 | `theme_check.py :9042` | 56/56 (1 optional live-browser check skipped) |

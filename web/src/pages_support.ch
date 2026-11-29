@@ -21,6 +21,19 @@ public namespace underlayer_web {
             .ul-support-footer { max-width: 68ch; margin: 2rem auto 0; padding: 1rem 1rem 2rem; border-top: 1px solid hsl(var(--border, 0 0% 85%)); font-size: 0.85rem; line-height: 1.6; color: hsl(var(--muted-foreground, 0 0% 40%)); text-align: center; }
             .ul-support-footer a { color: hsl(217 91% 60%); }
         }
+        // The nav is rendered before the page content, so a footer emitted
+        // from it lands between the navbar and the hero. Move the one existing
+        // node to the end of the body; no markup is rebuilt or string-built.
+        #js {
+            (function() {
+                function moveFooter() {
+                    var footer = document.querySelector('.ul-support-footer');
+                    if(footer && document.body && document.body.lastElementChild !== footer) { document.body.appendChild(footer); }
+                }
+                if(document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', moveFooter); }
+                else { moveFooter(); }
+            })();
+        }
     }
 
     // GET /support — server-rendered support and contact channel.

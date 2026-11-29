@@ -250,6 +250,8 @@ public namespace underlayer_content {
                 jqBindClick('ul-journey-return', jqReturn);
                 jqBindClick('ul-journey-reveal', jqReveal);
                 jqBindClick('ul-journey-reveal-earlier', jqRevealEarlier);
+                jqBindClick('ul-journey-recall-submit', function() { jqRecallAnswered(false); });
+                jqBindClick('ul-journey-recall-submit-earlier', function() { jqRecallAnswered(true); });
                 var note = jqEl('ul-journey-note');
                 if(note) { note.addEventListener('input', jqOnNote); }
                 document.addEventListener('click', jqClickedAction, true);

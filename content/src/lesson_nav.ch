@@ -238,9 +238,15 @@ public namespace underlayer_content {
     // and the nav checker can still see them.
     func render_gated_nav_js(page : &mut HtmlPage) {
         #js {
-            window.__ulPaintGatedNav = function () {
-                var signedIn = false;
-                try { signedIn = !!(window.__ulToken && window.__ulToken()); } catch (e) { signedIn = false; }
+            window.__ulPaintGatedNav = function (identitySignedIn) {
+                // Before the identity probe answers, fall back to the local
+                // token. Once /api/auth/me has resolved (Bearer OR cookie), its
+                // answer is the single source of truth -- a cookie-only session
+                // must not keep the gated links hidden.
+                var signedIn = identitySignedIn;
+                if (typeof signedIn !== 'boolean') {
+                    try { signedIn = !!(window.__ulToken && window.__ulToken()); } catch (e) { signedIn = false; }
+                }
                 var gated = document.querySelectorAll('.nav-links a[data-gated]');
                 var i = 0;
                 while(i < gated.length) {
@@ -255,7 +261,8 @@ public namespace underlayer_content {
             if (typeof paint === 'function') {
                 window.__ulPaintIdentity = function (me) {
                     paint(me);
-                    window.__ulPaintGatedNav();
+                    var who = me ? (me.display_name || me.username || me.name || '') : '';
+                    window.__ulPaintGatedNav(who.length > 0);
                 };
             }
             document.addEventListener('DOMContentLoaded', function () { window.__ulPaintGatedNav(); });

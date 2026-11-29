@@ -25,6 +25,7 @@
 // have been the same six questions in a second place with its own stale copy
 // of the answers; the two lists answer the two questions that had none.
 using std::string
+using std::string_view
 using std::vector
 using underlayer_db::DbClient
 
@@ -67,6 +68,11 @@ public namespace underlayer_web {
         var depth_as_int = depth as int
         var breadth_as_int = breadth as int
         var cov = underlayer_learning::compute_course_coverage(&course_id, &states, total_concepts)
+        // A fresh account has no read concepts: showing 0.000% three times is a
+        // verdict on a learner who has not started, not information. Hide the
+        // derived bars until there is at least one read concept.
+        var score_class = string("journey-health-scores")
+        if(cov.concepts_started == 0) { score_class.append_view(string_view(" score-empty")) }
 
         var due_items = underlayer_repository::get_due_review_items(db, &learner_id, &course_id, 1000)
         var new_count = 0
@@ -85,6 +91,8 @@ public namespace underlayer_web {
         page.injectDefaultComponentsTheme()
         page.appendTitle(std::string_view("Dashboard — Underlayer"))
         render_dashboard_css(&mut page)
+        // The next-step panel is the conclusion; the counters below it are only
+        // the evidence for it. Priority rules live in web/src/next_step.ch.
         // THE ONBOARDING GATE (7.1.20).  A signed-in learner whose onboarding is
         // incomplete is sent to /onboarding.  __ulGate answers rather than
         // navigating, and THIS page is what acts on the answer -- see the note
@@ -101,29 +109,6 @@ public namespace underlayer_web {
                     <Text muted={true}>Where you are, and what to do next</Text>
                 </div>
 
-                // THE PAGE'S ACTUAL ANSWER, ABOVE THE EVIDENCE FOR IT.
-                //
-                // This dashboard's subtitle has always said "where you are, and
-                // what to do next" and then answered only the first half: four
-                // counters, three knowledge-health bars, a review-queue card.
-                // Those are the evidence. There was no conclusion anywhere on the
-                // page, so a learner who opened the dashboard and found 4%
-                // progress and three failing concepts had to do the arithmetic
-                // themselves about what to open next.
-                //
-                // What they could not do is the part that mattered: the platform
-                // HAD computed it. /api/weaknesses ranks concepts by accuracy and
-                // severity on every single answer, /api/weaknesses/alerts turns
-                // that into "this needs attention", and tools/integration_holes.py
-                // found that no page in the entire UI named either one. A learner
-                // who got five of six questions wrong on three concepts was told
-                // nothing at all.
-                //
-                // So the answer is now the first thing on the page, and the
-                // counters below it are what it is based on -- which is the order
-                // a reader can actually use. See web/src/next_step.ch for the
-                // priority rules, which are the content of this panel, and for why
-                // it ships `hidden` and stays hidden when there is nothing to say.
                 {render_next_step(&mut page)}
 
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
@@ -174,10 +159,6 @@ public namespace underlayer_web {
                     </Card>
                 </div>
 
-                // 5.1.20: the two recommendation endpoints existed with no
-                // consumer anywhere in the UI. This is one suggested action,
-                // built from what is due and from the learner's own session
-                // history, not a separate "recommendations" page.
                 <div style="margin-bottom: 2rem;">
                     <Card>
                         <CardHeader>
@@ -202,20 +183,23 @@ public namespace underlayer_web {
                                 <Progress value={cov.progress_percentage} max={100} variant="success" />
                                 <Caption>{cov.concepts_started} of {cov.concepts_total} concepts read</Caption>
                             </div>
-                            <div style="margin-bottom: 1rem;">
-                                <Text>Mastery (of what you have read)</Text>
-                                <Progress value={cov.mastery_percentage} max={100} variant="info" />
-                                <Caption>{cov.mastery_percentage}% learned</Caption>
-                            </div>
-                            <div style="margin-bottom: 1rem;">
-                                <Text>Depth Score</Text>
-                                <Progress value={depth_as_int} max={100} variant="info" />
-                                <Caption>{depth}% understanding</Caption>
-                            </div>
-                            <div>
-                                <Text>Breadth Score</Text>
-                                <Progress value={breadth_as_int} max={100} variant="accent" />
-                                <Caption>{breadth}% coverage</Caption>
+                            <div class={score_class}>
+                                <p class="score-empty-note">Open a lesson and these three measures will appear here.</p>
+                                <div class="score-row" style="margin-bottom: 1rem;">
+                                    <Text>Mastery (of what you have read)</Text>
+                                    <Progress value={cov.mastery_percentage} max={100} variant="info" />
+                                    <Caption>{cov.mastery_percentage}% learned</Caption>
+                                </div>
+                                <div class="score-row" style="margin-bottom: 1rem;">
+                                    <Text>Depth Score</Text>
+                                    <Progress value={depth_as_int} max={100} variant="info" />
+                                    <Caption>{depth}% understanding</Caption>
+                                </div>
+                                <div class="score-row">
+                                    <Text>Breadth Score</Text>
+                                    <Progress value={breadth_as_int} max={100} variant="accent" />
+                                    <Caption>{breadth}% coverage</Caption>
+                                </div>
                             </div>
                         </CardBody>
                     </Card>
@@ -245,6 +229,8 @@ public namespace underlayer_web {
             <button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑ Top</button>
         }
 
+        // One suggested action from what is due and the learner's own session
+        // history (5.1.20) - not a separate "recommendations" page.
         render_dashboard_js(&mut page)
 
         var html_out = page.toString()

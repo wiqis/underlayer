@@ -11,6 +11,44 @@ public namespace underlayer_content {
 
     public func render_journey_actions_js(page : &mut HtmlPage) {
         #js {
+            // Lessons author their own checkQuiz, which disables every option
+            // on the first click. This is the one journey-level replacement:
+            // it runs after the lesson script, keeps the options enabled and
+            // always highlights the right answer beside the explanation, so a
+            // wrong first guess is something a learner can correct in place.
+            function checkQuiz(quizId, btn, correctArg) {
+                var quiz = document.getElementById(quizId);
+                if(!quiz || !btn) { return; }
+                var options = quiz.querySelectorAll('.quiz-option');
+                var feedback = quiz.querySelector('.quiz-feedback');
+                var right = null;
+                var i = 0;
+                while(i < options.length) {
+                    var o = options[i];
+                    o.disabled = false;
+                    o.classList.remove('wrong', 'correct');
+                    var attr = o.getAttribute('onclick') || '';
+                    if(attr.indexOf('true)') >= 0) { right = o; }
+                    i = i + 1;
+                }
+                var correct = correctArg === true || btn.getAttribute('data-correct') === 'true';
+                var explain = btn.getAttribute('data-explain') || '';
+                if(correct) {
+                    if(right) { right.classList.add('correct'); }
+                    if(feedback) {
+                        feedback.textContent = 'Correct. ' + explain;
+                        feedback.style.color = 'hsl(var(--primary))';
+                    }
+                } else {
+                    btn.classList.add('wrong');
+                    if(right && right !== btn) { right.classList.add('correct'); }
+                    if(feedback) {
+                        feedback.textContent = 'Not quite. ' + explain + ' The correct option is highlighted - try it again.';
+                        feedback.style.color = 'hsl(var(--foreground))';
+                    }
+                }
+            }
+
             function jqIsSpace(ch) {
                 return ch === ' ' || ch === String.fromCharCode(9) || ch === String.fromCharCode(10) || ch === String.fromCharCode(13);
             }
@@ -151,11 +189,20 @@ public namespace underlayer_content {
                 var reveal2 = jqEl('ul-journey-reveal-earlier');
                 var answer2 = jqEl('ul-journey-answer-earlier');
                 if(!box) { return; }
+                var recall = jqEl('ul-journey-recall');
+                var recall2 = jqEl('ul-journey-recall-earlier');
+                var label2 = jqEl('ul-journey-recall-label-earlier');
+                var submit2 = jqEl('ul-journey-recall-submit-earlier');
+                if(recall) { recall.value = ''; }
+                if(recall2) { recall2.value = ''; }
                 if(i === 0) {
                     jqHide(box, true);
                     jqHide(ask2, true);
                     jqHide(reveal2, true);
                     jqHide(answer2, true);
+                    jqHide(label2, true);
+                    jqHide(recall2, true);
+                    jqHide(submit2, true);
                     return;
                 }
                 var prev = jqState.units[i - 1];
@@ -174,12 +221,33 @@ public namespace underlayer_content {
                     if(ask2) { ask2.textContent = 'From earlier: ' + qa2.q; jqHide(ask2, false); }
                     if(answer2) { answer2.textContent = qa2.a; jqHide(answer2, true); }
                     if(reveal2) { reveal2.textContent = "I'm stuck - show me"; jqHide(reveal2, false); }
+                    jqHide(label2, false);
+                    jqHide(recall2, false);
+                    jqHide(submit2, false);
                 } else {
                     jqHide(ask2, true);
                     jqHide(reveal2, true);
                     jqHide(answer2, true);
+                    jqHide(label2, true);
+                    jqHide(recall2, true);
+                    jqHide(submit2, true);
                 }
                 jqHide(box, false);
+            }
+
+            // Writing an answer is a valid way through a recall gate. No score,
+            // no marking: the answer stays private to this device and the
+            // learner chooses the reveal whenever they want it.
+            function jqRecallAnswered(earlier) {
+                var input = jqEl(earlier ? 'ul-journey-recall-earlier' : 'ul-journey-recall');
+                if(!input) { return; }
+                var text = jqTrim(input.value);
+                if(text.length === 0) {
+                    jqActionFeedback('Write a few words, or use "I am stuck - show me" to see the answer.');
+                    return;
+                }
+                jqActionFeedback('Noted. Carry that idea into the next step.');
+                jqMarkAction();
             }
 
             function jqReveal() {

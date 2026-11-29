@@ -36,6 +36,8 @@ public namespace underlayer_web {
             .filter-chip:hover { border-color: hsl(var(--primary)); color: hsl(var(--foreground)); }
             .filter-chip.is-active { border-color: hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-weight: 600; }
             .course-count { flex-basis: 100%; margin: 0; color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
+            .course-empty { margin: 1rem 0 0; padding: 1rem; border: 1px dashed hsl(var(--border)); border-radius: 8px; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
+            .course-empty[hidden] { display: none; }
             .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
             .course-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; }
             .course-card[hidden] { display: none; }
@@ -96,6 +98,8 @@ public namespace underlayer_web {
                 var input = document.getElementById('course-search');
                 var chips = document.querySelectorAll('.filter-chip');
                 var count = document.getElementById('course-count');
+                var tally = document.getElementById('catalogue-tally');
+                var empty = document.getElementById('course-empty');
                 var query = '';
                 var level = 'all';
                 var i = 0;
@@ -106,17 +110,31 @@ public namespace underlayer_web {
                 if(input) { query = (input.value || '').toLowerCase().trim(); }
                 var cards = ciCourseCards();
                 var shown = 0;
+                var lessons = 0;
+                var minutes = 0;
                 i = 0;
                 while(i < cards.length) {
                     var card = cards[i];
                     var hay = (card.getAttribute('data-search') || '').toLowerCase();
                     var diff = (card.getAttribute('data-difficulty') || '').toLowerCase();
                     var fits = (query.length === 0 || hay.indexOf(query) >= 0) && (level === 'all' || diff === level);
-                    if(fits) { shown = shown + 1; }
+                    if(fits) {
+                        shown = shown + 1;
+                        var stats = card.querySelectorAll('.course-stats span');
+                        if(stats.length >= 2) {
+                            lessons = lessons + (parseInt(stats[0].textContent, 10) || 0);
+                            minutes = minutes + (parseInt(stats[1].textContent, 10) || 0);
+                        }
+                    }
                     card.hidden = !fits;
                     i = i + 1;
                 }
                 if(count) { count.textContent = shown + ' of ' + cards.length + ' courses'; }
+                if(empty) { empty.hidden = shown !== 0; }
+                if(tally) {
+                    tally.textContent = shown + ' of ' + cards.length + ' courses, ' + lessons +
+                        ' lessons, ' + minutes + ' minutes in this view. Every course is one click from here.';
+                }
             }
 
             function ciInitCollection() {

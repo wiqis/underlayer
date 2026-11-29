@@ -475,7 +475,21 @@ public namespace underlayer_content {
         var line = jpFirstSentence(&para_clean)
         if(line.size() == 0) { line = jpTitle(slice) }
         if(line.size() == 0) { return jpNoFact() }
-        return jpWords(&line, 25)
+        // The recap used to echo the opening objective verbatim ("Complete the
+        // code: A byte has 8 bits..."), which is an instruction, not what the
+        // learner can now do. Strip the instructional leads and state an
+        // ability derived from the same lesson sentence.
+        var rest = line.copy()
+        var lead = string("In this step you will be able to explain: ")
+        if(jpFindFrom(&rest, lead.to_view(), 0) == 0) { rest = rest.substring(lead.size(), rest.size()) }
+        lead = string("Complete the code: ")
+        if(jpFindFrom(&rest, lead.to_view(), 0) == 0) { rest = rest.substring(lead.size(), rest.size()) }
+        lead = string("Explain: ")
+        if(jpFindFrom(&rest, lead.to_view(), 0) == 0) { rest = rest.substring(lead.size(), rest.size()) }
+        if(rest.size() == 0) { rest = line.copy() }
+        var out = string("You can now explain: ")
+        out.append_view(rest.to_view())
+        return jpWords(&out, 25)
     }
 
     private func jpWithFixedPrefix(prefix : &string, s : &string) : string {

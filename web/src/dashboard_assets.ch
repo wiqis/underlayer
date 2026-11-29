@@ -40,6 +40,9 @@ public namespace underlayer_web {
             .my-track { width: 90px; height: 6px; background: hsl(var(--secondary)); border-radius: 9999px; overflow: hidden; margin-top: 0.25rem; }
             .my-fill { height: 100%; width: 0%; background: hsl(217 91% 60%); border-radius: 9999px; }
             .my-empty { font-size: 0.9rem; color: hsl(var(--muted-foreground)); padding: 0.75rem 0; }
+            .score-empty-note { display: none; margin: 0 0 1rem; font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
+            .score-empty .score-row { display: none; }
+            .score-empty .score-empty-note { display: block; }
             .my-link { color: hsl(217 91% 60%); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
             .my-link:hover { text-decoration: underline; }
             .my-fail { padding: 0.6rem 0; border-bottom: 1px solid hsl(var(--border)); }
@@ -145,14 +148,14 @@ public namespace underlayer_web {
                     wdText('wd-failures-count', d.failed_exercises_count);
                     var cs = d.courses || [];
                     if (cs.length === 0) {
-                        coursesEl.appendChild(wdEl('div', 'my-empty', t ? 'Open a lesson and this fills in with the courses you are taking.' : 'Sign in, then open a lesson, and this fills in with the courses you are taking.'));
+                        coursesEl.appendChild(wdEl('div', 'my-empty', 'Open a lesson and this fills in with the courses you are taking.'));
                     }
                     for (var i = 0; i < cs.length; i++) {
                         coursesEl.appendChild(wdCourseRow(cs[i]));
                     }
                     var fs = d.failed_exercises || [];
                     if (fs.length === 0) {
-                        failsEl.appendChild(wdEl('div', 'my-empty', t ? 'Nothing missed yet.' : 'Sign in to see the questions you have got wrong.'));
+                        failsEl.appendChild(wdEl('div', 'my-empty', 'Nothing missed yet. Mistakes show up here so you can revisit them.'));
                     }
                     for (var j = 0; j < fs.length; j++) {
                         failsEl.appendChild(wdFailRow(fs[j]));

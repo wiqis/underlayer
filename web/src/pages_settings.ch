@@ -71,6 +71,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-primary">Save Profile</button>
+                            <p id="profileMessage" class="form-message" role="status" aria-live="polite" hidden></p>
                         </form>
                     </section>
                     <section id="account-section" class="tab-content">
@@ -133,6 +134,7 @@ public namespace underlayer_web {
                                 <label><input type="checkbox" id="compact_mode" /> Compact Mode</label>
                             </div>
                             <button type="submit" class="btn btn-primary">Save Settings</button>
+                            <p id="settingsMessage" class="form-message" role="status" aria-live="polite" hidden></p>
                         </form>
                     </section>
                     <section id="learning-section" class="tab-content">
@@ -171,15 +173,6 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Break Reminder (minutes)</label>
-                                <select id="break_reminder_minutes">
-                                    <option value="15">15</option>
-                                    <option value="25">25</option>
-                                    <option value="45">45</option>
-                                    <option value="60">60</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
                                 <label>Preferred Session Time</label>
                                 <select id="preferred_session_time">
                                     <option value="flexible">Flexible</option>
@@ -197,16 +190,8 @@ public namespace underlayer_web {
                                     <option value="hard">Hard</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label><input type="checkbox" id="show_streaks" /> Show Streaks</label>
-                            </div>
-                            <div class="form-group">
-                                <label><input type="checkbox" id="show_leaderboards" /> Show Leaderboards</label>
-                            </div>
-                            <div class="form-group">
-                                <label><input type="checkbox" id="show_achievements" /> Show Achievements</label>
-                            </div>
                             <button type="submit" class="btn btn-primary">Save Preferences</button>
+                            <p id="learningMessage" class="form-message" role="status" aria-live="polite" hidden></p>
                         </form>
                     </section>
                     <section id="fsrs-section" class="tab-content">
@@ -310,6 +295,11 @@ public namespace underlayer_web {
             .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid hsl(var(--border)); border-radius: 0.5rem; font-size: 1rem; font-family: inherit; line-height: 1.6; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
             .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15); }
             .form-group small { display: block; margin-top: 0.25rem; color: hsl(var(--muted-foreground)); font-size: 0.8rem; line-height: 1.6; }
+            .form-group input[type="checkbox"] { width: auto; padding: 0; margin: 0 0.5rem 0 0; accent-color: hsl(var(--primary)); }
+            .form-group label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; cursor: pointer; }
+            .form-message { margin: 0.75rem 0 0; padding: 0.6rem 0.85rem; border-radius: 0.5rem; font-size: 0.9rem; line-height: 1.6; background: hsl(142 50% 94%); color: hsl(142 60% 25%); }
+            .form-message[role="alert"] { background: hsl(0 70% 95%); color: hsl(0 70% 30%); }
+            .form-message[hidden] { display: none; }
             .form-group textarea { resize: vertical; min-height: 80px; }
             .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; font-size: 1rem; font-family: inherit; line-height: 1.6; transition: filter 0.15s; }
             .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
@@ -351,6 +341,22 @@ public namespace underlayer_web {
             var token = localStorage.getItem('session_token');
             var headers = {};
             if(token) { headers['Authorization'] = 'Bearer ' + token; }
+            // Writes need the same cookie-aware identity as the reads above.
+            // Never send a literal "Bearer null": a malformed Authorization
+            // header is deliberately read as signed out by resolve_session_token.
+            var writeHeaders = { 'Content-Type': 'application/json' };
+            if(headers['Authorization']) { writeHeaders['Authorization'] = headers['Authorization']; }
+            function showFormMessage(id, text, isError) {
+                var el = document.getElementById(id);
+                if(!el) { return; }
+                el.textContent = text;
+                el.setAttribute('role', isError ? 'alert' : 'status');
+                el.hidden = false;
+            }
+            function formError(data, fallback) {
+                if(data && data.status === 401) { return 'Session expired — please sign in again.'; }
+                return (data && data.error) || fallback;
+            }
             fetch('/api/user/profile', { headers: headers })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
@@ -379,12 +385,8 @@ public namespace underlayer_web {
                     if(data.daily_goal_minutes) { document.getElementById('daily_goal_minutes').value = data.daily_goal_minutes; }
                     if(data.daily_review_items) { document.getElementById('daily_review_items').value = data.daily_review_items; }
                     if(data.session_length_minutes) { document.getElementById('session_length_minutes').value = data.session_length_minutes; }
-                    if(data.break_reminder_minutes) { document.getElementById('break_reminder_minutes').value = data.break_reminder_minutes; }
                     if(data.preferred_session_time) { document.getElementById('preferred_session_time').value = data.preferred_session_time; }
                     if(data.difficulty_preference) { document.getElementById('difficulty_preference').value = data.difficulty_preference; }
-                    if(data.show_streaks !== undefined) { document.getElementById('show_streaks').checked = data.show_streaks; }
-                    if(data.show_leaderboards !== undefined) { document.getElementById('show_leaderboards').checked = data.show_leaderboards; }
-                    if(data.show_achievements !== undefined) { document.getElementById('show_achievements').checked = data.show_achievements; }
                 }).catch(function() {});
             document.getElementById('profileForm').addEventListener('submit', function(e) {
                 e.preventDefault();
@@ -396,10 +398,13 @@ public namespace underlayer_web {
                     website: document.getElementById('website').value,
                     visibility: document.getElementById('visibility').value
                 });
-                fetch('/api/user/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('session_token') }, body: body })
-                    .then(function(r) { return r.json(); })
-                    .then(function(data) { alert(data.ok ? 'Profile saved!' : (data.error || 'Failed to save')); })
-                    .catch(function() { alert('Network error. Please try again.'); });
+                fetch('/api/user/profile', { method: 'PUT', credentials: 'same-origin', headers: writeHeaders, body: body })
+                    .then(function(r) { return r.json().then(function(d) { d.status = r.status; return d; }); })
+                    .then(function(data) {
+                        if(data.status === 200 || data.ok) { showFormMessage('profileMessage', 'Profile saved.', false); }
+                        else { showFormMessage('profileMessage', formError(data, 'Could not save the profile.'), true); }
+                    })
+                    .catch(function() { showFormMessage('profileMessage', 'Network error. Please try again.', true); });
             });
             document.getElementById('settingsForm').addEventListener('submit', function(e) {
                 e.preventDefault();
@@ -413,10 +418,13 @@ public namespace underlayer_web {
                     push_notifications: document.getElementById('push_notifications').checked,
                     compact_mode: document.getElementById('compact_mode').checked
                 });
-                fetch('/api/user/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('session_token') }, body: body })
-                    .then(function(r) { return r.json(); })
-                    .then(function(data) { alert(data.ok ? 'Settings saved!' : (data.error || 'Failed to save')); })
-                    .catch(function() { alert('Network error. Please try again.'); });
+                fetch('/api/user/settings', { method: 'PUT', credentials: 'same-origin', headers: writeHeaders, body: body })
+                    .then(function(r) { return r.json().then(function(d) { d.status = r.status; return d; }); })
+                    .then(function(data) {
+                        if(data.status === 200 || data.ok) { showFormMessage('settingsMessage', 'Settings saved.', false); }
+                        else { showFormMessage('settingsMessage', formError(data, 'Could not save settings.'), true); }
+                    })
+                    .catch(function() { showFormMessage('settingsMessage', 'Network error. Please try again.', true); });
             });
             document.getElementById('learningForm').addEventListener('submit', function(e) {
                 e.preventDefault();
@@ -424,17 +432,16 @@ public namespace underlayer_web {
                     daily_goal_minutes: parseInt(document.getElementById('daily_goal_minutes').value),
                     daily_review_items: parseInt(document.getElementById('daily_review_items').value),
                     session_length_minutes: parseInt(document.getElementById('session_length_minutes').value),
-                    break_reminder_minutes: parseInt(document.getElementById('break_reminder_minutes').value),
                     preferred_session_time: document.getElementById('preferred_session_time').value,
-                    difficulty_preference: document.getElementById('difficulty_preference').value,
-                    show_streaks: document.getElementById('show_streaks').checked,
-                    show_leaderboards: document.getElementById('show_leaderboards').checked,
-                    show_achievements: document.getElementById('show_achievements').checked
+                    difficulty_preference: document.getElementById('difficulty_preference').value
                 });
-                fetch('/api/user/learning-preferences', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('session_token') }, body: body })
-                    .then(function(r) { return r.json(); })
-                    .then(function(data) { alert(data.ok ? 'Preferences saved!' : (data.error || 'Failed to save')); })
-                    .catch(function() { alert('Network error. Please try again.'); });
+                fetch('/api/user/learning-preferences', { method: 'PUT', credentials: 'same-origin', headers: writeHeaders, body: body })
+                    .then(function(r) { return r.json().then(function(d) { d.status = r.status; return d; }); })
+                    .then(function(data) {
+                        if(data.status === 200 || data.ok) { showFormMessage('learningMessage', 'Preferences saved.', false); }
+                        else { showFormMessage('learningMessage', formError(data, 'Could not save preferences.'), true); }
+                    })
+                    .catch(function() { showFormMessage('learningMessage', 'Network error. Please try again.', true); });
             });
             (function() {
                 var errEl = document.getElementById('fsrsError');

@@ -63,7 +63,7 @@ public namespace underlayer_web {
                     <p class="lede">{lede}</p>
                 </header>
                 <form class="search-form" method="get" action="/search" role="search" data-difficulty={diff_esc} data-minutes={minutes_esc} data-status={status_esc}>
-                    <label class="visually-hidden" for="q">Search concepts</label>
+                    <label for="q">Search concepts</label>
                     <input type="search" id="q" name="q" value={q_esc} placeholder="relro, cmpxchg, satp, chained fixups, LEB128..." autocomplete="off" autofocus />
                     <label for="course-filter">Course</label>
                     <input type="text" id="course-filter" name="course" value={course_esc} placeholder="elf" autocomplete="off" />
@@ -228,7 +228,11 @@ public namespace underlayer_web {
             var title_esc = underlayer_core::html_escape(&hit.concept_title)
             var course_esc = underlayer_core::html_escape(&hit.course_title)
             var module_esc = underlayer_core::html_escape(&hit.module_title)
-            var snip_esc = underlayer_core::html_escape(&hit.concept_description)
+            // Lesson text sometimes carries an already-encoded apostrophe
+            // (&#39;). Escape once at the output boundary, after decoding, so
+            // the reader sees the character and not the entity spelling.
+            var snip_plain = underlayer_content::decode_entities(&hit.concept_description)
+            var snip_esc = underlayer_core::html_escape(&snip_plain)
             var field_esc = underlayer_core::html_escape(&hit.matched_field)
             #html {
                 <li class="result">
