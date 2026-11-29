@@ -49,7 +49,7 @@ node := &#123;k: 'bin', op: 'Add'|'Sub'|'Mult'|'Div', l: node, r: node&#125;
 
             <div class="unit unit-example">
                 <h2>A Real Example</h2>
-                <p>Type <code>a + 2 * (b - 3) / 4</code> into the runner below and press Run. You should see 11 token lines, the tree produced by the course's recursive-descent parser, the tree produced by a completely different parser (a Pratt parser, which uses binding powers rather than a call hierarchy), and a verdict. The verdict compares the two trees <strong>by value</strong>: a differently ordered set of object keys is the same tree, and a different operator is not.</p>
+                <p>Type <code>a + 2 * (b - 3) / 4</code> into the runner below and press Tokenise, parse and compare. You should see 11 token lines, the tree produced by the course's recursive-descent parser, the tree produced by a completely different parser (a Pratt parser, which uses binding powers rather than a call hierarchy), and a verdict. The verdict compares the two trees <strong>by value</strong>: a differently ordered set of object keys is the same tree, and a different operator is not.</p>
                 <div class="front-runner">
                     <label for="front-source">Your source expression</label>
                     <input id="front-source" type="text" value="a + 2 * (b - 3) / 4" maxlength="4096" autocomplete="off" spellcheck="false">

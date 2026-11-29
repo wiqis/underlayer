@@ -42,7 +42,7 @@ public namespace underlayer_web {
                 <div class="review-status-bar">
                     <div class="stat">
                         <span class="stat-label">Due</span>
-                        <span class="stat-value" id="due-count">-</span>
+                        <span class="stat-value" id="due-count">0</span>
                     </div>
                     <div class="stat">
                         <span class="stat-label">Reviewed</span>
@@ -50,7 +50,7 @@ public namespace underlayer_web {
                     </div>
                     <div class="stat">
                         <span class="stat-label">Remaining</span>
-                        <span class="stat-value" id="remaining-count">-</span>
+                        <span class="stat-value" id="remaining-count">0</span>
                     </div>
                 </div>
 
@@ -65,6 +65,11 @@ public namespace underlayer_web {
 
                 <div class="review-actions" id="review-actions">
                     <button class="btn btn-primary btn-large" id="btn-start" onclick="startReview()">Start Review</button>
+                </div>
+
+                <div class="concept-picker-wrap" id="concept-picker-wrap" hidden>
+                    <label for="concept-picker">Start from a concept</label>
+                    <select id="concept-picker" aria-label="Choose a concept to review"></select>
                 </div>
 
                 <div class="session-controls hidden" id="session-controls" aria-label="Session controls">
@@ -94,30 +99,30 @@ public namespace underlayer_web {
                 <div class="review-mode-grid">
                     <h2>Review Modes</h2>
                     <div class="mode-grid">
-                        <div class="mode-card" onclick="startMode('due')">
+                        <button type="button" class="mode-card" onclick="startMode('due')">
                             <h3>Due Review</h3>
-                            <p>Review concepts scheduled for today. The standard spaced repetition loop.</p>
-                        </div>
-                        <div class="mode-card" onclick="startMode('new')">
+                            <p>Concepts scheduled for today.</p>
+                        </button>
+                        <button type="button" class="mode-card" onclick="startMode('new')">
                             <h3>Learn New</h3>
-                            <p>Study concepts you haven't seen yet. Build your initial knowledge.</p>
-                        </div>
-                        <div class="mode-card" onclick="startMode('cram')">
-                            <h3>Cram Mode</h3>
-                            <p>Review all concepts regardless of schedule. Good before an exam.</p>
-                        </div>
-                        <div class="mode-card" onclick="startMode('lightning')">
-                            <h3>Lightning Round</h3>
-                            <p>Quick-fire 5-minute sessions. Perfect for a coffee break.</p>
-                        </div>
-                        <div class="mode-card" onclick="startMode('weakness')">
-                            <h3>Weakness Focus</h3>
-                            <p>Target your weakest concepts. Build strength where you need it most.</p>
-                        </div>
-                        <div class="mode-card" onclick="startMode('deep')">
+                            <p>Concepts you have not seen yet.</p>
+                        </button>
+                        <button type="button" class="mode-card" onclick="startMode('cram')">
+                            <h3>All Concepts</h3>
+                            <p>Every concept, whatever its schedule.</p>
+                        </button>
+                        <button type="button" class="mode-card" onclick="startMode('lightning')">
+                            <h3>Short Set</h3>
+                            <p>A small set of cards for a short session.</p>
+                        </button>
+                        <button type="button" class="mode-card" onclick="startMode('weakness')">
+                            <h3>Needs Practice</h3>
+                            <p>Concepts you found harder, shown more often.</p>
+                        </button>
+                        <button type="button" class="mode-card" onclick="startMode('deep')">
                             <h3>Deep Dive</h3>
-                            <p>Extended session with detailed feedback and explanations.</p>
-                        </div>
+                            <p>Full explanations alongside each card.</p>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -128,7 +133,7 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
             .review-header { text-align: center; margin-bottom: 2rem; }
@@ -150,8 +155,9 @@ public namespace underlayer_web {
             .btn-control-danger:hover { background: hsl(0 84% 60% / 10%); }
             .session-state { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: hsl(var(--muted-foreground)); margin-left: 0.5rem; }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.15s; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; }
-            .btn-primary:hover { background: hsl(217 91% 50%); }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+            .btn-primary:hover { filter: brightness(0.92); }
+            .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
             .btn-large { padding: 1rem 2rem; font-size: 1.1rem; }
             .btn-again { background: hsl(0 84% 60%); color: white; }
             .btn-again:hover { background: hsl(0 84% 50%); }
@@ -168,14 +174,17 @@ public namespace underlayer_web {
             .energy-subtitle { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0 0 1rem; }
             .energy-options { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
             .energy-btn { padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); cursor: pointer; font-size: 0.85rem; }
-            .energy-btn.selected { border-color: hsl(217 91% 60%); background: hsl(217 91% 60% / 8%); }
+            .energy-btn.selected { border-color: hsl(var(--primary)); background: hsl(var(--primary) / 8%); }
             .energy-break { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 1.25rem; margin-bottom: 1.5rem; text-align: center; }
             .energy-break p { color: hsl(var(--muted-foreground)); }
             .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
-            .mode-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; cursor: pointer; transition: all 0.15s; }
-            .mode-card:hover { border-color: hsl(217 91% 60%); box-shadow: 0 2px 8px hsl(217 91% 60% / 20%); }
+            .mode-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; cursor: pointer; transition: all 0.15s; }
+            .mode-card:hover { border-color: hsl(var(--primary)); box-shadow: 0 2px 8px hsl(var(--primary) / 20%); }
             .mode-card h3 { font-size: 1rem; margin-bottom: 0.35rem; color: hsl(var(--foreground)); }
             .mode-card p { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin: 0; }
+            .concept-picker-wrap { max-width: 420px; margin: -1.5rem auto 2rem; padding: 0.75rem 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; }
+            .concept-picker-wrap label { display: block; font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-bottom: 0.35rem; }
+            .concept-picker-wrap select { width: 100%; padding: 0.5rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); font: inherit; }
             @media (max-width: 768px) {
                 .container { padding: 1rem; }
                 .review-status-bar { flex-direction: column; gap: 1rem; }
@@ -210,6 +219,15 @@ public namespace underlayer_web {
                 var el = document.getElementById("session-controls");
                 if(!el) { return; }
                 if(show) { el.classList.remove("hidden"); } else { el.classList.add("hidden"); }
+            }
+
+            function modeLabel(mode) {
+                var labels = {
+                    "due": "Due Review", "new": "Learn New", "cram": "All Concepts",
+                    "lightning": "Short Set", "weakness": "Needs Practice", "deep": "Deep Dive"
+                };
+                if (labels[mode]) { return labels[mode]; }
+                return mode || "this";
             }
 
             function displayName(id) {
@@ -318,23 +336,75 @@ public namespace underlayer_web {
                 // an ELF session -- the Start button called startMode() with a
                 // hardcoded course too, so every rating they submitted was
                 // recorded against ELF.  __ulCourseId() reads the real one.
+                //
+                // /api/review/due answers an OBJECT {items:[...],
+                // target_retention:...}, not a bare array. Treating it as an
+                // array left `length` undefined, so the zero-due guard was
+                // bypassed, stats became NaN and Start Review "completed" a
+                // session with zero cards and unearned praise (UI-4-06).
                 __ulFetch('/api/review/due?course_id=' + encodeURIComponent(__ulCourseId()) + '&limit=50', { silent401: true })
                     .then(function(r) { return r.json(); })
                     .then(function(data) {
-                        dueItems = data || [];
-                        totalDue = dueItems.length;
+                        var items = [];
+                        if (data && Array.isArray(data.items)) { items = data.items; }
+                        else if (Array.isArray(data)) { items = data; }
+                        dueItems = items;
+                        totalDue = items.length;
                         document.getElementById("due-count").textContent = totalDue;
-                        document.getElementById("remaining-count").textContent = totalDue;
+                        document.getElementById("remaining-count").textContent = String(totalDue);
+                        paintConceptPicker();
+                        setStartEnabled(totalDue > 0);
+                        if (totalDue === 0) {
+                            document.getElementById("card-prompt").textContent = "Nothing is due right now. Open a lesson when you are ready.";
+                        }
                     })
                     .catch(function() {
                         dueItems = [];
                         totalDue = 0;
+                        document.getElementById("due-count").textContent = "0";
+                        document.getElementById("remaining-count").textContent = "0";
+                        setStartEnabled(false);
                     });
             }
 
+            // A real concept selector, not a heading with no control under it
+            // (UI-4-14). It is built with createElement/textContent, never HTML
+            // strings, so a concept id cannot inject markup.
+            function paintConceptPicker() {
+                var wrap = document.getElementById("concept-picker-wrap");
+                var select = document.getElementById("concept-picker");
+                if (!wrap || !select) { return; }
+                while (select.firstChild) { select.removeChild(select.firstChild); }
+                var i = 0;
+                while (i < dueItems.length) {
+                    var item = dueItems[i];
+                    var id = (item && (item.concept_id || item.concept)) ? (item.concept_id || item.concept) : "";
+                    var opt = document.createElement("option");
+                    opt.value = String(i);
+                    opt.textContent = displayName(id || ("Concept " + (i + 1)));
+                    select.appendChild(opt);
+                    i = i + 1;
+                }
+                wrap.hidden = dueItems.length === 0;
+                select.onchange = function() {
+                    if (sessionActive) { return; }
+                    var n = parseInt(select.value, 10);
+                    if (!isNaN(n) && n >= 0 && n < dueItems.length) { currentIndex = n; }
+                };
+            }
+
+            function setStartEnabled(on) {
+                var btn = document.getElementById("btn-start");
+                if (!btn) { return; }
+                btn.disabled = !on;
+                btn.setAttribute("aria-disabled", on ? "false" : "true");
+            }
+
             function startReview() {
-                if(dueItems.length === 0) {
-                    document.getElementById("card-prompt").textContent = "No concepts due for review. Come back later or try a different review mode.";
+                if(totalDue <= 0 || !Array.isArray(dueItems) || dueItems.length === 0) {
+                    document.getElementById("card-concept").textContent = "Nothing due";
+                    document.getElementById("card-prompt").textContent = "Nothing is due right now. Open a lesson when you are ready.";
+                    setStartEnabled(false);
                     return;
                 }
                 sessionActive = true;
@@ -351,7 +421,7 @@ public namespace underlayer_web {
                 var prompt = document.getElementById("card-prompt");
                 var concept = document.getElementById("card-concept");
                 concept.textContent = "Starting session";
-                prompt.textContent = "Loading your " + mode + " review session...";
+                prompt.textContent = "Loading " + modeLabel(mode) + "...";
                 __ulFetch('/api/review/start?course_id=' + encodeURIComponent(__ulCourseId()) + '&mode=' + encodeURIComponent(mode) + '&count=10', {
                     method: 'POST',
                     silent401: true,
@@ -364,7 +434,7 @@ public namespace underlayer_web {
                         if(!data) { return; }
                         if(!data.items || data.items.length === 0) {
                             concept.textContent = "Nothing to review";
-                            prompt.textContent = "No items available for the " + mode + " mode right now. Try another mode.";
+                            prompt.textContent = "No items available in " + modeLabel(mode) + " right now. Try another mode.";
                             return;
                         }
                         sessionId = data.session_id || "";
@@ -491,10 +561,22 @@ public namespace underlayer_web {
             function showComplete() {
                 endSession();
                 showSessionControls(false);
-                document.getElementById("card-prompt").textContent = "Review session complete! You reviewed " + reviewed + " concepts. Great work!";
-                document.getElementById("card-concept").textContent = "All Done";
+                if (reviewed <= 0) {
+                    // No praise for zero cards: unearned "Great work!" is the
+                    // exact anti-mandate copy the finder caught (UI-4-06).
+                    document.getElementById("card-concept").textContent = "Nothing reviewed";
+                    document.getElementById("card-prompt").textContent = "No cards were reviewed. Open a lesson when you are ready.";
+                } else {
+                    document.getElementById("card-prompt").textContent = "Session finished. You reviewed " + reviewed + " concepts.";
+                    document.getElementById("card-concept").textContent = "All done";
+                }
                 var actions = document.getElementById("review-actions");
-                actions.innerHTML = '<a href="/dashboard" class="btn btn-primary btn-large">Back to Dashboard</a>';
+                while (actions.firstChild) { actions.removeChild(actions.firstChild); }
+                var back = document.createElement("a");
+                back.href = "/dashboard";
+                back.className = "btn btn-primary btn-large";
+                back.textContent = "Back to dashboard";
+                actions.appendChild(back);
             }
 
             // 5.1.18: session controls wired to /api/session/*.
@@ -573,10 +655,14 @@ public namespace underlayer_web {
             }
 
             function updateStats() {
-                document.getElementById("reviewed-count").textContent = reviewed;
+                document.getElementById("reviewed-count").textContent = String(reviewed);
+                if (!isFinite(totalDue) || totalDue < 0) {
+                    document.getElementById("remaining-count").textContent = "\u2014";
+                    return;
+                }
                 var remaining = totalDue - currentIndex;
-                if(remaining < 0) { remaining = 0; }
-                document.getElementById("remaining-count").textContent = remaining;
+                if(!isFinite(remaining) || remaining < 0) { remaining = 0; }
+                document.getElementById("remaining-count").textContent = String(remaining);
             }
 
             (function() {

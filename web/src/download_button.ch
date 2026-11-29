@@ -15,7 +15,7 @@ public namespace underlayer_web {
         var page = HtmlPage()
         #html {
             <button type="button" class="ul-download-btn" id="ul-download-course" data-course={safe}>Download this course</button>
-            <span class="ul-download-note" id="ul-download-note" role="status" hidden>Caching lessons for offline use...</span>
+            <p class="ul-download-note" id="ul-download-note" role="status" hidden>Caching lessons for offline use...</p>
         }
         return page.toStringHtmlOnly()
     }
@@ -45,7 +45,9 @@ public namespace underlayer_web {
         var gt = src.to_view().subview(marker, src.size()).find_or_npos(string_view(">"))
         if(gt == std::NPOS) { return src.copy() }
         var payload = render_download_control(course_id)
-        payload.append_view("<style>.ul-download-btn{font:inherit;font-size:.92rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:hsl(var(--foreground));cursor:pointer}.ul-download-note{font-size:.8rem;color:hsl(var(--muted-foreground));margin-left:.5rem}</style>")
+        // A block-level status line on its own row: the old inline span was
+        // squeezed next to (and partly under) the Enroll button (UI-4-12).
+        payload.append_view("<style>.ul-download-btn{font:inherit;font-size:.92rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:hsl(var(--foreground));cursor:pointer}.ul-download-note{flex:0 0 100%;display:block;width:100%;box-sizing:border-box;margin:.5rem 0 0;font-size:.85rem;color:hsl(var(--muted-foreground))}</style>")
         var js = render_download_js()
         if(js.size() > 0) {
             payload.append_view("<script>")

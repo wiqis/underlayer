@@ -131,6 +131,16 @@ public namespace underlayer_content {
             .journey-shell { max-width: 68ch; margin: 1.5rem auto 2.5rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: hsl(var(--foreground)); }
             .journey-shell [hidden] { display: none !important; }
             html .lesson:not(.high-contrast) .unit, html .lesson:not(.high-contrast) .quiz-option, html .lesson:not(.high-contrast) .fill-blank, html .lesson:not(.high-contrast) .fill-check-btn, html .lesson:not(.high-contrast) .exercise-option, html .lesson:not(.high-contrast) .tf-option, html .lesson:not(.high-contrast) .recognize-option, html .lesson:not(.high-contrast) th, html .lesson:not(.high-contrast) code, html .lesson:not(.high-contrast) .toc, html .lesson:not(.high-contrast) .shortcuts-dialog, html .lesson:not(.high-contrast) .exercise-card, html .lesson:not(.high-contrast) .hex-dump, html .lesson:not(.high-contrast) .lesson-meta, html .lesson:not(.high-contrast) .a11y-btn, html .lesson:not(.high-contrast) .shortcuts-close { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
+            /* The legacy reading-controls panel is authored with light literals
+               (background #f3f4f6, dark grey labels). In the default dark theme
+               the labels were near-white on near-white (UI-4-05). These ride on
+               the one journey stylesheet so all 398 lessons are fixed at once. */
+            html .lesson:not(.high-contrast) .reading-controls,
+            html .lesson:not(.high-contrast) .a11y-controls { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); }
+            html .lesson:not(.high-contrast) .reading-controls label,
+            html .lesson:not(.high-contrast) .reading-controls span { color: hsl(var(--foreground)); }
+            html .lesson:not(.high-contrast) .reading-controls select { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
+            html .lesson:not(.high-contrast) .a11y-btn.active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
             html .lesson:not(.high-contrast) .unit { border-left-color: hsl(var(--primary)); }
             html .lesson:not(.high-contrast) .quiz-option.correct { background: hsl(142 71% 45% / 14%); border-color: hsl(142 71% 45%); color: hsl(var(--foreground)); }
             html .lesson:not(.high-contrast) .quiz-option.wrong { background: hsl(var(--destructive) / 12%); border-color: hsl(var(--destructive)); color: hsl(var(--foreground)); }

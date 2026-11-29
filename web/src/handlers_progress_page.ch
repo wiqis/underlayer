@@ -127,7 +127,7 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
             .page-header { margin-bottom: 2rem; }
@@ -143,7 +143,7 @@ public namespace underlayer_web {
             .progress-section { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
             .progress-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
             .progress-bar-large { height: 12px; background: hsl(var(--secondary)); border-radius: 6px; overflow: hidden; margin-bottom: 0.5rem; }
-            .progress-fill { height: 100%; background: hsl(217 91% 60%); border-radius: 6px; transition: width 0.5s ease; }
+            .progress-fill { height: 100%; background: hsl(var(--primary)); border-radius: 6px; transition: width 0.5s ease; }
             .progress-label { font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
             .section-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; }
@@ -153,22 +153,22 @@ public namespace underlayer_web {
             .metric-value { font-size: 0.85rem; font-weight: 600; color: hsl(var(--foreground)); }
             .progress-bar { height: 6px; background: hsl(var(--secondary)); border-radius: 3px; overflow: hidden; margin-bottom: 1rem; }
             .progress-health { background: hsl(142 76% 36%); }
-            .progress-depth { background: hsl(217 91% 60%); }
+            .progress-depth { background: hsl(var(--primary)); }
             .progress-breadth { background: hsl(258 90% 66%); }
             .queue-stats { display: flex; justify-content: space-around; margin-bottom: 1rem; }
             .queue-stat { text-align: center; }
             .queue-count { font-size: 1.5rem; font-weight: 700; }
-            .queue-new { color: hsl(217 91% 60%); }
+            .queue-new { color: hsl(var(--primary)); }
             .queue-due { color: hsl(38 92% 50%); }
             .queue-mastered { color: hsl(142 76% 36%); }
             .queue-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .btn { display: inline-block; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer; border: none; text-decoration: none; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; }
-            .btn-primary:hover { background: hsl(217 91% 50%); text-decoration: none; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+            .btn-primary:hover { filter: brightness(0.92); text-decoration: none; }
             .concept-progress-list { display: flex; flex-direction: column; gap: 0.5rem; }
             .concept-row { display: flex; align-items: center; padding: 0.75rem 1rem; background: hsl(var(--secondary)); border-radius: 8px; }
             .concept-name { flex: 1; font-size: 0.9rem; color: hsl(var(--foreground)); }
-            .concept-link { color: hsl(217 91% 60%); font-size: 0.8rem; text-decoration: none; margin-left: 1rem; }
+            .concept-link { color: hsl(var(--primary)); font-size: 0.8rem; text-decoration: none; margin-left: 1rem; }
             .concept-link:hover { text-decoration: underline; }
             .muted { color: hsl(var(--muted-foreground)); text-align: center; padding: 2rem; }
             @media (max-width: 768px) {
@@ -192,7 +192,7 @@ public namespace underlayer_web {
             }
 
             function fmtPct(n) {
-                return Math.round(n) + "%%";
+                return Math.round(n) + "%";
             }
 
             window.addEventListener("DOMContentLoaded", function() {
@@ -230,18 +230,18 @@ public namespace underlayer_web {
                         setText("learning-count", started);
                         setText("reviewing-count", data.reviewing || 0);
                         var pct = data.progress_percentage || 0;
-                        setWidth("mastery-fill", pct + "%%");
-                        setText("mastery-label", pct + "%% read (" + started + " of " + total + " concepts)");
+                        setWidth("mastery-fill", pct + "%");
+                        setText("mastery-label", pct + "% read (" + started + " of " + total + " concepts)");
                         var health = data.health_score || 0;
                         var healthPct = Math.round(health * 100);
                         setText("health-score", fmtPct(healthPct));
-                        setWidth("health-fill", healthPct + "%%");
+                        setWidth("health-fill", healthPct + "%");
                         var depth = data.depth || 0;
                         setText("depth-score", fmtPct(depth));
-                        setWidth("depth-fill", Math.round(depth) + "%%");
+                        setWidth("depth-fill", Math.round(depth) + "%");
                         var breadth = data.breadth || 0;
                         setText("breadth-score", fmtPct(breadth));
-                        setWidth("breadth-fill", Math.round(breadth) + "%%");
+                        setWidth("breadth-fill", Math.round(breadth) + "%");
                     })
                     .catch(function() {
                         setText("total-concepts", "-");

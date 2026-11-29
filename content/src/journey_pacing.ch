@@ -77,6 +77,12 @@ public namespace underlayer_content {
                 // every control except the return button.
                 jqHide(jqEl('ul-journey-controls'), false);
                 jqHide(jqEl('ul-journey-return'), false);
+                // The tools row was measured while the journey hid it. Now that
+                // deep dive has restored it, recompute the "empty" class or the
+                // real bookmark/note/report buttons stay display:none (UI-4-03).
+                if(typeof window.__ulToolsEmptySync === 'function') {
+                    window.__ulToolsEmptySync();
+                }
                 // An explicit Deep dive moves focus to the full-reference
                 // heading. Boot restores a saved deep view with jqDeep(false)
                 // so focus is not stolen on page load.
@@ -96,6 +102,9 @@ public namespace underlayer_content {
                     window.__ulJourneyDisplay(false);
                 }
                 jqHide(jqEl('ul-journey-return'), true);
+                if(typeof window.__ulToolsEmptySync === 'function') {
+                    window.__ulToolsEmptySync();
+                }
                 // Coming back from the finish screen must restore the recap,
                 // not restart a step the learner already completed.
                 if(jqGet(jqKey('finished')) === '1') { jqFinish(); }

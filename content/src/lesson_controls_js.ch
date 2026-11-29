@@ -392,15 +392,26 @@ public namespace underlayer_content {
             // So it reports what it actually did. `url(#id)` is only applied when
             // the page really carries that filter, and the toast says which of
             // the two happened.
+            // Filter the lesson CONTENT, not the whole .lesson. The journey
+            // shell (Continue, Display & accessibility) lives INSIDE .lesson,
+            // so filtering that element turned the controls olive and made the
+            // reading panel unreadable (UI-4-09). The units carry the coloured
+            // bytes/tables a simulation is for; controls never do.
+            function ulFilterTargets() {
+                return document.querySelectorAll('.lesson .unit');
+            }
+            function ulClearFilter() {
+                var targets = ulFilterTargets();
+                var ti = 0;
+                while (ti < targets.length) { targets[ti].style.filter = ''; ti = ti + 1; }
+            }
             window.setColorBlind = function(mode) {
-                var lesson = document.querySelector('.lesson');
-                if (!lesson) { return; }
                 var btns = document.querySelectorAll('.cb-controls .a11y-btn');
                 var i = 0;
                 while (i < btns.length) { btns[i].classList.remove('active'); i = i + 1; }
 
                 if (mode === 'none' || !mode) {
-                    lesson.style.filter = '';
+                    ulClearFilter();
                     window.__ulLsSet('ulf-color-blind', 'none');
                     var none = document.getElementById('cb-none');
                     if (none) { none.classList.add('active'); }
@@ -416,14 +427,22 @@ public namespace underlayer_content {
                 } catch (e) { hasFilter = false; }
 
                 if (hasFilter) {
-                    lesson.style.filter = 'url(#' + mode + ')';
+                    var targets = ulFilterTargets();
+                    var ti = 0;
+                    while (ti < targets.length) { targets[ti].style.filter = 'url(#' + mode + ')'; ti = ti + 1; }
                     window.__ulLsSet('ulf-color-blind', mode);
-                    var id = 'cb-' + mode.substring(0, 2);
-                    var btn = document.getElementById(id);
+                    // Explicit map: substring(0,2) produced cb-pr / cb-de /
+                    // cb-tr, while the real ids are cb-pro / cb-deu / cb-tri, so
+                    // no button ever showed which mode was on (UI-4-09).
+                    var ids = {
+                        protanopia: 'cb-pro', deuteranopia: 'cb-deu', tritanopia: 'cb-tri'
+                    };
+                    var id = ids[mode];
+                    var btn = id ? document.getElementById(id) : null;
                     if (btn) { btn.classList.add('active'); }
                     window.__ulLessonToast(mode + ' simulation on');
                 } else {
-                    lesson.style.filter = '';
+                    ulClearFilter();
                     window.__ulLessonToast('This page has no ' + mode + ' filter');
                 }
             };

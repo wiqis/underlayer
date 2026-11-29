@@ -140,11 +140,72 @@ public namespace underlayer_web {
     }
 
     // A guard, not a handler: None means "serve normally", Some is the 402.
+    // This one stays JSON for /api/* consumers; browser lesson routes use
+    // send_paid_refusal_page below so a reader never sees raw JSON (UI-4-01).
     public func require_paid_course(db : *DbClient, req : &http::Request, course_id : &string) : std::Option<http::Response> {
         if(!is_paid_course(request_courses_dir(), course_id)) { return std::Option.None<http::Response>() }
         if(entitlement_active_for(db, req, course_id)) { return std::Option.None<http::Response>() }
         var msg = string("This course needs a pass. Your progress is saved; sign in with the account that bought the pass, or visit account.wiqis.com/purchase.")
         return std::Option.Some<http::Response>(send_error(402u, &msg))
+    }
+
+    public func purchase_url() : string {
+        var url = underlayer_core::account_url()
+        url.append_view(string_view("/purchase"))
+        return url
+    }
+
+    // The browser's 402: a real page with the shared nav, an explanation, a
+    // working purchase/account link and a way back. Gating is unchanged -- no
+    // entitlement, no lesson body -- only the refusal is rendered for a human.
+    public func send_paid_refusal_page(course_id : &string) : http::Response {
+        var page = HtmlPage()
+        page.defaultUniversalSetup()
+        page.defaultPrepare()
+        page.injectDefaultComponentsTheme()
+        page.appendTitle(std::string_view("A course pass is needed — Underlayer"))
+        var purchase = purchase_url()
+        var product = course_product(request_courses_dir(), course_id)
+        var name = course_id.copy()
+        if(product.size() > 0u) { name = product }
+
+        #html {
+            {render_nav_bar(&mut page)}
+
+            <div class="container" id="main-content">
+                <div class="page-header">
+                    <h1>A course pass is needed</h1>
+                    <p class="subtitle">This lesson is part of a course that requires a pass.</p>
+                </div>
+                <div class="paid-panel">
+                    <p>Your progress has been saved on this device and in your account. Nothing you have read is lost.</p>
+                    <p>If you already bought a pass, sign in with the account that bought it. Otherwise you can see the available passes on your Wiqis account page.</p>
+                    <p class="paid-course">Course: {name}</p>
+                    <div class="paid-actions">
+                        <a class="btn btn-primary" href={purchase}>View course passes</a>
+                        <a class="btn btn-ghost" href="/courses">Back to courses</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        #css {
+            body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+            .container { max-width: 720px; margin: 0 auto; padding: 2rem; }
+            .page-header { margin-bottom: 1.5rem; } .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+            .subtitle { color: hsl(var(--muted-foreground)); margin: 0; }
+            .paid-panel { padding: 1.5rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; }
+            .paid-panel p { margin: 0 0 1rem; } .paid-course { color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
+            .paid-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+            .btn { display: inline-block; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+            .btn-ghost { border: 1px solid hsl(var(--border)); color: hsl(var(--foreground)); }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+        }
+
+        var res = send_page(&page)
+        res.status = 402u
+        return res
     }
 
     // GET /api/entitlements/me â€” forwarded with the caller's OWN account token.
@@ -247,14 +308,9 @@ public namespace underlayer_web {
     // A paid lesson is served from the course's own generated output, then
     // passed through the SAME SEO/pager/header/journey patches as every other
     // lesson so the served-output checkers see the identical contract.
-    public func handle_paid_lesson(db : *DbClient, courses_dir : &string, course_id : &string, concept_id : &string, req : &http::Request) : http::Response {
+    private func serve_paid_lesson(courses_dir : &string, course_id : &string, concept_id : &string) : http::Response {
         var cid = course_id.copy()
         var pid = concept_id.copy()
-        var gate = require_paid_course(db, req, &cid)
-        if(gate is std::Option.Some) {
-            var Some(refusal) = gate else return err_resp(500u, "gate failure")
-            return refusal
-        }
         var lesson_path_s = courses_dir.copy()
         lesson_path_s.append_view(string_view("/"))
         lesson_path_s.append_view(cid.to_view())
@@ -272,5 +328,27 @@ public namespace underlayer_web {
         var headed = apply_lesson_header(&paged, &course, &pid)
         var journeyed = apply_lesson_journey(&headed, &course, &cid, &pid)
         return send_html(&journeyed)
+    }
+
+    // /api/* keeps the machine-readable 402.
+    public func handle_paid_lesson(db : *DbClient, courses_dir : &string, course_id : &string, concept_id : &string, req : &http::Request) : http::Response {
+        var cid = course_id.copy()
+        var gate = require_paid_course(db, req, &cid)
+        if(gate is std::Option.Some) {
+            var Some(refusal) = gate else return err_resp(500u, "gate failure")
+            return refusal
+        }
+        return serve_paid_lesson(courses_dir, course_id, concept_id)
+    }
+
+    // The browser route renders the same refusal as a styled page. The gate is
+    // identical -- no entitlement, no lesson body -- so no access is granted.
+    public func handle_paid_lesson_browser(db : *DbClient, courses_dir : &string, course_id : &string, concept_id : &string, req : &http::Request) : http::Response {
+        var cid = course_id.copy()
+        var gate = require_paid_course(db, req, &cid)
+        if(gate is std::Option.Some) {
+            return send_paid_refusal_page(&cid)
+        }
+        return serve_paid_lesson(courses_dir, course_id, concept_id)
     }
 }

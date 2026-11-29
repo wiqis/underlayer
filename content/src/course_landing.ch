@@ -34,13 +34,18 @@ using underlayer_models::Course
         var f_desc = course.description.copy()
         var f_id = course.id.copy()
         var f_diff = course.difficulty.copy()
-        var esc_title = underlayer_core::html_escape(&f_title)
-        var esc_desc = underlayer_core::html_escape(&f_desc)
-        var esc_course_id = underlayer_core::html_escape(&f_id)
-        var esc_difficulty = underlayer_core::html_escape(&f_diff)
+        // #html interpolates with escaping. Manually escaping first double-
+        // escapes an apostrophe into a literal "&#39;" on screen (UI-4-10),
+        // so the raw copies are interpolated and the macro does the escaping.
+        var esc_title = f_title.copy()
+        var esc_desc = f_desc.copy()
+        var esc_course_id = f_id.copy()
+        var esc_difficulty = f_diff.copy()
 
         var module_count = course.modules.size() as int
         var concept_count = course.concepts.size() as int
+        var module_label = string("modules")
+        if(module_count == 1) { module_label = string("module") }
 
         // I14: total reading time is the SUM of the declared per-concept
         // estimates, never a fixed template number. Both values cross into
@@ -111,7 +116,7 @@ using underlayer_models::Course
                     <h1>{esc_title}</h1>
                     <p class="course-description">{esc_desc}</p>
                     <div class="course-meta">
-                        <span class="meta-item" id="meta-modules">{module_count} modules</span>
+                        <span class="meta-item" id="meta-modules">{module_count} {module_label}</span>
                         <span class="meta-item" id="meta-concepts">{concept_count} concepts</span>
                         <span class="meta-item">{esc_difficulty}</span>
                     </div>
@@ -167,7 +172,7 @@ using underlayer_models::Course
             .prereq-lead, .prereq-status, .course-time, .enrol-state { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0.5rem 0; }
             .prereq-list { margin: 0.75rem 0; padding-left: 1.5rem; }
             .prereq-list li { margin-bottom: 0.35rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
-            .prereq-list a { color: hsl(217 91% 60%); }
+            .prereq-list a { color: hsl(var(--primary)); }
             .concept-minutes { color: hsl(var(--muted-foreground)); font-size: 0.8rem; white-space: nowrap; }
             .enrol-state.gated { color: hsl(25 90% 55%); }
             @media (max-width: 640px) { .course-prereqs { padding: 1rem; } }
@@ -251,7 +256,29 @@ using underlayer_models::Course
                             return r.json();
                         }).then(function(d) {
                             if (!d) { return; }
-                            if (d.can_enroll) { enrol.textContent = 'You can start this course now.'; return; }
+                            if (d.can_enroll) {
+                                // Prerequisites are only half the story: a paid
+                                // course ALSO needs an entitlement. The server
+                                // stamped the answer on <body>; never tell a
+                                // reader they can start a lesson that will
+                                // refuse them with 402 (UI-4-01).
+                                var paid = document.body.getAttribute('data-course-paid') === '1';
+                                var entitled = document.body.getAttribute('data-course-entitled') === '1';
+                                if (paid && !entitled) {
+                                    enrol.textContent = 'This course needs a pass. Your progress is saved.';
+                                    var buy = document.createElement('a');
+                                    buy.href = '/account/purchase';
+                                    // A leading space in the link's own label
+                                    // avoids createTextNode, which the Node
+                                    // script harness used by integration_check
+                                    // does not stub.
+                                    buy.textContent = ' See course passes';
+                                    enrol.appendChild(buy);
+                                } else {
+                                    enrol.textContent = 'You can start this course now.';
+                                }
+                                return;
+                            }
                             var missing = d.missing || [];
                             var names = [];
                             for (var m = 0; m < missing.length; m++) { names.push(missing[m].required_course_id + ' (' + missing[m].min_mastery_pct + '%)'); }

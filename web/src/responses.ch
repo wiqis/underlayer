@@ -140,6 +140,46 @@ public namespace underlayer_web {
         return res
     }
 
+    // Is this a document response? JSON, CSS, JS and binary assets must not be
+    // touched by the head patch below.
+    private func is_html_response(res : &http::Response) : bool {
+        var opt = res.headers.get(string_view("Content-Type"))
+        if(opt is std::Option.None) { return false }
+        var Some(ct) = opt else return false
+        var prefix = std::string_view("text/html")
+        if(ct.size() < prefix.size()) { return false }
+        var i : size_t = 0u
+        while(i < prefix.size()) {
+            if(ct.at(i) != prefix.at(i)) { return false }
+            i = i + 1u
+        }
+        return true
+    }
+
+    // Additive <head> fix for the whole served fleet: one PWA manifest link and
+    // a favicon that actually resolves. Both are idempotent, so a document that
+    // already carries them is returned unchanged.
+    private func patch_document_head(src : &string) : string {
+        var at = src.find_or_npos(string_view("</head>"))
+        if(at == std::NPOS) { return src.copy() }
+        var out = string()
+        var whole = src.to_view()
+        out.append_view(whole.subview(0, at))
+        if(src.find_or_npos(string_view("rel=\"manifest\"")) == std::NPOS) {
+            out.append_view("<link rel=\"manifest\" href=\"/manifest.webmanifest\">")
+        }
+        out.append_view(whole.subview(at, src.size()))
+        var doc = out
+        var fav = doc.find_or_npos(string_view("href=\"/assets/favicon.png\""))
+        if(fav == std::NPOS) { return doc }
+        var rebuilt = string()
+        var dv = doc.to_view()
+        rebuilt.append_view(dv.subview(0, fav))
+        rebuilt.append_view("href=\"/favicon.ico\"")
+        rebuilt.append_view(dv.subview(fav + 26u, doc.size()))
+        return rebuilt
+    }
+
     // ---- Delivery: cache policy, ETag/304 and gzip in one place ----
     //
     // Every route returns `deliver(&req, response)`.  Before this the app wrote
@@ -211,6 +251,17 @@ public namespace underlayer_web {
                 finish_request(info, &mut out)
                 return out
             }
+        }
+
+        // Every served document gets the PWA manifest link, and the favicon
+        // points at the real /favicon.ico instead of the missing
+        // /assets/favicon.png the brand shell writes (UI-4-11). Applied here in
+        // the one last mile so frozen guide pages, lessons and per-user pages
+        // all agree; it is additive markup in <head>, not a body rewrite.
+        if(is_html_response(&out)) {
+            body = patch_document_head(&body)
+            var patched = body.to_view()
+            out.text(&patched)
         }
 
         var etag = etag_of(&body)

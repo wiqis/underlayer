@@ -62,10 +62,14 @@ public namespace underlayer_web {
                 if (text) n.textContent = text;
                 return n;
             }
-            function authHeaders(json) {
-                var h = { "Authorization": "Bearer " + (localStorage.getItem("session_token") || "") };
-                if (json) h["Content-Type"] = "application/json";
-                return h;
+            // A browser login carries an HttpOnly cookie; there is no
+            // localStorage token to mirror. Never send an empty
+            // "Authorization: Bearer" header -- the server deliberately reads
+            // that as signed out, which hid real notes (UI-4-02).
+            function cookieInit(method, json) {
+                var h = {};
+                if (json) { h["Content-Type"] = "application/json"; }
+                return { method: method || "GET", credentials: "same-origin", headers: h };
             }
             function setStatus(msg, isError) {
                 var s = document.getElementById("status");
@@ -133,9 +137,9 @@ public namespace underlayer_web {
                     var text = area.value.trim();
                     if (text.length === 0) { setStatus("Note content cannot be empty.", true); return; }
                     saveBtn.disabled = true;
-                    fetch("/api/notes/" + encodeURIComponent(note.id), {
-                        method: "PUT", headers: authHeaders(true), body: JSON.stringify({ content: text })
-                    }).then(function(r) {
+                    var init = cookieInit("PUT", true);
+                    init.body = JSON.stringify({ content: text });
+                    fetch("/api/notes/" + encodeURIComponent(note.id), init).then(function(r) {
                         if (!r.ok) throw new Error("update failed");
                         note.content = text;
                         setStatus("Note updated.", false);
@@ -155,9 +159,7 @@ public namespace underlayer_web {
             function deleteNote(id, btn) {
                 if (!window.confirm("Delete this note?")) return;
                 btn.disabled = true;
-                fetch("/api/notes/" + encodeURIComponent(id), {
-                    method: "DELETE", headers: authHeaders(false)
-                }).then(function(r) {
+                fetch("/api/notes/" + encodeURIComponent(id), cookieInit("DELETE", false)).then(function(r) {
                     if (!r.ok) throw new Error("delete failed");
                     setStatus("Note deleted.", false);
                     loadNotes();
@@ -168,13 +170,16 @@ public namespace underlayer_web {
             }
 
             function loadNotes() {
-                fetch("/api/notes", { headers: authHeaders(false) })
-                    .then(function(r) { return r.json(); })
-                    .then(function(data) { renderNotes(data); })
+                fetch("/api/notes", cookieInit("GET", false))
+                    .then(function(r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); })
+                    .then(function(data) {
+                        if (!Array.isArray(data)) { throw new Error("bad payload"); }
+                        renderNotes(data);
+                    })
                     .catch(function() {
                         var body = document.getElementById("notes-body");
                         body.textContent = "";
-                        body.appendChild(el("p", "muted", "Failed to load notes."));
+                        body.appendChild(el("p", "muted", "Could not load your notes. Sign in to see them."));
                     });
             }
 
@@ -182,10 +187,13 @@ public namespace underlayer_web {
                 var q = document.getElementById("search-input").value.trim();
                 if (q.length === 0) { setStatus("Type something to search.", false); loadNotes(); return; }
                 setStatus("Searching...", false);
-                fetch("/api/notes/search?q=" + encodeURIComponent(q), { headers: authHeaders(false) })
-                    .then(function(r) { return r.json(); })
-                    .then(function(data) { setStatus(data.length + " matching note(s).", false); renderNotes(data); })
-                    .catch(function() { setStatus("Search failed.", true); });
+                fetch("/api/notes/search?q=" + encodeURIComponent(q), cookieInit("GET", false))
+                    .then(function(r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); })
+                    .then(function(data) {
+                        if (!Array.isArray(data)) { throw new Error("bad payload"); }
+                        setStatus(data.length + " matching note(s).", false); renderNotes(data);
+                    })
+                    .catch(function() { setStatus("Could not search notes. Sign in to see them.", true); });
             }
 
             function clearSearch() {

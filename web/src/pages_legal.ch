@@ -94,12 +94,21 @@ public namespace underlayer_web {
         }
 
         #js {
+            // The fleet's one key. The old `theme` key fought the pre-paint
+            // boot and forced dark on reload (UI-4-04).
             function getTheme() {
-                var saved = localStorage.getItem('theme');
-                if (saved) { return saved; }
-                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                var saved = '';
+                try { saved = localStorage.getItem('wiqis-theme') || ''; } catch (e) { saved = ''; }
+                if (saved === 'light' || saved === 'dark') { return saved; }
+                var prefersDark = false;
+                try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; }
+                catch (e) { prefersDark = false; }
+                return prefersDark ? 'dark' : 'light';
             }
-            document.documentElement.classList.toggle('dark', getTheme() === 'dark');
+            var chosenTheme = getTheme();
+            document.documentElement.classList.toggle('dark', chosenTheme === 'dark');
+            document.documentElement.setAttribute('data-theme', chosenTheme);
+            document.documentElement.style.colorScheme = chosenTheme;
         }
     }
 
@@ -201,12 +210,21 @@ public namespace underlayer_web {
         }
 
         #js {
+            // The fleet's one key. The old `theme` key fought the pre-paint
+            // boot and forced dark on reload (UI-4-04).
             function getTheme() {
-                var saved = localStorage.getItem('theme');
-                if (saved) { return saved; }
-                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                var saved = '';
+                try { saved = localStorage.getItem('wiqis-theme') || ''; } catch (e) { saved = ''; }
+                if (saved === 'light' || saved === 'dark') { return saved; }
+                var prefersDark = false;
+                try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; }
+                catch (e) { prefersDark = false; }
+                return prefersDark ? 'dark' : 'light';
             }
-            document.documentElement.classList.toggle('dark', getTheme() === 'dark');
+            var chosenTheme = getTheme();
+            document.documentElement.classList.toggle('dark', chosenTheme === 'dark');
+            document.documentElement.setAttribute('data-theme', chosenTheme);
+            document.documentElement.style.colorScheme = chosenTheme;
         }
     }
 

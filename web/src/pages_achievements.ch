@@ -21,7 +21,7 @@ public namespace underlayer_web {
                 </div>
 
                 <div class="summary-card">
-                    <div class="summary-icon" aria-hidden="true">&#127942;</div>
+                    <div class="summary-icon" aria-hidden="true"></div>
                     <div class="summary-text">
                         <div class="summary-number" id="ach-count">&mdash;</div>
                         <div class="summary-label" id="ach-count-label">concepts recorded</div>
@@ -43,20 +43,20 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
             .page-header { margin-bottom: 1.5rem; } .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; } .subtitle { color: hsl(var(--muted-foreground)); margin: 0; }
             .summary-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; margin-bottom: 2rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; }
-            .summary-icon { font-size: 2.25rem; line-height: 1; } .summary-number { font-size: 2rem; font-weight: 700; color: hsl(217 91% 60%); line-height: 1.1; } .summary-label { font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
+            .summary-icon { font-size: 2.25rem; line-height: 1; } .summary-number { font-size: 2rem; font-weight: 700; color: hsl(var(--primary)); line-height: 1.1; } .summary-label { font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
             .ach-card { display: flex; gap: 1rem; padding: 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; transition: transform 0.15s, border-color 0.15s; }
-            .ach-card:hover { transform: translateY(-2px); border-color: hsl(217 91% 60%); } .ach-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+            .ach-card:hover { transform: translateY(-2px); border-color: hsl(var(--primary)); } .ach-icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
             .ach-title { font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); margin: 0 0 0.25rem 0; } .ach-desc { font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin: 0 0 0.5rem 0; } .ach-date { font-size: 0.78rem; color: hsl(var(--muted-foreground)); font-weight: 500; }
-            .ach-badge { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.4rem; }
+            .ach-badge { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(var(--primary)); background: hsl(var(--primary) / 10%); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.4rem; }
             .empty-state { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: hsl(var(--card)); border: 1px dashed hsl(var(--border)); border-radius: 12px; }
             .empty-icon { font-size: 2.5rem; } .empty-title { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.25rem 0; }
-            .muted { color: hsl(var(--muted-foreground)); } .page-footer { margin-top: 2rem; } .back-link { color: hsl(217 91% 60%); text-decoration: none; font-size: 0.9rem; } .back-link:hover { text-decoration: underline; }
+            .muted { color: hsl(var(--muted-foreground)); } .page-footer { margin-top: 2rem; } .back-link { color: hsl(var(--primary)); text-decoration: none; font-size: 0.9rem; } .back-link:hover { text-decoration: underline; }
             .back-to-top { position: fixed; bottom: 2rem; right: 2rem; padding: 0.6rem 1rem; background: #1f2937; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 50; }
             .back-to-top.visible { opacity: 1; pointer-events: auto; } .back-to-top:hover { background: #111827; }
             @media (max-width: 768px) {
@@ -65,21 +65,10 @@ public namespace underlayer_web {
         }
 
         #js {
-            var ICONS = {
-                flame: '\uD83D\uDD25',
-                fire: '\uD83D\uDD25',
-                trophy: '\uD83C\uDFC6',
-                diamond: '\uD83D\uDC8E',
-                seedling: '\uD83C\uDF31',
-                book: '\uD83D\uDCD6',
-                star: '\u2B50',
-                compass: '\uD83E\uDDED',
-                crown: '\uD83D\uDC51',
-                medal: '\uD83C\uDFC5'
-            };
+            // No trophy/star glyphs: the page says there are no scores or
+            // badges, and emoji above that sentence contradicted it (UI-4-13).
             function iconFor(name) {
-                if (name && ICONS[name]) return ICONS[name];
-                return ICONS.medal;
+                return '';
             }
             function formatDate(ts) {
                 var n = Number(ts);
@@ -123,7 +112,7 @@ public namespace underlayer_web {
                 var icon = document.createElement('div');
                 icon.className = 'empty-icon';
                 icon.setAttribute('aria-hidden', 'true');
-                icon.textContent = '\uD83C\uDF1F';
+                icon.textContent = '';
                 box.appendChild(icon);
                 var title = document.createElement('div');
                 title.className = 'empty-title';

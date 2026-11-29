@@ -5,6 +5,16 @@ using underlayer_db::DbClient
 
 public namespace underlayer_web {
 
+    // Notes are free text and may contain quotes, backslashes or newlines.
+    // Append them through the JSON escaper so a note can never break the
+    // response document (the same class of defect as the study-plan list in
+    // UI-4-02). Additive only; the shape of the JSON is unchanged.
+    private func append_jstring(out : &mut std::string, s : &std::string) {
+        var v = s.to_view()
+        var escaped = underlayer_core::json_escape(&v)
+        out.append_view(escaped.to_view())
+    }
+
     // POST /api/notes — Create a note
     public func handle_create_note(db : *DbClient, req : &http::Request) : http::Response {
         var learner_id = auth_get_learner_id(db, req)
@@ -131,15 +141,15 @@ public namespace underlayer_web {
                 if(ri > 0) { resp.append_view(",") } else { }
                 var n = notes.at_ref(ri)
                 resp.append_view("{\"id\":\"")
-                resp.append_string(&n.id)
+                append_jstring(&mut resp, &n.id)
                 resp.append_view("\",\"concept_id\":\"")
-                resp.append_string(&n.concept_id)
+                append_jstring(&mut resp, &n.concept_id)
                 resp.append_view("\",\"course_id\":\"")
-                resp.append_string(&n.course_id)
+                append_jstring(&mut resp, &n.course_id)
                 resp.append_view("\",\"content\":\"")
-                resp.append_string(&n.content)
+                append_jstring(&mut resp, &n.content)
                 resp.append_view("\",\"section_ref\":\"")
-                resp.append_string(&n.section_ref)
+                append_jstring(&mut resp, &n.section_ref)
                 resp.append_view("\",\"created_at\":")
                 var created_str = underlayer_core::int_to_string(n.created_at)
                 resp.append_view(created_str.to_view())
@@ -168,15 +178,15 @@ public namespace underlayer_web {
                 if(ri > 0) { resp.append_view(",") } else { }
                 var n = notes.at_ref(ri)
                 resp.append_view("{\"id\":\"")
-                resp.append_string(&n.id)
+                append_jstring(&mut resp, &n.id)
                 resp.append_view("\",\"concept_id\":\"")
-                resp.append_string(&n.concept_id)
+                append_jstring(&mut resp, &n.concept_id)
                 resp.append_view("\",\"course_id\":\"")
-                resp.append_string(&n.course_id)
+                append_jstring(&mut resp, &n.course_id)
                 resp.append_view("\",\"content\":\"")
-                resp.append_string(&n.content)
+                append_jstring(&mut resp, &n.content)
                 resp.append_view("\",\"section_ref\":\"")
-                resp.append_string(&n.section_ref)
+                append_jstring(&mut resp, &n.section_ref)
                 resp.append_view("\",\"created_at\":")
                 var created_str = underlayer_core::int_to_string(n.created_at)
                 resp.append_view(created_str.to_view())
@@ -213,15 +223,15 @@ public namespace underlayer_web {
                     if(ri > 0) { resp.append_view(",") } else { }
                     var n = notes.at_ref(ri)
                     resp.append_view("{\"id\":\"")
-                    resp.append_string(&n.id)
+                    append_jstring(&mut resp, &n.id)
                     resp.append_view("\",\"concept_id\":\"")
-                    resp.append_string(&n.concept_id)
+                    append_jstring(&mut resp, &n.concept_id)
                     resp.append_view("\",\"course_id\":\"")
-                    resp.append_string(&n.course_id)
+                    append_jstring(&mut resp, &n.course_id)
                     resp.append_view("\",\"content\":\"")
-                    resp.append_string(&n.content)
+                    append_jstring(&mut resp, &n.content)
                     resp.append_view("\",\"section_ref\":\"")
-                    resp.append_string(&n.section_ref)
+                    append_jstring(&mut resp, &n.section_ref)
                     resp.append_view("\",\"created_at\":")
                     var created_str = underlayer_core::int_to_string(n.created_at)
                     resp.append_view(created_str.to_view())

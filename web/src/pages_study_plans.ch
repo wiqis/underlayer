@@ -92,10 +92,21 @@ public namespace underlayer_web {
 
         #js {
             var plansBody = document.getElementById("plans-body");
-            function authHeaders(extra) {
-                var headers = { "Authorization": "Bearer " + (localStorage.getItem("session_token") || "") };
-                if (extra) { var keys = Object.keys(extra); var i = 0; while (i < keys.length) { headers[keys[i]] = extra[keys[i]]; i = i + 1; } }
-                return headers;
+            // The browser's credential is the HttpOnly session cookie. Never
+            // build an Authorization header from a localStorage token here: a
+            // cookie-only login has no token, and a malformed "Bearer " header
+            // is deliberately read as signed out by resolve_session_token
+            // (UI-4-02). This mirrors the six pages fixed in round 3.
+            function cookieInit(method, extra) {
+                var init = { method: method || "GET", credentials: "same-origin" };
+                if (extra) {
+                    var h = {};
+                    var keys = Object.keys(extra);
+                    var ki = 0;
+                    while (ki < keys.length) { h[keys[ki]] = extra[keys[ki]]; ki = ki + 1; }
+                    init.headers = h;
+                }
+                return init;
             }
             function setStatus(msg, isError) {
                 var el = document.getElementById("plan-status");
@@ -164,17 +175,17 @@ public namespace underlayer_web {
             }
             function loadPlans() {
                 showMessage("Loading study plans...");
-                fetch("/api/study-plans", { headers: authHeaders(null) })
-                    .then(function(r) { return r.json(); })
+                fetch("/api/study-plans", cookieInit("GET"))
+                    .then(function(r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); })
                     .then(function(data) {
-                        if (!Array.isArray(data)) { showMessage("Could not load your study plans."); return; }
+                        if (!Array.isArray(data)) { showMessage("Could not load your study plans. Sign in to see your plans."); return; }
                         renderPlans(sortPlans(data));
                     })
-                    .catch(function() { showMessage("Failed to load your study plans."); });
+                    .catch(function() { showMessage("Could not load your study plans. Sign in to see your plans."); });
             }
             function deletePlan(id, button) {
                 button.disabled = true; button.textContent = "Deleting...";
-                fetch("/api/study-plans/" + encodeURIComponent(id), { method: "DELETE", headers: authHeaders(null) })
+                fetch("/api/study-plans/" + encodeURIComponent(id), cookieInit("DELETE"))
                     .then(function(r) { if (!r.ok) throw new Error("delete failed"); return r.json(); })
                     .then(function() { setStatus("Plan deleted.", false); loadPlans(); })
                     .catch(function() { button.disabled = false; button.textContent = "Delete"; setStatus("Could not delete the plan. Please try again.", true); });
@@ -194,7 +205,9 @@ public namespace underlayer_web {
                     };
                     var submitBtn = document.getElementById("plan-submit");
                     submitBtn.disabled = true; setStatus("Saving...", false);
-                    fetch("/api/study-plans", { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })
+                    var init = cookieInit("POST", { "Content-Type": "application/json" });
+                    init.body = JSON.stringify(payload);
+                    fetch("/api/study-plans", init)
                         .then(function(r) { if (!r.ok) throw new Error("save failed"); return r.json(); })
                         .then(function() { submitBtn.disabled = false; setStatus("Study session planned.", false); planForm.reset(); loadPlans(); })
                         .catch(function() { submitBtn.disabled = false; setStatus("Could not save your plan. Please try again.", true); });

@@ -105,6 +105,16 @@ public namespace underlayer_web {
         // I1: the same head contract as a lesson, with a three-crumb trail.
         var seo_html = apply_landing_seo(&html, &course)
         html = seo_html
+
+        // ENTITLEMENT, resolved HERE where the session is in hand. A paid
+        // course without a pass must not advertise "You can start this course
+        // now" or link its hero CTA straight at a lesson that answers 402
+        // (UI-4-01). The gate itself is untouched: no pass, no lesson body.
+        var is_paid = underlayer_web::is_paid_course(courses_dir, &cidsv)
+        var entitled = true
+        if(is_paid) { entitled = underlayer_web::entitlement_active_for(dbp, req, &cidsv) }
+        html = mark_course_entitlement(&html, is_paid, entitled)
+
         // ONE CLEAR STARTING PATH.  Every course still lists every lesson below;
         // the reader no longer has to choose among them before beginning.
         if(course.concepts.size() > 0) {
@@ -113,9 +123,13 @@ public namespace underlayer_web {
             first_url.append_view(cidsv.to_view())
             first_url.append_view("/lessons/")
             first_url.append_view(first.id.to_view())
-            var safe_url = underlayer_core::html_escape(&first_url)
             var safe_title = underlayer_core::html_escape(&first.title)
             var count = underlayer_core::int_to_string(course.concepts.size() as i64)
+            if(is_paid && !entitled) {
+                first_url = underlayer_web::purchase_url()
+                safe_title = std::string("a course pass")
+            }
+            var safe_url = underlayer_core::html_escape(&first_url)
             var paneled = underlayer_content::apply_start_panel(&html, &safe_url, &safe_title, &count)
             html = paneled
         }
@@ -139,6 +153,22 @@ public namespace underlayer_web {
         html = apply_download_control(&html, &cidsv)
 
         return send_html(&html)
+    }
+
+    // Stamps the server's entitlement answer on <body> so the landing's own
+    // script can keep the "you can start" copy honest. Additive attributes
+    // only; the lesson gate remains the sole authority on access.
+    private func mark_course_entitlement(src : &string, paid : bool, entitled : bool) : string {
+        var at = src.find_or_npos(string_view("<body>"))
+        if(at == std::NPOS) { return src.copy() }
+        var attrs = string("<body data-course-paid=\"0\" data-course-entitled=\"0\">")
+        if(paid) { attrs = string("<body data-course-paid=\"1\" data-course-entitled=\"0\">") }
+        if(paid && entitled) { attrs = string("<body data-course-paid=\"1\" data-course-entitled=\"1\">") }
+        var out = string()
+        out.append_view(src.to_view().subview(0, at))
+        out.append_string(&attrs)
+        out.append_view(src.to_view().subview(at + 6, src.size()))
+        return out
     }
 
 }

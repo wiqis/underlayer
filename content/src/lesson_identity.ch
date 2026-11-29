@@ -93,6 +93,23 @@ public namespace underlayer_content {
                 return h;
             };
 
+            // RESOLVED IDENTITY, NOT A TOKEN.  A browser login keeps its
+            // credential in an HttpOnly cookie and never writes localStorage;
+            // gating a control on __ulToken() therefore hides it from the normal
+            // signed-in reader (UI-4-03).  __ulPaintIdentity is called with the
+            // answer from /api/auth/me (the server is the authority), so it is
+            // the single place that declares "this browser is signed in".
+            // Watchers are flushed once, on the first paint; later paints (_sign
+            // out_) simply update the flag for anything that asks again.
+            window.__ulIdentityWatchers = window.__ulIdentityWatchers || [];
+            window.__ulIdentityResolved = false;
+            window.__ulIdentitySignedIn = false;
+            window.__ulWhenIdentity = function(cb) {
+                if (typeof cb !== 'function') { return; }
+                if (window.__ulIdentityResolved) { cb(window.__ulIdentitySignedIn); return; }
+                window.__ulIdentityWatchers.push(cb);
+            };
+
             window.__ulPaintIdentity = function(me) {
                 var slot = document.getElementById('ul-identity');
                 if (!slot) { return; }
@@ -108,6 +125,18 @@ public namespace underlayer_content {
                 if (me) {
                     if (me.display_name) { who = me.display_name; } else { if (me.username) { who = me.username; } else { if (me.name) { who = me.name; } } }
                 }
+                // The one authoritative signed-in signal for client controls.
+                // Cookie-only sessions resolve here even with no token in
+                // localStorage, so the lesson tools can be wired for them.
+                window.__ulIdentitySignedIn = who.length > 0;
+                window.__ulIdentityResolved = true;
+                var watchers = window.__ulIdentityWatchers || [];
+                var wi = 0;
+                while (wi < watchers.length) {
+                    try { watchers[wi](window.__ulIdentitySignedIn); } catch (e) { }
+                    wi = wi + 1;
+                }
+                window.__ulIdentityWatchers = [];
                 // One identity answer drives the one lesson advisory too: a
                 // signed-in reader never sees it, not even for a paint frame.
                 if (typeof window.__ulPaintSigninAdvisory === 'function') {

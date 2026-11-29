@@ -68,7 +68,7 @@ public namespace underlayer_content {
             };
             window.__ulLoadBookmark = function(ctx) {
                 var url = '/api/bookmarks/check/' + encodeURIComponent(ctx.concept);
-                fetch(url, { headers: window.__ulHeaders() })
+                fetch(url, { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
                     .then(function(d) { window.__ulPaintBookmark(d.bookmarked === true); })
                     .catch(function() { });
@@ -77,14 +77,14 @@ public namespace underlayer_content {
                 var b = document.getElementById('ul-bookmark');
                 if (!b) { return; }
                 if (b.getAttribute('aria-pressed') === 'true') {
-                    fetch('/api/bookmarks/' + encodeURIComponent(ctx.concept), { method: 'DELETE', headers: window.__ulHeaders() })
+                    fetch('/api/bookmarks/' + encodeURIComponent(ctx.concept), { method: 'DELETE', credentials: 'same-origin', headers: window.__ulHeaders() })
                         .then(function(r) { return r.json(); })
                         .then(function() { window.__ulPaintBookmark(false); })
                         .catch(function() { });
                     return;
                 }
                 fetch('/api/bookmarks', {
-                    method: 'POST',
+                    method: 'POST', credentials: 'same-origin',
                     headers: window.__ulHeaders(),
                     body: JSON.stringify({ course_id: ctx.course, concept_id: ctx.concept, note: '' })
                 })
@@ -133,7 +133,7 @@ public namespace underlayer_content {
             };
             window.__ulLoadNotes = function(ctx) {
                 var url = '/api/notes/concept/' + encodeURIComponent(ctx.concept);
-                fetch(url, { headers: window.__ulHeaders() })
+                fetch(url, { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
                     .then(function(d) { window.__ulRenderNotes(d); })
                     .catch(function() { });
@@ -159,10 +159,10 @@ public namespace underlayer_content {
                 var editing = window.__ulNoteEditing;
                 var req;
                 if (editing.length > 0) {
-                    req = fetch('/api/notes/' + encodeURIComponent(editing), { method: 'PUT', headers: window.__ulHeaders(), body: JSON.stringify({ content: content }) });
+                    req = fetch('/api/notes/' + encodeURIComponent(editing), { method: 'PUT', credentials: 'same-origin', headers: window.__ulHeaders(), body: JSON.stringify({ content: content }) });
                 } else {
                     req = fetch('/api/notes', {
-                        method: 'POST',
+                        method: 'POST', credentials: 'same-origin',
                         headers: window.__ulHeaders(),
                         body: JSON.stringify({ course_id: ctx.course, concept_id: ctx.concept, content: content, section_ref: '' })
                     });
@@ -177,7 +177,7 @@ public namespace underlayer_content {
                     .catch(function() { window.__ulPanelState('ul-note-state', 'Not saved - offline.', false); });
             };
             window.__ulDeleteNote = function(ctx, id) {
-                fetch('/api/notes/' + encodeURIComponent(id), { method: 'DELETE', headers: window.__ulHeaders() })
+                fetch('/api/notes/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
                     .then(function() { window.__ulLoadNotes(ctx); })
                     .catch(function() { });

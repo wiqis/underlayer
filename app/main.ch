@@ -987,7 +987,7 @@ public func main() : int {
             var concept_id = segments.at_ref(3)
             var concept_s = std::string(concept_id)
             var cid = std::string("binread")
-            return underlayer_web::deliver_with_learner(request_db(), &req, underlayer_web::handle_paid_lesson(request_db(), &courses_dir, &cid, &concept_s, &req))
+            return underlayer_web::deliver_with_learner(request_db(), &req, underlayer_web::handle_paid_lesson_browser(request_db(), &courses_dir, &cid, &concept_s, &req))
         }
         return underlayer_web::deliver_with_learner(request_db(), &req, underlayer_web::send_error(400u, &std::string("missing concept id")))
     })

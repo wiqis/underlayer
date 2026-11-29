@@ -175,8 +175,8 @@ public namespace underlayer_web {
 
         var js = std::string()
         js.append_view("<style>")
-        js.append_view(".enroll-btn{font:inherit;font-size:.92rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#fff;cursor:pointer}")
-        js.append_view(".enroll-btn:hover{background:#1d4ed8}")
+        js.append_view(".enroll-btn{font:inherit;font-size:.92rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1px solid hsl(var(--primary));background:hsl(var(--primary));color:hsl(var(--primary-foreground));cursor:pointer}")
+        js.append_view(".enroll-btn:hover{filter:brightness(.92)}")
         js.append_view(".enroll-btn:disabled{opacity:.6;cursor:default}")
         js.append_view(".enroll-wrap{display:inline-flex;align-items:center;gap:.6rem;flex-wrap:wrap}")
         js.append_view(".enroll-state{font-size:.9rem;color:#6b7280}")
@@ -224,6 +224,11 @@ public namespace underlayer_web {
         js.append_view(".then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})")
         js.append_view(".then(function(out){")
         js.append_view("if(out.ok&&out.j&&out.j.ok){")
+        // Only claim a CHANGE when the server actually created a row. It
+        // answers {"status":"already_enrolled"} for a learner who was already
+        // enrolled, and "Enrolled just now" in that case was a false claim
+        // that also implied a paid pass had been granted (UI-4-01).
+        //
         // Change the element's own state rather than replacing it with new
         // markup.  The first version built the replacement HTML in a JavaScript
         // string, which meant a nested attribute-quoted string inside a
@@ -239,7 +244,7 @@ public namespace underlayer_web {
         // error as a distinct failure from a disabled button, because "the
         // script will not run" and "the script ran and did the wrong thing" are
         // different bugs and were being reported as one.
-        js.append_view("btn.className='enroll-state';btn.textContent='Enrolled just now';")
+        js.append_view("btn.className='enroll-state';btn.textContent=(out.j.status==='already_enrolled')?'Enrolled':'Enrolled just now';")
         js.append_view("btn.disabled=true;why.hidden=true;")
         js.append_view("}else{btn.disabled=false;btn.textContent='Enroll';")
         js.append_view("why.textContent=(out.j&&out.j.error)?out.j.error:'Could not enrol. Try again.';why.hidden=false;}")

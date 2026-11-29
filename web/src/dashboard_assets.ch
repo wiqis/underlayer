@@ -20,7 +20,7 @@ public namespace underlayer_web {
         #css {
             [data-chx-i] { display: contents; }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .container { font-family: system-ui, sans-serif; background: hsl(var(--background)); color: hsl(var(--foreground)); min-height: 100vh; }
 
             @media (max-width: 768px) {
@@ -50,12 +50,12 @@ public namespace underlayer_web {
             .my-nums { margin-left: auto; text-align: right; }
             .my-pct { font-weight: 700; font-size: 0.95rem; }
             .my-track { width: 90px; height: 6px; background: hsl(var(--secondary)); border-radius: 9999px; overflow: hidden; margin-top: 0.25rem; }
-            .my-fill { height: 100%; width: 0%; background: hsl(217 91% 60%); border-radius: 9999px; }
+            .my-fill { height: 100%; width: 0%; background: hsl(var(--primary)); border-radius: 9999px; }
             .my-empty { font-size: 0.9rem; color: hsl(var(--muted-foreground)); padding: 0.75rem 0; }
             .score-empty-note { display: none; margin: 0 0 1rem; font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .score-empty .score-row { display: none; }
             .score-empty .score-empty-note { display: block; }
-            .my-link { color: hsl(217 91% 60%); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+            .my-link { color: hsl(var(--primary)); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
             .my-link:hover { text-decoration: underline; }
             .my-fail { padding: 0.6rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .my-fail:last-child { border-bottom: none; }
@@ -67,19 +67,34 @@ public namespace underlayer_web {
 
     public func render_dashboard_js(page : &mut HtmlPage) {
         #js {
+            // ONE theme key across the fleet: wiqis-theme (system|light|dark).
+            // The old initializer read a second `theme` key and re-added
+            // class="dark" after the pre-paint boot had applied the saved Light
+            // choice, so Light never survived a reload (UI-4-04). It also wrote
+            // no data-theme, leaving class and attribute in disagreement.
             function getTheme() {
-                var saved = localStorage.getItem('theme');
-                if (saved) return saved;
-                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                var saved = '';
+                try { saved = localStorage.getItem('wiqis-theme') || ''; } catch (e) { saved = ''; }
+                if (saved === 'light' || saved === 'dark') { return saved; }
+                var prefersDark = false;
+                try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; }
+                catch (e) { prefersDark = false; }
+                return prefersDark ? 'dark' : 'light';
             }
             function setTheme(theme) {
                 document.documentElement.classList.toggle('dark', theme === 'dark');
-                localStorage.setItem('theme', theme);
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.style.colorScheme = theme;
+                try { localStorage.setItem('wiqis-theme', theme); } catch (e) { }
+                if (typeof window.$wiqisThemeSet === 'function') { window.$wiqisThemeSet(theme); }
             }
             function toggleTheme() {
-                var current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                var current = document.documentElement.getAttribute('data-theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
                 setTheme(current === 'dark' ? 'light' : 'dark');
             }
+            // Do not overwrite the pre-paint boot: it already resolved the same
+            // key before first paint. Re-applying the identical answer is
+            // harmless; the important change is that it is the SAME key.
             setTheme(getTheme());
 
             (function() {

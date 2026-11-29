@@ -44,6 +44,11 @@ public namespace underlayer_content {
             window.__ulToolsEmptySync = function() {
                 var row = document.getElementById('ul-tools');
                 if (!row || row.hidden) { return; }
+                // Measure FRESH. The class itself sets display:none, so leaving
+                // it on while measuring would make every child look invisible
+                // and the row could never come back after a journey deep-dive
+                // restored it (UI-4-03).
+                row.classList.remove('ul-tools-empty');
                 var candidates = row.querySelectorAll('.ul-chip, .ul-tool, .ul-panel, .ul-tools-offline');
                 var any = false;
                 var i = 0;
@@ -68,21 +73,37 @@ public namespace underlayer_content {
                     return;
                 }
                 row.hidden = false;
-                var t = window.__ulToken();
-                if (t.length === 0) {
-                    // The one sign-in advisory lives in signin_advisory.ch and
-                    // is painted by the nav's identity loader. No second copy.
-                    if (typeof window.__ulPaintSigninAdvisory === 'function') {
-                        window.__ulPaintSigninAdvisory(false);
-                    }
-                    return;
+                // The gate is the RESOLVED identity from /api/auth/me, not a
+                // localStorage token. A normal browser login only sets an
+                // HttpOnly cookie; gating on the token hid every tool from that
+                // reader (UI-4-03). Fall back to the token only when the shared
+                // identity watcher is genuinely absent (a component removed by
+                // a non-vacuity check), so this file stays independently
+                // removable and can never throw.
+                var whenIdentity = window.__ulWhenIdentity;
+                if (typeof whenIdentity !== 'function') {
+                    whenIdentity = function(cb) {
+                        var t = '';
+                        try { t = window.__ulToken(); } catch (e) { t = ''; }
+                        cb(!!(t && t.length > 0));
+                    };
                 }
-                var acts = document.getElementById('ul-tools-actions');
-                if (acts) { acts.hidden = false; }
-                window.__ulWireTools(ctx);
-                window.__ulLoadBookmark(ctx);
-                window.__ulLoadNotes(ctx);
-                window.__ulLoadStanding();
+                whenIdentity(function(signedIn) {
+                    if (!signedIn) {
+                        // The one sign-in advisory lives in signin_advisory.ch
+                        // and is painted by the nav's identity loader. No copy.
+                        if (typeof window.__ulPaintSigninAdvisory === 'function') {
+                            window.__ulPaintSigninAdvisory(false);
+                        }
+                        return;
+                    }
+                    var acts = document.getElementById('ul-tools-actions');
+                    if (acts) { acts.hidden = false; }
+                    if (typeof window.__ulWireTools === 'function') { window.__ulWireTools(ctx); }
+                    if (typeof window.__ulLoadBookmark === 'function') { window.__ulLoadBookmark(ctx); }
+                    if (typeof window.__ulLoadNotes === 'function') { window.__ulLoadNotes(ctx); }
+                    if (typeof window.__ulLoadStanding === 'function') { window.__ulLoadStanding(); }
+                });
             };
             document.addEventListener('DOMContentLoaded', function() {
                 window.__ulBootTools();
@@ -90,9 +111,13 @@ public namespace underlayer_content {
                 // this very function writes and could keep the main thread
                 // busy on a slow machine; a delayed pass after the standing
                 // and identity reads settle is enough.
-                window.setTimeout(window.__ulToolsEmptySync, 600);
-                window.setTimeout(window.__ulToolsEmptySync, 1500);
-                window.setTimeout(window.__ulToolsEmptySync, 3000);
+                // Guarded because the Node harness that proves the lesson's
+                // script is executable stubs `window` without setTimeout; a
+                // bare window.setTimeout there aborted the whole script block.
+                var schedule = (typeof window.setTimeout === 'function') ? window.setTimeout : (function(fn, ms) { return fn; });
+                schedule(window.__ulToolsEmptySync, 600);
+                schedule(window.__ulToolsEmptySync, 1500);
+                schedule(window.__ulToolsEmptySync, 3000);
             });
         }
     }

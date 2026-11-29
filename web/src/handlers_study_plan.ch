@@ -57,14 +57,27 @@ public namespace underlayer_web {
         while(i < plans.size()) {
             if(i > 0) { resp.append_view(",") }
             var p = plans.at_ref(i)
+            // Every field is escaped at the JSON boundary. focus_concepts often
+            // stores a nested JSON array as TEXT; without escaping its quotes
+            // the whole list was malformed JSON, r.json() threw in the page's
+            // .then() and the viewer saw "Could not load" despite a 200
+            // (UI-4-02). Escape once, additive only.
+            var id_v = p.id.to_view()
+            var id_e = underlayer_core::json_escape(&id_v)
             resp.append_view("{\"id\":\"")
-            resp.append_string(&p.id)
+            resp.append_view(id_e.to_view())
             resp.append_view("\",\"learner_id\":\"")
-            resp.append_string(&p.learner_id)
+            var lid_v = p.learner_id.to_view()
+            var lid_e = underlayer_core::json_escape(&lid_v)
+            resp.append_view(lid_e.to_view())
             resp.append_view("\",\"course_id\":\"")
-            resp.append_string(&p.course_id)
+            var cid_v = p.course_id.to_view()
+            var cid_e = underlayer_core::json_escape(&cid_v)
+            resp.append_view(cid_e.to_view())
             resp.append_view("\",\"plan_date\":\"")
-            resp.append_string(&p.plan_date)
+            var date_v = p.plan_date.to_view()
+            var date_e = underlayer_core::json_escape(&date_v)
+            resp.append_view(date_e.to_view())
             resp.append_view("\",\"start_hour\":")
             var hour_str = underlayer_core::int_to_string(p.start_hour)
             resp.append_view(hour_str.to_view())
@@ -72,9 +85,13 @@ public namespace underlayer_web {
             var dur_str = underlayer_core::int_to_string(p.duration_minutes)
             resp.append_view(dur_str.to_view())
             resp.append_view(",\"focus_concepts\":\"")
-            resp.append_string(&p.focus_concepts)
+            var focus_v = p.focus_concepts.to_view()
+            var focus_e = underlayer_core::json_escape(&focus_v)
+            resp.append_view(focus_e.to_view())
             resp.append_view("\",\"status\":\"")
-            resp.append_string(&p.status)
+            var status_v = p.status.to_view()
+            var status_e = underlayer_core::json_escape(&status_v)
+            resp.append_view(status_e.to_view())
             resp.append_view("\",\"created_at\":")
             var ts_str = underlayer_core::int_to_string(p.created_at)
             resp.append_view(ts_str.to_view())
