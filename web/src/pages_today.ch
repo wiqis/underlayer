@@ -29,10 +29,12 @@ public namespace underlayer_web {
                     <ol class="today-list" id="today-list" aria-live="polite">
                         <li class="today-empty">Nothing planned yet. Build your day to see what's due.</li>
                     </ol>
+                    <p class="today-progress" id="today-progress" aria-live="polite" hidden></p>
                     <div class="today-actions">
                         <button class="btn btn-ghost" id="today-complete" type="button" disabled>Done for today</button>
                         <a class="btn btn-link" href="/review">Go to reviews</a>
                     </div>
+                    <p class="today-recap" id="today-recap" aria-live="polite" hidden></p>
                     <p class="today-note">Missed a day? That's fine. Pick up where you are — nothing is lost.</p>
                 </div>
             </main>
@@ -48,7 +50,14 @@ public namespace underlayer_web {
             .today-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .today-list .today-empty { color: hsl(var(--muted-foreground)); border-bottom: none; }
             .today-list .today-kind { color: hsl(var(--muted-foreground)); font-size: 0.85rem; text-transform: capitalize; }
-            .today-list a { color: hsl(217 91% 60%); }
+            .today-list a.today-item-link { color: hsl(217 91% 60%); font-weight: 600; text-decoration: none; }
+            .today-list a.today-item-link:hover { text-decoration: underline; }
+            .today-item-done { flex: 0 0 auto; min-height: 2rem; padding: 0.25rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font: inherit; font-size: 0.8rem; cursor: pointer; }
+            .today-item-done:hover { border-color: hsl(217 91% 60%); color: hsl(217 91% 60%); }
+            .today-list li.today-item-finished .today-item-link { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
+            .today-progress { margin: -0.5rem 0 1rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
+            .today-progress[hidden], .today-recap[hidden] { display: none; }
+            .today-recap { margin: 1rem 0 0; padding: 0.65rem 0.9rem; border-left: 3px solid hsl(217 91% 60%); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 0.9rem; }
             .today-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
             .today-note { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-top: 1.25rem; }
             .btn { padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
@@ -60,6 +69,7 @@ public namespace underlayer_web {
 
         #js {
             var todayPlanId = '';
+            var todayLabels = [];
             function todayHeaders() {
                 var h = { 'Content-Type': 'application/json' };
                 if (typeof window.__ulHeaders === 'function') {
@@ -96,25 +106,61 @@ public namespace underlayer_web {
                 .then(function(d) {
                     if (!d.items) { return; }
                     todayPlanId = d.plan_id || '';
+                    todayLabels = [];
                     list.textContent = '';
+                    var courseId = d.course_id || 'elf';
                     var i = 0;
                     while (i < d.items.length) {
                         var item = d.items[i];
+                        var label = item.kind === 'review' ? 'Review ' + item.concept_id : 'Learn ' + item.concept_id;
+                        todayLabels.push(label);
                         var li = document.createElement('li');
-                        var left = document.createElement('span');
-                        left.textContent = item.kind === 'review' ? 'Review ' + item.concept_id : 'Learn ' + item.concept_id;
+                        li.className = 'today-item';
+                        // The row is a way IN, not a dead end: the concept id
+                        // comes from the plan, the course id from the same
+                        // response, so the link always lands on the lesson.
+                        var left = document.createElement('a');
+                        left.className = 'today-item-link';
+                        left.textContent = label;
+                        left.href = '/courses/' + encodeURIComponent(courseId) + '/lessons/' + encodeURIComponent(item.concept_id);
                         var right = document.createElement('span');
                         right.className = 'today-kind';
                         right.textContent = item.kind === 'review' ? '3 min' : (item.minutes || 6) + ' min';
+                        var mark = document.createElement('button');
+                        mark.type = 'button';
+                        mark.className = 'today-item-done';
+                        mark.textContent = 'Mark done';
+                        mark.setAttribute('aria-label', 'Mark done: ' + label);
+                        mark.addEventListener('click', function() {
+                            if (mark.disabled) { return; }
+                            mark.disabled = true;
+                            mark.textContent = 'Done';
+                            li.classList.add('today-item-finished');
+                            todayPaintProgress();
+                        });
                         li.appendChild(left);
                         li.appendChild(right);
+                        li.appendChild(mark);
                         list.appendChild(li);
                         i = i + 1;
                     }
+                    todayPaintProgress();
+                    var recap = document.getElementById('today-recap');
+                    if (recap) { recap.hidden = true; recap.textContent = ''; }
                     var done = document.getElementById('today-complete');
-                    if (done) { done.disabled = false; }
+                    if (done) { done.disabled = false; done.textContent = 'Done for today'; }
                 })
                 .catch(function() {});
+            }
+            function todayPaintProgress() {
+                var list = document.getElementById('today-list');
+                var out = document.getElementById('today-progress');
+                if (!list || !out) { return; }
+                var rows = list.querySelectorAll('.today-item');
+                var finished = list.querySelectorAll('.today-item-finished');
+                if (rows.length === 0) { out.hidden = true; return; }
+                out.hidden = false;
+                out.textContent = finished.length + ' of ' + rows.length + ' steps done.';
             }
             function todayDone() {
                 if (!todayPlanId) { return; }
@@ -126,6 +172,13 @@ public namespace underlayer_web {
                 .then(function() {
                     var done = document.getElementById('today-complete');
                     if (done) { done.textContent = 'Saved for today'; done.disabled = true; }
+                    // A short recap: the plan the learner actually made, not
+                    // just a button that changed its label.
+                    var recap = document.getElementById('today-recap');
+                    if (recap && todayLabels.length > 0) {
+                        recap.textContent = 'Saved for today: ' + todayLabels.join(', ') + '. You can open any of them again.';
+                        recap.hidden = false;
+                    }
                 })
                 .catch(function() {});
             }

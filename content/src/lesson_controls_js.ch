@@ -271,6 +271,10 @@ public namespace underlayer_content {
                     }
                     var row = document.createElement('div');
                     row.className = 'feedback-rating';
+                    // Announce the acknowledgement to screen readers; a
+                    // hidden "Thanks!" with no live region was invisible to
+                    // both sighted and assistive readers (UI-2-08).
+                    row.setAttribute('aria-live', 'polite');
                     var label = document.createElement('span');
                     label.textContent = 'Was this helpful?';
                     var yes = document.createElement('button');
@@ -278,17 +282,18 @@ public namespace underlayer_content {
                     yes.className = 'feedback-btn';
                     yes.textContent = 'Yes';
                     yes.setAttribute('aria-label', 'This answer was helpful');
-                    yes.addEventListener('click', function() {
-                        window.rateFeedback(yes, true);
-                    });
+                    // One delegated listener on the document, not one listener
+                    // per button: the journey runtime moves units into its
+                    // shell, and a button whose listener was attached before
+                    // that move can end up pointing at a detached node. A
+                    // delegated click always reaches the button on screen.
+                    yes.setAttribute('data-helpful', 'true');
                     var no = document.createElement('button');
                     no.type = 'button';
                     no.className = 'feedback-btn';
                     no.textContent = 'No';
                     no.setAttribute('aria-label', 'This answer was not helpful');
-                    no.addEventListener('click', function() {
-                        window.rateFeedback(no, false);
-                    });
+                    no.setAttribute('data-helpful', 'false');
                     var thanks = document.createElement('span');
                     thanks.className = 'feedback-thanks';
                     thanks.textContent = 'Thanks!';
@@ -312,6 +317,54 @@ public namespace underlayer_content {
                 var thanks = container.querySelector('.feedback-thanks');
                 if (thanks) { thanks.hidden = false; }
             };
+            if (!window.__ulFeedbackDelegated) {
+                window.__ulFeedbackDelegated = true;
+                document.addEventListener('click', function(ev) {
+                    var el = ev.target;
+                    while (el && el !== document) {
+                        if (el.classList && el.classList.contains('feedback-btn')) {
+                            window.rateFeedback(el, el.getAttribute('data-helpful') === 'true');
+                            return;
+                        }
+                        el = el.parentNode;
+                    }
+                });
+            }
+
+            // The fill-blank and exercise inputs are authored across the whole
+            // collection without label associations. Give every such control a
+            // programmatic name from its own placeholder or a plain default;
+            // no technical text is changed and nothing is invented.
+            (function() {
+                var inputs = document.querySelectorAll('.fill-blank, .exercise-input, .journey-note');
+                var i = 0;
+                while (i < inputs.length) {
+                    var el = inputs[i];
+                    var associated = el.labels && el.labels.length > 0;
+                    if (!el.getAttribute('aria-label') && !associated) {
+                        var hint = el.getAttribute('placeholder') || '';
+                        el.setAttribute('aria-label', hint.length > 0 ? hint : 'Type your answer');
+                    }
+                    i = i + 1;
+                }
+            })();
+
+            // The exercises section is an <h2> followed directly by <h4>
+            // question headings, with no <h3> in between. Promote those
+            // questions by one level so the outline no longer skips a rung.
+            // Text and class are copied verbatim; no teaching text changes.
+            (function() {
+                var hs = document.querySelectorAll('.unit-exercises h4');
+                var i = 0;
+                while (i < hs.length) {
+                    var old = hs[i];
+                    var h3 = document.createElement('h3');
+                    h3.className = old.className;
+                    h3.textContent = old.textContent;
+                    if (old.parentNode) { old.parentNode.replaceChild(h3, old); }
+                    i = i + 1;
+                }
+            })();
 
             // Safe on every page: the selector simply matches nothing on the 377
             // that carry no feedback elements.

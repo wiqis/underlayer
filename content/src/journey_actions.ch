@@ -33,16 +33,22 @@ public namespace underlayer_content {
                 }
                 var correct = correctArg === true || btn.getAttribute('data-correct') === 'true';
                 var explain = btn.getAttribute('data-explain') || '';
+                // A corrected answer must not inherit the earlier "Good try"
+                // note: clear the journey-level box on every answer, then let
+                // the delegated handler add a new note only for a wrong guess.
+                jqActionFeedback('');
                 if(correct) {
                     if(right) { right.classList.add('correct'); }
                     if(feedback) {
+                        feedback.className = 'quiz-feedback jq-correct';
                         feedback.textContent = 'Correct. ' + explain;
-                        feedback.style.color = 'hsl(var(--primary))';
+                        feedback.style.color = 'hsl(142 71% 45%)';
                     }
                 } else {
                     btn.classList.add('wrong');
                     if(right && right !== btn) { right.classList.add('correct'); }
                     if(feedback) {
+                        feedback.className = 'quiz-feedback jq-wrong';
                         feedback.textContent = 'Not quite. ' + explain + ' The correct option is highlighted - try it again.';
                         feedback.style.color = 'hsl(var(--foreground))';
                     }
@@ -134,8 +140,11 @@ public namespace underlayer_content {
             function jqActionFeedback(text) {
                 var box = jqEl('ul-journey-feedback');
                 if(!box) { return; }
+                // Clear the TEXT as well as the visibility. A hidden box that
+                // still says "Good try..." is a stale verdict a screen reader
+                // can still reach, and it reappears if the box is shown again.
                 if(text && jqTrim(text).length > 0) { box.textContent = text; jqHide(box, false); }
-                else { jqHide(box, true); }
+                else { box.textContent = ''; jqHide(box, true); }
             }
 
             function jqMarkAction() {

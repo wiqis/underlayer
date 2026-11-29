@@ -9,20 +9,25 @@ public namespace underlayer_content {
 
     public func render_lesson_engagement_css(page : &mut HtmlPage) {
         #css {
-            .ul-progress { max-width: 820px; margin: 1rem auto 0; padding: 0.75rem 1rem; border: 1px solid hsl(220 11% 89%); border-radius: 8px; background: hsl(0 0% 100%); font-family: system-ui, -apple-system, sans-serif; }
-            .ul-progress[hidden] { display: none; }
-            .ul-progress-bar { height: 4px; background: hsl(220 11% 92%); border-radius: 9999px; overflow: hidden; margin-bottom: 0.6rem; }
+            /* The strip is visible again in Deep dive, where the dark theme is
+               active. Hardcoded light greys used to paint a white ribbon and a
+               second white bar into that dark page. Fleet tokens flip with the
+               theme, so the full reference reads on the same surface as the
+               guided journey. */
+            .ul-progress { max-width: 820px; margin: 1rem auto 0; padding: 0.75rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); font-family: system-ui, -apple-system, sans-serif; }
+            .ul-progress[hidden] { display: none !important; }
+            .ul-progress-bar { height: 4px; background: hsl(var(--muted)); border-radius: 9999px; overflow: hidden; margin-bottom: 0.6rem; }
             .ul-progress-fill { height: 100%; width: 0%; background: hsl(217 91% 60%); border-radius: 9999px; transition: width 0.3s; }
-            .ul-progress-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-size: 0.85rem; color: hsl(220 9% 46%); }
-            .ul-progress-where { font-weight: 600; color: hsl(221 39% 11%); }
-            .ul-progress-state { padding: 0.1rem 0.5rem; border-radius: 9999px; border: 1px solid hsl(220 11% 89%); background: hsl(220 14% 96%); }
-            .ul-progress-state.logged { border-color: hsl(142 71% 45%); background: hsl(142 76% 96%); color: hsl(142 72% 29%); }
-            .ul-progress-state.due { border-color: hsl(38 92% 50%); background: hsl(48 96% 89%); color: hsl(25 95% 35%); }
-            .ul-progress-state.mastered { border-color: hsl(217 91% 60%); background: hsl(214 95% 93%); color: hsl(221 83% 33%); }
+            .ul-progress-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
+            .ul-progress-where { font-weight: 600; color: hsl(var(--foreground)); }
+            .ul-progress-state { padding: 0.1rem 0.5rem; border-radius: 9999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); }
+            .ul-progress-state.logged { border-color: hsl(142 71% 45%); background: hsl(142 40% 18%); color: hsl(142 72% 75%); }
+            .ul-progress-state.due { border-color: hsl(38 92% 50%); background: hsl(38 40% 18%); color: hsl(48 96% 75%); }
+            .ul-progress-state.mastered { border-color: hsl(217 91% 60%); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
             .ul-progress-nav { margin-left: auto; display: flex; gap: 0.5rem; }
-            .ul-step { padding: 0.25rem 0.7rem; border: 1px solid hsl(220 11% 89%); border-radius: 6px; color: hsl(221 39% 11%); text-decoration: none; font-size: 0.8rem; font-weight: 600; background: hsl(0 0% 100%); }
-            .ul-step[hidden] { display: none; }
-            .ul-step:hover { background: hsl(220 14% 96%); text-decoration: none; }
+            .ul-step { padding: 0.25rem 0.7rem; border: 1px solid hsl(var(--border)); border-radius: 6px; color: hsl(var(--foreground)); text-decoration: none; font-size: 0.8rem; font-weight: 600; background: hsl(var(--card)); }
+            .ul-step[hidden] { display: none !important; }
+            .ul-step:hover { background: hsl(var(--accent)); text-decoration: none; }
             @media (max-width: 640px) { .ul-progress { margin: 0.5rem 1rem 0 auto; } .ul-progress-nav { margin-left: 0; } }
         }
     }

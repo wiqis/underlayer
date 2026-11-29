@@ -45,12 +45,12 @@ public namespace underlayer_web {
         var q = trim_start(&filters.q)
         q = trim_end(&q)
         var has_query = q.size() > 0
-        var q_esc = underlayer_core::html_escape(&q)
-        var course_esc = underlayer_core::html_escape(&filters.course)
-        var module_esc = underlayer_core::html_escape(&filters.module)
-        var status_esc = underlayer_core::html_escape(&filters.status)
-        var minutes_esc = underlayer_core::html_escape(&filters.minutes)
-        var diff_esc = underlayer_core::html_escape(&filters.difficulty)
+        var q_esc = q.copy()
+        var course_esc = filters.course.copy()
+        var module_esc = filters.module.copy()
+        var status_esc = filters.status.copy()
+        var minutes_esc = filters.minutes.copy()
+        var diff_esc = filters.difficulty.copy()
 
         #html {
             {render_nav_bar(page)}
@@ -156,17 +156,43 @@ public namespace underlayer_web {
             searched = searched + c.concepts.size() as int
             ci = ci + 1
         }
-        var q_esc = underlayer_core::html_escape(query)
+        var q_esc = query.copy()
+        // One count line, one meaning: how many results, for which query and
+        // filters, drawn from how many concepts. The old "Found 2 of 114 of
+        // 336 concepts" was two fractions nobody could parse.
+        var filter_desc = string()
+        if(filters.course.size() > 0) { filter_desc.append_string(&filters.course) }
+        if(filters.module.size() > 0) {
+            if(filter_desc.size() > 0) { filter_desc.append_view(" / ") }
+            filter_desc.append_string(&filters.module)
+        }
+        if(filters.difficulty.size() > 0) {
+            if(filter_desc.size() > 0) { filter_desc.append_view(" / ") }
+            filter_desc.append_string(&filters.difficulty)
+        }
+        if(filters.minutes.size() > 0) {
+            if(filter_desc.size() > 0) { filter_desc.append_view(" / ") }
+            filter_desc.append_view("up to ")
+            filter_desc.append_string(&filters.minutes)
+            filter_desc.append_view(" min")
+        }
+        if(filters.status.size() > 0) {
+            if(filter_desc.size() > 0) { filter_desc.append_view(" / ") }
+            filter_desc.append_string(&filters.status)
+        }
+        if(filter_desc.size() == 0) { filter_desc.append_view("all courses") }
         // The count is emitted even for zero hits: a filtered page that drops
         // its count is a page a checker (or a reader) cannot distinguish from
         // a broken query.
-        var zero_count = string("Found 0 of ")
+        var zero_count = string("Found 0 results for ")
+        zero_count.append_string(query)
+        zero_count.append_view(" in ")
+        zero_count.append_string(&filter_desc)
+        zero_count.append_view(", from ")
         var zs = underlayer_core::int_to_string(searched as i64)
         zero_count.append_string(&zs)
-        zero_count.append_view(string_view(" concepts with these filters for "))
-        zero_count.append_string(query)
-        zero_count.append('.')
-        var zero_esc = underlayer_core::html_escape(&zero_count)
+        zero_count.append_view(" concepts.")
+        var zero_esc = zero_count.copy()
         if(filters.status.size() > 0 && !signed_in) {
             #html {
                 <p class="result-note">Sign in to filter by your own completed concepts and review queue.</p>
@@ -187,18 +213,15 @@ public namespace underlayer_web {
         var count_line = string("Found ")
         var tn = underlayer_core::int_to_string(total as i64)
         count_line.append_string(&tn)
-        if(total != total_all) {
-            count_line.append_view(string_view(" of "))
-            var ta = underlayer_core::int_to_string(total_all as i64)
-            count_line.append_string(&ta)
-        }
-        count_line.append_view(string_view(" of "))
+        count_line.append_view(" results for ")
+        count_line.append_string(query)
+        count_line.append_view(" in ")
+        count_line.append_string(&filter_desc)
+        count_line.append_view(", from ")
         var scn = underlayer_core::int_to_string(searched as i64)
         count_line.append_string(&scn)
-        count_line.append_view(string_view(" concepts for "))
-        count_line.append_string(query)
-        count_line.append_view(string_view("."))
-        var count_esc = underlayer_core::html_escape(&count_line)
+        count_line.append_view(" concepts.")
+        var count_esc = count_line.copy()
         #html {
             <p class="result-count">{count_esc}</p>
         }
@@ -211,6 +234,21 @@ public namespace underlayer_web {
         if(start < 0) { start = 0 }
         var stop = start + SEARCH_PAGE_SIZE
         if(stop > total) { stop = total }
+        // A page number past the end used to render an empty <ul> beneath a
+        // confident count and five paginator links. Show the same calm empty
+        // state as a zero-hit query, with a link back to the first page.
+        if(start >= total) {
+            var first_url = search_url(filters, 1)
+            var first_esc = first_url.copy()
+            var page_label = underlayer_core::int_to_string(filters.page as i64)
+            #html {
+                <div class="empty-state">
+                    <p class="no-hits">There are no results on page {page_label}.</p>
+                    <p class="empty-hint"><a href={first_esc}>Back to the first page of results</a> — {count_esc}</p>
+                </div>
+            }
+            return
+        }
         #html {
             <ul class="result-list">
                 {render_hits(&filtered, start, stop, page)}
@@ -224,16 +262,22 @@ public namespace underlayer_web {
         var i = start
         while(i < stop) {
             var hit = hits.at_ref(i as size_t)
-            var href_esc = underlayer_core::html_escape(&hit.href)
-            var title_esc = underlayer_core::html_escape(&hit.concept_title)
-            var course_esc = underlayer_core::html_escape(&hit.course_title)
-            var module_esc = underlayer_core::html_escape(&hit.module_title)
-            // Lesson text sometimes carries an already-encoded apostrophe
-            // (&#39;). Escape once at the output boundary, after decoding, so
-            // the reader sees the character and not the entity spelling.
+            var href_esc = hit.href.copy()
+            // Manifest titles AND descriptions can carry already-encoded
+            // entities (an apostrophe arrives as &#39;). Decode entities ONCE
+            // here at the output boundary, then let the #html macro's own escaping
+            // do the rest: a plain apostrophe becomes one &#39; in the HTML source
+            // and renders as an apostrophe, never the literal "&amp;#39;".
+            // The user's query is never decoded: it is escaped as typed below.
+            var title_plain = underlayer_content::decode_entities(&hit.concept_title)
+            var title_esc = title_plain.copy()
+            var course_plain = underlayer_content::decode_entities(&hit.course_title)
+            var course_esc = course_plain.copy()
+            var module_plain = underlayer_content::decode_entities(&hit.module_title)
+            var module_esc = module_plain.copy()
             var snip_plain = underlayer_content::decode_entities(&hit.concept_description)
-            var snip_esc = underlayer_core::html_escape(&snip_plain)
-            var field_esc = underlayer_core::html_escape(&hit.matched_field)
+            var snip_esc = snip_plain.copy()
+            var field_esc = hit.matched_field.copy()
             #html {
                 <li class="result">
                     <div class="result-head">
@@ -254,6 +298,9 @@ public namespace underlayer_web {
         if(filters.q.size() == 0 || total <= SEARCH_PAGE_SIZE) { return }
         var pages = total / SEARCH_PAGE_SIZE
         if(total % SEARCH_PAGE_SIZE > 0) { pages = pages + 1 }
+        // An out-of-range page has no result slice to paginate; the results
+        // renderer shows the empty state and a link back instead.
+        if(filters.page > pages) { return }
         #html {
             <nav class="pager" aria-label="Search result pages">
                 {render_pager_links(page, filters, pages)}
@@ -265,13 +312,13 @@ public namespace underlayer_web {
         var i = 1
         while(i <= pages) {
             var href = search_url(filters, i)
-            var href_esc = underlayer_core::html_escape(&href)
+            var href_esc = href.copy()
             var label = underlayer_core::int_to_string(i as i64)
             var rel = string("")
             if(i == filters.page) { rel = string(" page") }
             else if(i == filters.page + 1) { rel = string(" next") }
             else if(i == filters.page - 1) { rel = string(" prev") }
-            var cls_esc = underlayer_core::html_escape(&rel)
+            var cls_esc = rel.copy()
             #html {
                 <a class="pager-link" href={href_esc} data-page={label} data-rel={cls_esc}>{label}</a>
             }

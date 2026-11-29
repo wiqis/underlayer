@@ -31,6 +31,18 @@ public namespace underlayer_web {
             .back-to-top:hover { background: #111827; }
             .wd-head { margin-bottom: 2rem; }
             .wd-note { font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.35rem; }
+            /* The four stat tiles used to be a hard repeat(4, 1fr) inline grid:
+               at 420px the fourth tile ("Review due") was clipped and the
+               document scrollWidth grew past the viewport. minmax(0, 1fr)
+               lets a tile shrink, and the narrow breakpoint makes a 2x2 grid. */
+            .wd-grid-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+            .wd-grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+            .wd-grid-side { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+            .wd-grid-four > *, .wd-grid-two > *, .wd-grid-side > * { min-width: 0; }
+            @media (max-width: 640px) {
+                .wd-grid-four, .wd-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+                .wd-grid-side { grid-template-columns: minmax(0, 1fr); }
+            }
             .my-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .my-row:last-child { border-bottom: none; }
             .my-title { font-weight: 600; font-size: 0.95rem; }

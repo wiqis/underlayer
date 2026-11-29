@@ -130,9 +130,9 @@ public namespace underlayer_content {
         #css {
             .journey-shell { max-width: 68ch; margin: 1.5rem auto 2.5rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: hsl(var(--foreground)); }
             .journey-shell [hidden] { display: none !important; }
-            html .lesson:not(.high-contrast) .unit, html .lesson:not(.high-contrast) .quiz-option, html .lesson:not(.high-contrast) .fill-blank, html .lesson:not(.high-contrast) .fill-check-btn, html .lesson:not(.high-contrast) .exercise-option, html .lesson:not(.high-contrast) .tf-option, html .lesson:not(.high-contrast) .recognize-option, html .lesson:not(.high-contrast) th, html .lesson:not(.high-contrast) code, html .lesson:not(.high-contrast) .toc, html .lesson:not(.high-contrast) .shortcuts-dialog { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
+            html .lesson:not(.high-contrast) .unit, html .lesson:not(.high-contrast) .quiz-option, html .lesson:not(.high-contrast) .fill-blank, html .lesson:not(.high-contrast) .fill-check-btn, html .lesson:not(.high-contrast) .exercise-option, html .lesson:not(.high-contrast) .tf-option, html .lesson:not(.high-contrast) .recognize-option, html .lesson:not(.high-contrast) th, html .lesson:not(.high-contrast) code, html .lesson:not(.high-contrast) .toc, html .lesson:not(.high-contrast) .shortcuts-dialog, html .lesson:not(.high-contrast) .exercise-card, html .lesson:not(.high-contrast) .hex-dump, html .lesson:not(.high-contrast) .lesson-meta, html .lesson:not(.high-contrast) .a11y-btn, html .lesson:not(.high-contrast) .shortcuts-close { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
             html .lesson:not(.high-contrast) .unit { border-left-color: hsl(var(--primary)); }
-            html .lesson:not(.high-contrast) .quiz-option.correct { background: hsl(var(--primary) / 14%); border-color: hsl(var(--primary)); color: hsl(var(--foreground)); }
+            html .lesson:not(.high-contrast) .quiz-option.correct { background: hsl(142 71% 45% / 14%); border-color: hsl(142 71% 45%); color: hsl(var(--foreground)); }
             html .lesson:not(.high-contrast) .quiz-option.wrong { background: hsl(var(--destructive) / 12%); border-color: hsl(var(--destructive)); color: hsl(var(--foreground)); }
             .journey-arrival { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; text-align: center; color: hsl(var(--foreground)); }
             .journey-title { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.75rem; color: hsl(var(--foreground)); }
@@ -173,8 +173,20 @@ public namespace underlayer_content {
             .feedback-btn { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
             .feedback-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
             .feedback-btn.selected { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
-            .feedback-thanks { color: hsl(var(--primary)); }
+            /* The per-lesson stylesheets set `.feedback-thanks { display:none }`
+               with a class selector, which silently beat the hidden attribute
+               and left "Thanks!" invisible after Yes/No (UI-2-08). */
+            .feedback-thanks { color: hsl(142 71% 45%); }
+            .feedback-thanks[hidden] { display: none !important; }
+            .feedback-thanks:not([hidden]) { display: inline !important; }
+            /* A correct answer is success green, never the error orange; a
+               corrected answer gets a neutral, not orange, tint. */
+            html .lesson:not(.high-contrast) .quiz-feedback.jq-correct { color: hsl(142 71% 45%) !important; }
+            html .lesson:not(.high-contrast) .quiz-feedback.jq-wrong { color: hsl(var(--foreground)) !important; }
             .journey-action-feedback { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 1rem; }
+            /* The NV/P/D/T buttons are 10.4px in the legacy lesson CSS, below
+               the 12px accessibility floor in docs/ui-ux-design.md. */
+            html .lesson .a11y-btn, .journey-shell .a11y-btn, .journey-shell .cb-controls button, .journey-shell .reading-controls button { font-size: 12px !important; }
             .journey-deep .journey-action-feedback { display: none !important; }
             .journey-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border)); }
             .journey-btn { min-height: 2.75rem; padding: 0.6rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); font: inherit; font-size: 1rem; cursor: pointer; text-decoration: none; }

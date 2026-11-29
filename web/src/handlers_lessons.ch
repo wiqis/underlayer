@@ -12,14 +12,16 @@ public namespace underlayer_web {
         var cidsv = sv_to_string(course_id)
         var course = underlayer_repository::load_course(courses_dir, &cidsv)
         if(course.id.size() == 0) {
-            var err = std::string("course not found")
-            return send_error(404u, &err)
+            // Browser route: a styled 404 with nav and recovery links, not a
+            // bare JSON body. /api/* keeps its JSON error contract.
+            var reason = std::string("That course is not in this collection. Try the course index.")
+            return send_not_found_html(&reason)
         }
         var pid = sv_to_string(concept_id)
         var html = render_concept(&pid)
         if(html.size() == 0) {
-            var err = std::string("lesson not found")
-            return send_error(404u, &err)
+            var reason2 = std::string("That lesson is not in this course. Try the course index.")
+            return send_not_found_html(&reason2)
         }
         // I1: one title, a 140-158 char description, canonical, og tags and
         // Course + BreadcrumbList JSON-LD. Applied BEFORE the pager/header

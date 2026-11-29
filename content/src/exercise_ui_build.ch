@@ -8,7 +8,10 @@ public namespace underlayer_content {
             function __ul_ex_build(ex) {
                 var card = document.createElement('div');
                 card.className = 'exercise-card';
-                var h = document.createElement('h4');
+                // The section heading is an <h2> ("Practice Exercises"), so
+                // each question is an <h3>: an <h4> here skipped a level in
+                // the screen-reader outline (UI-2-13).
+                var h = document.createElement('h3');
                 h.textContent = ex.question;
                 card.appendChild(h);
                 var fb = document.createElement('div');

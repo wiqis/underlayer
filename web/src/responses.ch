@@ -407,6 +407,11 @@ public namespace underlayer_web {
     // in this codebase; the caller renders it on a scratch page (see below).
     func render_not_found_css(page : &mut HtmlPage) {
         #css {
+            /* The 404 renders its stylesheet on a scratch page, so it does not
+               automatically inherit the shared nav's reset. State the hidden
+               contract here too: the no-JS "Sign in" opener must never appear
+               beside the identity slot (UI-2-18 regression). */
+            [hidden] { display: none !important; }
             .not-found { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
             .not-found h1 { font-size: 1.75rem; margin: 0 0 0.75rem; color: hsl(var(--foreground)); }
             .not-found p { color: hsl(var(--muted-foreground)); margin: 0 0 1rem; line-height: 1.6; }
@@ -473,6 +478,36 @@ public namespace underlayer_web {
                 </p>
             </main>
         }
+    }
+
+    // The same not-found page, as a plain handler response. Browser routes that
+    // must not reveal whether a record exists (a private profile) or whether a
+    // lesson id is valid use this: the status stays 404, but the reader gets
+    // the shared nav and a way out instead of a bare text/JSON body. API routes
+    // keep their JSON error via send_error.
+    public func send_not_found_html(reason : &string) : http::Response {
+        var page = HtmlPage()
+        page.defaultPrepare()
+        var title = std::string_view("Page not found — Underlayer")
+        page.appendTitle(&title)
+        underlayer_content::render_site_nav(&mut page)
+        attach_not_found_css(&mut page)
+        var safe_reason = underlayer_core::html_escape(reason)
+        #html {
+            <main class="container not-found" id="main-content">
+                <h1>That page is not here</h1>
+                <p>{safe_reason}</p>
+                <p class="not-found-links">
+                    <a class="btn btn-primary" href="/courses">Browse the courses</a>
+                    <a href="/">Home</a>
+                    <a href="/search">Search</a>
+                </p>
+            </main>
+        }
+        var html = page.toString()
+        var res = send_html(&html)
+        res.status = 404u
+        return res
     }
 
 }

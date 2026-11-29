@@ -111,7 +111,7 @@ public namespace underlayer_web {
 
                 {render_next_step(&mut page)}
 
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div class="wd-grid-four">
                     <Card>
                         <CardBody>
                             <Text muted={true}>Concepts in {course_id}</Text>
@@ -138,7 +138,7 @@ public namespace underlayer_web {
                     </Card>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                <div class="wd-grid-two">
                     <Card>
                         <CardHeader>
                             <CardTitle>What am I doing</CardTitle>
@@ -172,7 +172,7 @@ public namespace underlayer_web {
                     </Card>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="wd-grid-side">
                     <Card>
                         <CardHeader>
                             <CardTitle>Knowledge Health</CardTitle>

@@ -366,13 +366,32 @@ public namespace underlayer_web {
             if(hint.empty()) { hint = h1 }
         }
 
+        // A three-rung ladder with only hint1 authored is a lie: every rung
+        // showed the same sentence. Tell the client how many rungs really
+        // exist (additive field) so the UI can offer one honest hint and
+        // reveal the verified answer from the exercise at the end.
+        var max_level : int = 1
+        if(!ex.hint3.empty()) { max_level = 3 }
+        else if(!ex.hint2.empty()) { max_level = 2 }
         var body = std::string("{\"hint\":\"")
         var h_esc = underlayer_core::json_escape(&hint.to_view())
         body.append_string(&h_esc)
         body.append_view("\",\"level\":")
         var lvl_str = underlayer_core::int_to_string(level as i64)
         body.append_string(&lvl_str)
-        body.append_view("}")
+        body.append_view(",\"max_level\":")
+        var max_str = underlayer_core::int_to_string(max_level as i64)
+        body.append_string(&max_str)
+        // The public exercise list never carries the answer key. Add it here,
+        // additively, so the last rung can reveal the VERIFIED answer instead
+        // of inventing one in the browser. Fall back to the authored
+        // explanation, never to a guessed format claim.
+        var answer = ex.answer.copy()
+        if(answer.empty()) { answer = ex.explanation.copy() }
+        body.append_view(",\"answer\":\"")
+        var a_esc = underlayer_core::json_escape(&answer.to_view())
+        body.append_string(&a_esc)
+        body.append_view("\"}")
         return send_json_str(&body)
     }
 

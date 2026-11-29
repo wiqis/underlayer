@@ -47,7 +47,7 @@ public namespace underlayer_web {
                         <h2>Getting Started</h2>
                         <div class="help-card">
                             <h3>Creating an Account</h3>
-                            <p>Choose <strong>Sign in</strong> in the top navigation, then select <strong>Create account</strong> on the Wiqis account page. You can also browse courses without an account, but progress won't be saved.</p>
+                            <p>Open <a href="/sign-in">Sign in</a>, then select <strong>Create account</strong> on the Wiqis account page. You can also browse courses without an account, but progress won't be saved.</p>
                         </div>
                         <div class="help-card">
                             <h3>Choosing a Course</h3>

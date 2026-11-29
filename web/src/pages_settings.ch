@@ -30,40 +30,40 @@ public namespace underlayer_web {
                         <h2>Profile</h2>
                         <form id="profileForm">
                             <div class="form-group">
-                                <label>Display Name</label>
+                                <label for="display_name">Display Name</label>
                                 <input type="text" id="display_name" maxlength="50" />
                             </div>
                             <div class="form-group">
-                                <label>Username</label>
+                                <label for="username">Username</label>
                                 <input type="text" id="username" pattern="[a-zA-Z0-9_]{3,20}" />
                                 <small>3-20 characters, letters, numbers, underscore</small>
                             </div>
                             <div class="form-group">
-                                <label>Bio</label>
+                                <label for="bio">Bio</label>
                                 <textarea id="bio" maxlength="500" rows="3"></textarea>
                             </div>
                             <div class="form-group">
-                                <label>Location</label>
+                                <label for="location">Location</label>
                                 <input type="text" id="location" maxlength="100" />
                             </div>
                             <div class="form-group">
-                                <label>Website</label>
+                                <label for="website">Website</label>
                                 <input type="url" id="website" />
                             </div>
                             <div class="form-group">
-                                <label>Twitter</label>
+                                <label for="social_twitter">Twitter</label>
                                 <input type="text" id="social_twitter" />
                             </div>
                             <div class="form-group">
-                                <label>GitHub</label>
+                                <label for="social_github">GitHub</label>
                                 <input type="text" id="social_github" />
                             </div>
                             <div class="form-group">
-                                <label>LinkedIn</label>
+                                <label for="social_linkedin">LinkedIn</label>
                                 <input type="text" id="social_linkedin" />
                             </div>
                             <div class="form-group">
-                                <label>Profile Visibility</label>
+                                <label for="visibility">Profile Visibility</label>
                                 <select id="visibility">
                                     <option value="public">Public</option>
                                     <option value="private">Private</option>
@@ -78,7 +78,7 @@ public namespace underlayer_web {
                         <h2>Account Settings</h2>
                         <form id="settingsForm">
                             <div class="form-group">
-                                <label>Theme</label>
+                                <label for="theme">Theme</label>
                                 <select id="theme">
                                     <option value="system">System</option>
                                     <option value="light">Light</option>
@@ -86,7 +86,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Font Size</label>
+                                <label for="font_size">Font Size</label>
                                 <select id="font_size">
                                     <option value="small">Small</option>
                                     <option value="medium">Medium</option>
@@ -94,7 +94,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Language</label>
+                                <label for="language">Language</label>
                                 <select id="language">
                                     <option value="en">English</option>
                                     <option value="es">Spanish</option>
@@ -104,7 +104,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Timezone</label>
+                                <label for="timezone">Timezone</label>
                                 <select id="timezone">
                                     <option value="UTC">UTC</option>
                                     <option value="America/New_York">Eastern Time</option>
@@ -117,7 +117,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Date Format</label>
+                                <label for="date_format">Date Format</label>
                                 <select id="date_format">
                                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                                     <option value="MM/DD/YYYY">MM/DD/YYYY</option>
@@ -141,7 +141,7 @@ public namespace underlayer_web {
                         <h2>Learning Preferences</h2>
                         <form id="learningForm">
                             <div class="form-group">
-                                <label>Daily Learning Goal (minutes)</label>
+                                <label for="daily_goal_minutes">Daily Learning Goal (minutes)</label>
                                 <select id="daily_goal_minutes">
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -152,7 +152,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Daily Review Items</label>
+                                <label for="daily_review_items">Daily Review Items</label>
                                 <select id="daily_review_items">
                                     <option value="5">5</option>
                                     <option value="10">10</option>
@@ -162,7 +162,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Session Length (minutes)</label>
+                                <label for="session_length_minutes">Session Length (minutes)</label>
                                 <select id="session_length_minutes">
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -173,7 +173,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Preferred Session Time</label>
+                                <label for="preferred_session_time">Preferred Session Time</label>
                                 <select id="preferred_session_time">
                                     <option value="flexible">Flexible</option>
                                     <option value="morning">Morning</option>
@@ -182,7 +182,7 @@ public namespace underlayer_web {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Difficulty</label>
+                                <label for="difficulty_preference">Difficulty</label>
                                 <select id="difficulty_preference">
                                     <option value="auto">Auto</option>
                                     <option value="easy">Easy</option>
@@ -354,7 +354,11 @@ public namespace underlayer_web {
                 el.hidden = false;
             }
             function formError(data, fallback) {
-                if(data && data.status === 401) { return 'Session expired — please sign in again.'; }
+                // A cookie session can be refused for reasons other than an
+                // expired session (the cookie may simply not have been sent).
+                // Say what the page actually knows, instead of claiming the
+                // learner's session expired while they are clearly signed in.
+                if(data && data.status === 401) { return 'We could not confirm your session. Please sign in again.'; }
                 return (data && data.error) || fallback;
             }
             fetch('/api/user/profile', { headers: headers })

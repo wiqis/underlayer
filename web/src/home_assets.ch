@@ -86,9 +86,12 @@ public namespace underlayer_web {
                 return found;
             }
 
-            function homePaintCta() {
+            function homePaintCta(signedIn) {
                 var start = homeStart();
-                var saved = homeSavedLesson();
+                // localStorage survives a signed-out visit. Never tell an
+                // anonymous reader they have progress to continue: "Continue"
+                // is only true for a resolved session AND a saved lesson.
+                var saved = signedIn === true ? homeSavedLesson() : null;
                 var label = 'Start the first lesson';
                 var href = start;
                 if(saved) {
@@ -105,16 +108,17 @@ public namespace underlayer_web {
             }
 
             function loadHomeCourses() {
-                homePaintCta();
-                // The default copy is for a first-time visitor. A resolved
-                // cookie session turns it into "Your next lesson" without
-                // making the anonymous page claim progress they do not have.
+                // Anonymous first paint: no claim of personal progress.
+                homePaintCta(false);
+                // A resolved cookie session may turn it into "Your next
+                // lesson" AND a Continue action; a 401 leaves it as a start.
                 fetch('/api/auth/me', { credentials: 'same-origin' })
                     .then(function(r) { if(!r.ok) { return null; } return r.json(); })
                     .then(function(d) {
                         if(d && !d.error) {
                             var h = document.getElementById('home-next-heading');
                             if(h) { h.textContent = 'Your next lesson'; }
+                            homePaintCta(true);
                         }
                     }).catch(function() { });
                 fetch('/api/courses').then(function(r) { return r.json(); }).then(function(courses) {

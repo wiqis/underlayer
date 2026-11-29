@@ -115,7 +115,7 @@ public namespace underlayer_content {
                     if (typeof AbortController === 'function') {
                         var ctrl = new AbortController();
                         opts.signal = ctrl.signal;
-                        timer = setTimeout(function () { ctrl.abort(); }, 6000);
+                        timer = setTimeout(function () { ctrl.abort(); }, 2500);
                     }
                     fetch(origin + '/login?next=close', opts).then(function () {
                         if (timer) { clearTimeout(timer); }
@@ -252,6 +252,7 @@ public namespace underlayer_content {
                         </svg>
                         <span class="wq-brand-name">Wiqis</span>
                     </div>
+                    <p class="ul-auth-status" id="ul-auth-stage-status" role="status" aria-live="polite">Opening the account page...</p>
                     <iframe
                         class="wq-embed"
                         style="height: 600px;"
@@ -260,7 +261,7 @@ public namespace underlayer_content {
                         allow="publickey-credentials-get"
                     ></iframe>
                     <div id="ul-auth-fallback-template" hidden>
-                        <p class="ul-auth-fallback-text">The account sign-in page could not be displayed in this browser. You can keep learning — progress is saved on this device.</p>
+                        <p class="ul-auth-fallback-text">The embedded account page is blocked by this browser. You can keep learning here — progress is saved on this device.</p>
                         <button type="button" class="ul-auth-retry">Retry sign-in</button>
                     </div>
                     <div class="wq-foot">One Wiqis account signs you in to every app. <a href="/">Back to Underlayer</a></div>
@@ -284,7 +285,7 @@ public namespace underlayer_content {
                 if (typeof AbortController === 'function') {
                     var ctrl = new AbortController();
                     opts.signal = ctrl.signal;
-                    timer = setTimeout(function () { ctrl.abort(); }, 6000);
+                    timer = setTimeout(function () { ctrl.abort(); }, 2500);
                 }
                 fetch(origin + '/login?next=close', opts).then(function () {
                     if (timer) { clearTimeout(timer); }
@@ -332,29 +333,39 @@ public namespace underlayer_content {
             function ulInstallStageFallback() {
                 var frame = document.querySelector('.ul-auth-stage iframe.wq-embed');
                 var template = document.getElementById('ul-auth-fallback-template');
+                var status = document.getElementById('ul-auth-stage-status');
                 if (!frame || !template) { return; }
                 var original = frame.getAttribute('src') || '';
                 try { ulStageAccount = new URL(original, window.location.href).origin; } catch (e) { ulStageAccount = ''; }
                 if (!ulStageAccount) { return; }
-                // Stop the frame before it can paint a connection-error page.
-                frame.setAttribute('src', 'about:blank');
+                var answered = false;
                 var panel = null;
+                // Stop the frame before it can paint a connection-error page
+                // and replace it with a calm placeholder while we probe.
+                frame.setAttribute('src', 'about:blank');
+                frame.hidden = true;
+                function setStatus(text) {
+                    if (!status) { return; }
+                    status.hidden = !text;
+                    if (text) { status.textContent = text; }
+                }
+                setStatus('Opening the account page...');
                 // A reachability probe cannot see the account service's
                 // frame-ancestors CSP: it answers 200 to the fetch, then the
-                // browser renders a blank "sad tab" frame. A blocked frame is
-                // cross-origin, so its document cannot be inspected from here.
-                // If no sign-in message has arrived in a bounded window, show
-                // the calm fallback; Retry restores the frame for a slow or
-                // working sign-in. This is honest about what the page can know.
+                // browser renders a blank "sad tab" frame. The bounded wait is
+                // short enough that a blocked embed does not leave a grey
+                // panel on screen for ten seconds.
                 function watchFrame() {
                     if (ulStageTimer) { clearTimeout(ulStageTimer); }
                     ulStageTimer = setTimeout(function () {
                         if (!frame.hidden) { showFallback(); }
-                    }, 5000);
+                    }, 2500);
                 }
                 function showFallback() {
+                    answered = true;
                     if (ulStageTimer) { clearTimeout(ulStageTimer); ulStageTimer = null; }
                     frame.hidden = true;
+                    setStatus('');
                     if (panel) { panel.hidden = false; return; }
                     panel = template.cloneNode(true);
                     panel.id = 'ul-auth-fallback';
@@ -364,7 +375,9 @@ public namespace underlayer_content {
                     if (retry) {
                         retry.addEventListener('click', function () {
                             panel.hidden = true;
+                            setStatus('Retrying sign-in...');
                             window.__ulAuthProbe(ulStageAccount, function (ok) {
+                                setStatus('');
                                 if (ok) { frame.hidden = false; frame.setAttribute('src', original); watchFrame(); }
                                 else { panel.hidden = false; }
                             });
@@ -372,10 +385,21 @@ public namespace underlayer_content {
                     }
                     frame.parentNode.appendChild(panel);
                 }
+                var probeDone = false;
                 window.__ulAuthProbe(ulStageAccount, function (ok) {
-                    if (ok) { frame.setAttribute('src', original); watchFrame(); }
-                    else { showFallback(); }
+                    answered = true;
+                    probeDone = true;
+                    if (ok) {
+                        setStatus('');
+                        frame.hidden = false;
+                        frame.setAttribute('src', original);
+                        watchFrame();
+                    } else { showFallback(); }
                 });
+                // A hung probe must not strand the reader on the placeholder.
+                ulStageTimer = setTimeout(function () {
+                    if (!probeDone) { showFallback(); }
+                }, 2500);
             }
             // On the embedded auth page this script can be emitted after
             // DOMContentLoaded has already fired. A bare listener then never
@@ -390,7 +414,8 @@ public namespace underlayer_content {
             .ul-auth-fallback { padding: 1.5rem 1rem; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); text-align: center; }
             .ul-auth-fallback-text { margin: 0 0 1rem; color: hsl(var(--foreground)); font-size: 0.95rem; line-height: 1.6; }
             .ul-auth-retry { min-height: 2.75rem; padding: 0.6rem 1.1rem; border: 1px solid hsl(var(--primary)); border-radius: var(--radius); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font: inherit; font-weight: 600; cursor: pointer; }
-            .ul-auth-frame-host[hidden], .ul-auth-fallback[hidden] { display: none; }
+            .ul-auth-frame-host[hidden], .ul-auth-fallback[hidden], .ul-auth-status[hidden] { display: none; }
+            .ul-auth-status { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0.5rem 0; }
             .ul-auth-stage iframe[hidden] { display: none; }
         }
     }

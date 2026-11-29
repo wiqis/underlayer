@@ -56,7 +56,7 @@ public namespace underlayer_web {
                         </div>
                         <div class="step-actions">
                             <button class="btn btn-ghost" onclick="obGo(0)">Back</button>
-                            <button class="btn btn-primary" onclick="obGo(2)">Continue</button>
+                            <button class="btn btn-primary" id="ob-goals-next" onclick="obGo(2)" disabled>Continue</button>
                         </div>
                     </div>
 
@@ -71,7 +71,7 @@ public namespace underlayer_web {
                         </div>
                         <div class="step-actions">
                             <button class="btn btn-ghost" onclick="obGo(1)">Back</button>
-                            <button class="btn btn-primary" onclick="obGo(3)">Continue</button>
+                            <button class="btn btn-primary" id="ob-prior-next" onclick="obGo(3)" disabled>Continue</button>
                         </div>
                     </div>
 
@@ -86,13 +86,13 @@ public namespace underlayer_web {
                         </div>
                         <div class="step-actions">
                             <button class="btn btn-ghost" onclick="obGo(2)">Back</button>
-                            <button class="btn btn-primary" onclick="obGo(4)">Continue</button>
+                            <button class="btn btn-primary" id="ob-minutes-next" onclick="obGo(4)" disabled>Continue</button>
                         </div>
                     </div>
 
                     <div class="step hidden" id="step4" data-onboarding-step="5">
                         <h1>A quick check</h1>
-                        <p class="step-subtitle">Five questions from the course's verified bank. Skip if you'd rather start at the beginning.</p>
+                        <p class="step-subtitle" id="ob-diagnostic-subtitle">A short check from the course's verified bank. Skip if you'd rather start at the beginning.</p>
                         <div id="ob-diagnostic" class="ob-diagnostic" aria-live="polite"><p class="ob-quiet">Loading questions...</p></div>
                         <div class="step-actions">
                             <button class="btn btn-ghost" onclick="obGo(3)">Back</button>

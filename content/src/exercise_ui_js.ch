@@ -118,32 +118,54 @@ public namespace underlayer_content {
                 out.className = 'exercise-hint';
                 out.setAttribute('aria-live', 'polite');
                 var level = 0;
+                // The endpoint reports how many rungs are actually authored.
+                // Only hint1 is seeded for the ELF bank, so pretending there
+                // are three distinct hints was a false ladder: all three
+                // clicks showed the same sentence and the last one never
+                // revealed the answer. Start conservative; the first response
+                // corrects the label.
+                var maxLevel = 3;
+                var answerText = ex.answer || 'see the lesson';
                 var labels = ['Conceptual hint', 'Directional hint', 'Reveal and continue'];
                 btn.onclick = function() {
-                    if (level >= 3) { return; }
+                    if (level >= maxLevel) { return; }
                     level = level + 1;
-                    btn.textContent = level < 3 ? labels[level] : 'Revealed';
                     var url = '/api/exercises/hint?exercise_id=' + encodeURIComponent(ex.id) + '&level=' + level;
                     var h = {};
                     if (typeof window.__ulHeaders === 'function') { h = window.__ulHeaders(); }
                     fetch(url, { credentials: 'same-origin', headers: h })
                         .then(function(r) { return r.json(); })
                         .then(function(d) {
-                            var shown = level;
-                            if (d.level) { shown = d.level; }
+                            if (d.max_level && d.max_level >= 1 && d.max_level <= 3) {
+                                maxLevel = d.max_level;
+                            }
+                            if (d.answer) { answerText = d.answer; }
                             var text = d.hint ? d.hint : 'No hint is authored for this item yet.';
                             out.textContent = text;
-                            if (shown >= 3) {
+                            if (level >= maxLevel) {
                                 btn.disabled = true;
+                                btn.textContent = maxLevel === 1 ? 'Hint shown' : 'Revealed';
+                                var reveal = document.createElement('button');
+                                reveal.type = 'button';
+                                reveal.className = 'exercise-check';
+                                reveal.textContent = 'Reveal the answer';
+                                reveal.onclick = function() {
+                                    out.textContent = 'Answer: ' + answerText;
+                                    reveal.disabled = true;
+                                };
+                                box.appendChild(reveal);
                                 var cont = document.createElement('button');
                                 cont.type = 'button';
                                 cont.className = 'exercise-check';
                                 cont.textContent = 'Continue anyway';
                                 cont.onclick = function() {
-                                    out.textContent = 'Revealed: ' + (ex.answer || 'see the lesson');
+                                    out.textContent = 'Answer: ' + answerText;
+                                    reveal.disabled = true;
                                     cont.disabled = true;
                                 };
                                 box.appendChild(cont);
+                            } else {
+                                btn.textContent = labels[level];
                             }
                         })
                         .catch(function() { out.textContent = 'Hint not available right now.'; });

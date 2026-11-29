@@ -30,6 +30,8 @@ COURSES = ROOT / "courses"
 TIMEOUT = 20
 PER_PAGE = 25
 RESULT_HREF = re.compile(r'<a class="result-title" href="([^"]+)"')
+RESULT_TEXT = re.compile(r'<a class="result-title" href="[^"]+">([^<]*)</a>')
+SNIPPET_TEXT = re.compile(r'<p class="result-snippet">([^<]*)</p>')
 PAGER_HREF = re.compile(r'<a class="pager-link" href="([^"]+)"')
 TIMEOUT = 20
 
@@ -57,6 +59,22 @@ def pages_of(html):
     return PAGER_HREF.findall(html)
 
 
+def entity_problems(html):
+    """UI-2-17 / UI-1-12 regression: an apostrophe in a manifest title must be
+    decoded once and then escaped, never emitted as a literal `&amp;#39;`.
+
+    A single `&#39;` in the served HTML is correct: the browser renders it as
+    an apostrophe. The defect is the DOUBLE-encoded spelling, where the entity
+    itself was escaped and the reader sees the characters `&#39;`.
+    """
+    problems = []
+    fields = RESULT_TEXT.findall(html) + SNIPPET_TEXT.findall(html)
+    for text in fields:
+        if "&amp;#39;" in text or "&amp;apos;" in text:
+            problems.append("double-encoded entity in result text: %s" % text[:80])
+    return problems
+
+
 def selftest_evaluator(fixture):
     """The same evaluators used in the live run, fed by a fixture."""
     html = fixture.get("html", "")
@@ -75,6 +93,13 @@ def selftest_evaluator(fixture):
         problems.append("expected %d paginator links, found %d" % (expected_pages, len(links)))
     if fixture.get("require_no_script") and "<script" in html:
         problems.append("results page needs a script tag")
+    if fixture.get("require_plain_apostrophe"):
+        problems.extend(entity_problems(html))
+    if fixture.get("require_out_of_range_empty"):
+        if 'class="empty-state"' not in html:
+            problems.append("out-of-range page rendered no empty state")
+        if links:
+            problems.append("out-of-range page still rendered a paginator")
     return problems, count, urls, links
 
 
@@ -90,13 +115,37 @@ def run_selftest():
         "26 results": {"html": good + '<a class="result-title" href="/x">x</a>' * 25},
         "missing paginator": {"html": good.replace('<a class="pager-link"', '<a class="x"')},
         "script-dependent": {"html": good + "<script>render()</script>", "require_no_script": True},
+        # Negative plants for the two round-2 regressions. Each must be
+        # rejected or the assertion is vacuous.
+        "double-encoded apostrophe": {
+            "html": good + '<a class="result-title" href="/x">Backend&amp;#39;s Bytes</a>',
+            "require_plain_apostrophe": True,
+        },
+        "double-encoded snippet": {
+            "html": good + '<p class="result-snippet">x86-64&amp;#39;s two-byte SYSCALL</p>',
+            "require_plain_apostrophe": True,
+        },
+        "out-of-range page not empty": {
+            "html": good, "require_out_of_range_empty": True,
+        },
     }
     for label, fixture in plants.items():
         bad, _, _, _ = selftest_evaluator(fixture)
         print(("SELFTEST PASS: %s rejected" % label) if bad else
               ("FAIL SELFTEST VACUOUS: %s accepted" % label))
         ok = ok and bool(bad)
-    print("DISCOVERY SELFTEST %s" % ("4/4 plants rejected" if ok else "incomplete"))
+    # Positive control: a title escaped ONCE is the correct rendering and
+    # must NOT be rejected (otherwise the assertion is simply always on).
+    clean, _, _, _ = selftest_evaluator({
+        "html": good + '<a class="result-title" href="/y">Backend&#39;s Bytes</a>',
+        "require_plain_apostrophe": True,
+    })
+    if not clean:
+        print("SELFTEST PASS: single-encoded apostrophe accepted")
+    else:
+        print("FAIL SELFTEST: correct apostrophe rendering rejected")
+        ok = False
+    print("DISCOVERY SELFTEST %s" % ("plants rejected + positive control" if ok else "incomplete"))
     return 0 if ok else 1
 
 
@@ -190,6 +239,36 @@ def run_live(args):
         if key == "status" and "Sign in to filter by your own" not in html:
             failures.append("status facet without a session did not explain itself")
         print("facet %-10s -> %d results" % (key, count))
+
+    # UI-2-17 (regression of UI-1-12): an apostrophe in a manifest title must
+    # render as an apostrophe, not as the literal characters "&#39;".
+    try:
+        _, apos_html = fetch(base + "/search?q=byte")
+        titles = RESULT_TEXT.findall(apos_html)
+        snippets = SNIPPET_TEXT.findall(apos_html)
+        bad_entities = entity_problems(apos_html)
+        for item in bad_entities:
+            failures.append("entity: " + item)
+        apos_titles = [t for t in titles if "&#39;" in t or "'" in t]
+        if not apos_titles:
+            failures.append("no apostrophe-bearing result title to verify (vacuous)")
+        else:
+            print("apostrophe-bearing titles verified: %d" % len(apos_titles))
+    except (urllib.error.URLError, OSError) as exc:
+        failures.append("entity check: %s" % exc)
+
+    # UI-2-10: a page past the end must show the empty state with a link back
+    # to page 1, not a confident count over an empty <ul> and a 1-5 pager.
+    try:
+        _, oor_html = fetch(base + "/search?q=byte&page=99")
+        if 'class="empty-state"' not in oor_html:
+            failures.append("out-of-range page has no empty state")
+        if pages_of(oor_html):
+            failures.append("out-of-range page still renders a paginator")
+        if "/search?q=byte" not in oor_html:
+            failures.append("out-of-range empty state has no link back")
+    except (urllib.error.URLError, OSError) as exc:
+        failures.append("out-of-range check: %s" % exc)
 
     # Time budgets on both collection pages, pointing at the existing route.
     for path in ("/courses", "/learning-path"):

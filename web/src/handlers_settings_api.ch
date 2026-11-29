@@ -5,32 +5,14 @@ using underlayer_db::DbClient
 
 public namespace underlayer_web {
 
+    // One identity answer for every settings read/write, exactly like profiles.
+    // This used to read ONLY the Authorization header, so a browser with an
+    // HttpOnly session cookie got 401 on every settings call. It now delegates
+    // to the shared resolver: Bearer wins, cookie is the fallback, and a
+    // malformed Authorization header still reads as signed out. has_session is
+    // untouched; do not weaken it to "fix" a cookie session here.
     private func settings_get_learner_id(db : *DbClient, req : &http::Request) : string {
-        var auth_opt = req.headers.get("Authorization")
-        if(auth_opt is std::Option.None) { return string() }
-        var Some(auth_header) = auth_opt else return string()
-        if(auth_header.size() < 8) { return string() }
-        var ok = auth_header.at(0) == 'B' && auth_header.at(1) == 'e' && auth_header.at(2) == 'a' && auth_header.at(3) == 'r' && auth_header.at(4) == 'e' && auth_header.at(5) == 'r' && auth_header.at(6) == ' '
-        if(!ok) { return string() }
-        var token = string()
-        var ti : size_t = 7
-        while(ti < auth_header.size()) { token.append(auth_header.at(ti)); ti = ti + 1 }
-        var token_view = token.to_view()
-        var token_hash = underlayer_core::sha256_hex(&token_view)
-        var sql = string("SELECT learner_id FROM auth_sessions WHERE token_hash = '")
-        sql.append_string(&token_hash)
-        sql.append_view("' AND expires_at > ")
-        var now = underlayer_core::int_to_string(underlayer_core::current_timestamp())
-        sql.append_view(now.to_view())
-        sql.append_view(" LIMIT 1")
-        var result = underlayer_db::query_sql(db, &raw sql)
-        if(result.rows.size() > 0) {
-            var row = result.rows.at_ref(0)
-            if(row.vals.size() > 0) {
-                return row.vals.at_ref(0).copy()
-            }
-        }
-        return string()
+        return auth_get_learner_id(db, req)
     }
 
     public func handle_get_settings(db : *DbClient, req : &http::Request) : http::Response {

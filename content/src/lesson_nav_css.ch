@@ -82,6 +82,13 @@ public namespace underlayer_content {
     // every page rather than one stack on lessons and another on /courses.
     public func render_site_nav_css(page : &mut HtmlPage) {
         #css {
+            /* The HTML hidden attribute is one boolean, not a suggestion a
+               page stylesheet may override. `.nav-link { display:inline-block }`
+               below outranks the UA's `[hidden]` rule, which is exactly how a
+               hidden fallback "Sign in" became visible a SECOND time on the
+               404 page (UI-1-02 regression). One rule here, on the stylesheet
+               every surface shares, makes hidden mean hidden everywhere. */
+            [hidden] { display: none !important; }
             :root { --nav-card: 0 0% 100%; --nav-border: 240 5.9% 90%; --nav-fg: 240 10% 3.9%; --nav-muted: 240 3.8% 46.1%; --nav-accent: 11 100% 96%; --nav-accent-strong: 11 100% 90%; --nav-ring: 11 100% 60%; }
             html:root { --background: 36 33% 98%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --primary: 11 100% 60%; --primary-foreground: 0 0% 100%; --accent: 11 100% 96%; --accent-foreground: 11 70% 34%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 46.1%; --border: 240 5.9% 90%; --ring: 11 100% 60%; --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; }
             html.dark { --primary: 11 100% 60%; --primary-foreground: 0 0% 100%; --ring: 11 100% 60%; --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --accent: 11 40% 18%; --accent-foreground: 11 100% 84%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --border: 240 3.7% 15.9%; }
@@ -131,7 +138,11 @@ public namespace underlayer_content {
                 .navbar { height: 61px; box-sizing: border-box; }
                 .nav-inner { min-height: 60px; }
                 .nav-brand { height: 60px; display: flex; align-items: center; }
-                .nav-right { height: 60px; width: 70px; justify-content: flex-end; }
+                .nav-right { height: 60px; width: 70px; justify-content: flex-end; gap: 0.5rem; }
+                /* Keep the brand and the signed-in identity from running
+                   together as "UnderlayerUI Audit" on a 420px viewport. */
+                .nav-brand { margin-right: 0.6rem; }
+                .nav-identity { margin-left: 0.4rem; min-width: 0; }
                 .nav-inner { flex-wrap: nowrap; }
                 .nav-toggle { display: inline-flex; order: 3; }
                 .nav-links { display: none; order: 4; flex-basis: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.15rem; padding-top: 0.5rem; }

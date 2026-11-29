@@ -58,9 +58,21 @@ public namespace underlayer_web {
                 var i = 0;
                 while (i < kids.length) { kids[i].classList.remove('selected'); i = i + 1; }
                 btn.classList.add('selected');
-                if (kind === 'goal') { obGoal = btn.getAttribute('data-goal'); }
-                if (kind === 'prior') { obPrior = btn.getAttribute('data-prior'); }
-                if (kind === 'minutes') { obMinutes = parseInt(btn.getAttribute('data-minutes'), 10); }
+                if (kind === 'goal') {
+                    obGoal = btn.getAttribute('data-goal');
+                    var next = document.getElementById('ob-goals-next');
+                    if (next) { next.disabled = false; }
+                }
+                if (kind === 'prior') {
+                    obPrior = btn.getAttribute('data-prior');
+                    var next2 = document.getElementById('ob-prior-next');
+                    if (next2) { next2.disabled = false; }
+                }
+                if (kind === 'minutes') {
+                    obMinutes = parseInt(btn.getAttribute('data-minutes'), 10);
+                    var next3 = document.getElementById('ob-minutes-next');
+                    if (next3) { next3.disabled = false; }
+                }
             }
 
             function obLoadDiagnostic() {
@@ -70,6 +82,16 @@ public namespace underlayer_web {
                     .then(function(data) {
                         obItems = data.items || [];
                         box.textContent = '';
+                        // The bank is sampled per run, so NEVER hardcode the
+                        // count in the subtitle: state what actually loaded.
+                        var sub = document.getElementById('ob-diagnostic-subtitle');
+                        if (sub) {
+                            if (obItems.length === 0) {
+                                sub.textContent = 'There is no check available right now. Skip if you would rather start at the beginning.';
+                            } else {
+                                sub.textContent = obItems.length + ' question' + (obItems.length === 1 ? '' : 's') + " from the course's verified bank. Skip if you'd rather start at the beginning.";
+                            }
+                        }
                         if (obItems.length === 0) {
                             var none = document.createElement('p');
                             none.className = 'ob-quiet';

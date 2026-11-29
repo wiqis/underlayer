@@ -169,8 +169,11 @@ public namespace underlayer_web {
     public func handle_public_proof_page(db : *DbClient, req : &http::Request) : http::Response {
         var data = load_public_proof(db, req)
         if(data.username.size() == 0) {
-            var body = std::string("Not found")
-            return send_status_text(404u, &body)
+            // Keep the 404 (a private or missing profile must not be
+            // distinguishable from a missing route) but give the reader a
+            // real page: nav, heading and a way out. No existence leak.
+            var reason = std::string("That record is not available. It may be private, or it may not exist.")
+            return send_not_found_html(&reason)
         }
         return send_html(&render_public_proof_page(&data))
     }
