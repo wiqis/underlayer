@@ -6,8 +6,13 @@ Evaluates the SERVED HTML, not the source:
   * completed courses, mastered concepts and minutes are present as text;
   * issued certificates link to /certificates/:id;
   * a private profile is not published (404, never a data-bearing page);
-  * the page names the existing /api/progress/shared/:token surface and does
-    not introduce a social graph (no follow/feed/message endpoints).
+  * the page does not advertise the /api/progress/shared/:token surface now
+    that it has no share control (UI-3-12), and introduces no social graph
+    (no follow/feed/message endpoints).
+    CHANGED 2026-11-29 (round 3): the old assertion REQUIRED the share endpoint
+    to be named in the page copy. The finder showed that promise with no
+    affordance is misleading, so the copy was removed. The check now rejects
+    the promise instead of requiring it; it was not disabled.
 
 With --seed the tool registers a disposable shadow learner on a local server,
 sets a username, flips visibility, and probes the real route. With --db it can
@@ -71,8 +76,8 @@ def evaluate(html, expected=None):
     wanted_name = expected.get("display_name")
     if wanted_name and wanted_name not in html:
         problems.append("display name %r is not in the served HTML" % wanted_name)
-    if "/api/progress/shared/:token" not in html:
-        problems.append("page does not name the existing progress-share surface")
+    if "/api/progress/shared/:token" in html:
+        problems.append("page promises a share endpoint it offers no control for")
     for forbidden in ("/api/users/follow", "/api/feed", "/api/messages"):
         if forbidden in html:
             problems.append("social surface introduced: %s" % forbidden)
@@ -86,20 +91,21 @@ def run_selftest():
             '<span class="proof-value">4</span><span>Concepts mastered</span>'
             '<span class="proof-value">35</span><span>Minutes studied</span>'
             '</section><a href="/certificates/abc">certificate</a>'
-            '<code>/api/progress/shared/:token</code></main>')
+            '<p class="proof-note">This record is read-only. There is no share control here.</p></main>')
     ok = not evaluate(good, {"certificate_id": "abc", "display_name": "Proof Learner"})
     plants = {
         "client shell": good.replace("<h1>Proof Learner</h1>", '<h1 id="displayName">Loading...</h1>'),
         "certificate not linked": good.replace("/certificates/abc", "/certificates/other"),
         "no statistics": good.replace('class="proof-stats"', 'class="empty"'),
         "social graph": good + '<a href="/api/users/follow">follow</a>',
+        "share promise without control": good + '<code>/api/progress/shared/:token</code>',
     }
     for label, html in plants.items():
         bad = evaluate(html, {"certificate_id": "abc", "display_name": "Proof Learner"})
         print(("SELFTEST PASS: %s rejected" % label) if bad else
               ("FAIL SELFTEST VACUOUS: %s accepted" % label))
         ok = ok and bool(bad)
-    print("PROOF SELFTEST %s" % ("4/4 plants rejected" if ok else "incomplete"))
+    print("PROOF SELFTEST %s" % ("5/5 plants rejected" if ok else "incomplete"))
     return 0 if ok else 1
 
 

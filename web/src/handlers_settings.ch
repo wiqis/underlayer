@@ -92,6 +92,15 @@ public namespace underlayer_web {
     private func number_token(v : &std::string_view, from : size_t) : string {
         var buf = string()
         var i = from
+        // Pretty-printed JSON (exactly what /api/fsrs/export shows in the
+        // Settings box) puts a space AFTER each colon. Without this skip the
+        // retention token is empty, parses as 0 and rejects the round-trip
+        // with a misleading "expected a JSON array" message (UI-3-05).
+        while(i < v.size()) {
+            var c0 = v.at(i)
+            if(c0 == ' ' || c0 == '\n' || c0 == '\r' || c0 == '\t') { i = i + 1 }
+            else { break }
+        }
         while(i < v.size()) {
             var c = v.at(i)
             if((c >= '0' && c <= '9') || c == '.' || c == '-' || c == '+') { buf.append(c) }
@@ -177,7 +186,10 @@ public namespace underlayer_web {
                 out.daily_review_cap = underlayer_repository::parse_int(token.to_view())
             }
         }
-        if(out.params.target_retention < 0.5 || out.params.target_retention > 1.0) {
+        // Same published range as /api/fsrs/params, with the same binary-float
+        // tolerance at the inclusive 0.95 end. Bounds are checked for BOTH the
+        // exported object and the bare Anki array.
+        if(out.params.target_retention < 0.80 - 0.0000001 || out.params.target_retention > 0.95 + 0.0000001) {
             out.ok = false
             return out
         }
@@ -323,7 +335,11 @@ public namespace underlayer_web {
         var cv = sv_or_empty(req.query.get(std::str.make_view(cap_key)))
         if(rv.size() > 0) {
             var retention = parse_f64(rv)
-            if(retention < 0.80 || retention > 0.95) {
+            // parse_f64 accumulates 0.95 as 0.9 + 0.05, which is 0.9500000000000001
+            // in binary. A strict `> 0.95` therefore rejected the very value the
+            // error message advertises as the upper bound (UI-3-04). The epsilon
+            // is far smaller than the UI's two-decimal step, so 0.96 still fails.
+            if(retention < 0.80 - 0.0000001 || retention > 0.95 + 0.0000001) {
                 var err_msg = string("target_retention must be between 0.80 and 0.95")
                 return send_error(400u, &err_msg)
             }
@@ -353,7 +369,7 @@ public namespace underlayer_web {
         var weights_str = sv_to_string(&weights_v)
         var parsed = parse_fsrs_settings_json(&weights_str)
         if(!parsed.ok) {
-            var err_msg = string("invalid FSRS parameters: expected a JSON array of at least 3 numbers")
+            var err_msg = string("invalid FSRS parameters: expected an Anki weights array or the exported object, each with at least 3 weights")
             return send_error(400u, &err_msg)
         }
         var learner_id = fsrs_learner_id(db, &*req)

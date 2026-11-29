@@ -40,7 +40,7 @@ public namespace underlayer_web {
                     <h2 id="proof-certs">Certificates</h2>
                     {render_proof_certificates(&data.certificates, &mut page)}
                 </section>
-                <p class="proof-note">This record is read-only. Sharing a snapshot still uses the existing <code>/api/progress/shared/:token</code> endpoint; nothing here follows, messages or feeds another learner.</p>
+                <p class="proof-note">This record is read-only. There is no share control on this page and nothing here follows, messages or feeds another learner.</p>
             </main>
         }
         #css {

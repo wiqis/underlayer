@@ -147,7 +147,10 @@ public namespace underlayer_content {
             .journey-break p { color: hsl(var(--muted-foreground)); margin: 0 0 1rem; }
             .journey-ribbon { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; align-items: baseline; padding: 0.75rem 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid hsl(var(--border)); font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .journey-count { font-weight: 700; color: hsl(var(--foreground)); }
-            .journey-purpose { color: hsl(var(--primary)); font-weight: 600; }
+            /* The ribbon's "In this step you will be able to..." line is
+               orientation, not feedback. Orange is reserved for errors here;
+               it made every step look like a mistake (UI-3-09). */
+            .journey-purpose { color: hsl(var(--foreground)); font-weight: 500; }
             .journey-next { margin-left: auto; }
             .journey-stage { min-height: 4rem; }
             .journey-stage .unit { margin-bottom: 1.25rem; }
@@ -183,7 +186,10 @@ public namespace underlayer_content {
                corrected answer gets a neutral, not orange, tint. */
             html .lesson:not(.high-contrast) .quiz-feedback.jq-correct { color: hsl(142 71% 45%) !important; }
             html .lesson:not(.high-contrast) .quiz-feedback.jq-wrong { color: hsl(var(--foreground)) !important; }
-            .journey-action-feedback { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 1rem; }
+            /* A normal "write a few words" nudge is information, not an error.
+               Neutral border/background; error orange stays for real verdicts
+               (UI-3-14). */
+            .journey-action-feedback { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 1rem; }
             /* The NV/P/D/T buttons are 10.4px in the legacy lesson CSS, below
                the 12px accessibility floor in docs/ui-ux-design.md. */
             html .lesson .a11y-btn, .journey-shell .a11y-btn, .journey-shell .cb-controls button, .journey-shell .reading-controls button { font-size: 12px !important; }
@@ -211,6 +217,13 @@ public namespace underlayer_content {
             .journey-deep .journey-arrival, .journey-deep .journey-ribbon, .journey-deep .journey-remember, .journey-deep .journey-retrieve, .journey-deep .journey-paused, .journey-deep .journey-finish { display: none !important; }
             .journey-deep .journey-back, .journey-deep .journey-continue, .journey-deep .journey-pause, .journey-deep .journey-deep { display: none !important; }
             .journey-deep .journey-return { display: inline-block !important; }
+            /* Deep dive restores the full reference. The guided shell keeps
+               only its return control, so its journey-sized margins left a
+               blank band above the first section (UI-3-08). Collapse them. */
+            .journey-shell.journey-deep { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+            .journey-shell.journey-deep .journey-stage { display: none !important; }
+            .journey-shell.journey-deep .journey-controls { margin-top: 0; padding-top: 0.5rem; gap: 0.5rem; }
+            .journey-shell.journey-deep .journey-display { margin-top: 0; }
             .journey-shell :focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: 2px; }
             html.journey-active .journey-shell[hidden] { display: block !important; }
             html.journey-active .lesson .unit:not([data-jq-current]) { display: none !important; }

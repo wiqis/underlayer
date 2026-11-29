@@ -105,7 +105,7 @@ public namespace underlayer_web {
                         <h1>Building your route</h1>
                         <p class="step-subtitle">Finding the best starting point for you.</p>
                         <div class="ob-route" id="ob-route"><div class="ob-route-bar" id="ob-route-bar"></div></div>
-                        <p class="ob-quiet" id="ob-route-text">Reading your answers...</p>
+                        <p class="ob-quiet" id="ob-route-text">Finding your starting point...</p>
                     </div>
 
                     <div class="step hidden" id="step6" data-onboarding-step="7">

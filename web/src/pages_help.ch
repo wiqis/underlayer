@@ -8,6 +8,7 @@ public namespace underlayer_web {
 
     public func render_help_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         //
@@ -197,6 +198,7 @@ public namespace underlayer_web {
 
     public func render_shortcuts_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         //
@@ -331,6 +333,7 @@ public namespace underlayer_web {
 
     public func render_faq_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         //
@@ -456,6 +459,7 @@ public namespace underlayer_web {
 
     public func render_about_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         //
@@ -622,6 +626,59 @@ public namespace underlayer_web {
                 .about-cards { grid-template-columns: 1fr; }
                 .tech-grid { grid-template-columns: 1fr; }
             }
+        }
+    }
+
+    // ---- Shared identity slot for the six frozen guide pages ----
+    //
+    // These pages are pre-rendered, so the shared nav cannot be injected
+    // server-side. Their minimal nav stays deliberately small, but a reader
+    // who is signed in must still see who it is and be able to sign out
+    // (UI-3-11). Identity is resolved from the HttpOnly cookie in the browser;
+    // nothing sensitive is written to storage and no gate is weakened.
+    public func render_guide_identity_assets(page : &mut HtmlPage) {
+        #css {
+            .help-nav .help-account-slot { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: 0.75rem; }
+            .help-nav .help-account-slot a { color: hsl(var(--foreground)); text-decoration: none; font-weight: 600; }
+            .help-nav .help-account-slot button { font: inherit; font-size: 0.9rem; padding: 0.35rem 0.55rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); cursor: pointer; }
+            .help-nav .help-account-slot a:hover, .help-nav .help-account-slot button:hover { color: hsl(var(--primary)); background: hsl(var(--accent)); }
+        }
+        #js {
+            (function() {
+                var nav = document.querySelector('.help-nav');
+                if (!nav) { return; }
+                var slot = document.createElement('span');
+                slot.className = 'help-account-slot';
+                nav.appendChild(slot);
+                function paint(me) {
+                    while (slot.firstChild) { slot.removeChild(slot.firstChild); }
+                    var name = '';
+                    if (me) {
+                        if (me.display_name) { name = me.display_name; }
+                        else if (me.username) { name = me.username; }
+                        else if (me.name) { name = me.name; }
+                    }
+                    var link = document.createElement('a');
+                    link.href = name ? '/dashboard' : '/sign-in';
+                    link.textContent = name ? name : 'Sign in';
+                    slot.appendChild(link);
+                    if (name) {
+                        var out = document.createElement('button');
+                        out.type = 'button';
+                        out.textContent = 'Sign out';
+                        out.addEventListener('click', function() {
+                            fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+                                .catch(function() { })
+                                .then(function() { window.location.reload(); });
+                        });
+                        slot.appendChild(out);
+                    }
+                }
+                fetch('/api/auth/me', { credentials: 'same-origin' })
+                    .then(function(r) { if (!r.ok) { return null; } return r.json(); })
+                    .then(function(d) { paint(d && !d.error ? d : null); })
+                    .catch(function() { paint(null); });
+            })();
         }
     }
 

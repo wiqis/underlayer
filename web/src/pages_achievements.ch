@@ -16,15 +16,15 @@ public namespace underlayer_web {
 
             <div class="container" id="main-content">
                 <div class="page-header">
-                    <h1>Achievements</h1>
-                    <p class="subtitle">Badges you have earned on your learning journey.</p>
+                    <h1>Your progress</h1>
+                    <p class="subtitle">A quiet record of concepts you have worked through. There are no scores or badges here.</p>
                 </div>
 
                 <div class="summary-card">
                     <div class="summary-icon" aria-hidden="true">&#127942;</div>
                     <div class="summary-text">
                         <div class="summary-number" id="ach-count">&mdash;</div>
-                        <div class="summary-label" id="ach-count-label">achievements earned</div>
+                        <div class="summary-label" id="ach-count-label">concepts recorded</div>
                     </div>
                 </div>
 
@@ -100,11 +100,11 @@ public namespace underlayer_web {
                 body.className = 'ach-body';
                 var badge = document.createElement('div');
                 badge.className = 'ach-badge';
-                if (a.badge_type) { badge.textContent = String(a.badge_type).split('_').join(' '); } else { badge.textContent = 'achievement'; }
+                if (a.badge_type) { badge.textContent = String(a.badge_type).split('_').join(' '); } else { badge.textContent = 'progress'; }
                 body.appendChild(badge);
                 var title = document.createElement('h2');
                 title.className = 'ach-title';
-                title.textContent = a.badge_name || 'Achievement';
+                title.textContent = a.badge_name || 'Progress marker';
                 body.appendChild(title);
                 var desc = document.createElement('p');
                 desc.className = 'ach-desc';
@@ -112,7 +112,7 @@ public namespace underlayer_web {
                 body.appendChild(desc);
                 var date = document.createElement('div');
                 date.className = 'ach-date';
-                date.textContent = 'Earned ' + formatDate(a.earned_at);
+                date.textContent = 'Recorded ' + formatDate(a.earned_at);
                 body.appendChild(date);
                 card.appendChild(body);
                 return card;
@@ -127,11 +127,11 @@ public namespace underlayer_web {
                 box.appendChild(icon);
                 var title = document.createElement('div');
                 title.className = 'empty-title';
-                title.textContent = 'No achievements yet - keep learning!';
+                title.textContent = 'Nothing recorded yet';
                 box.appendChild(title);
                 var hint = document.createElement('p');
                 hint.className = 'muted';
-                hint.textContent = 'Complete exercises, build study streaks, and master concepts to earn badges.';
+                hint.textContent = 'Open a lesson and work through a step; what you finish will appear here.';
                 box.appendChild(hint);
                 list.appendChild(box);
             }
@@ -144,28 +144,38 @@ public namespace underlayer_web {
             }
             function setCount(n) {
                 document.getElementById('ach-count').textContent = String(n);
-                document.getElementById('ach-count-label').textContent = (n === 1) ? 'achievement earned' : 'achievements earned';
+                document.getElementById('ach-count-label').textContent = (n === 1) ? 'concept recorded' : 'concepts recorded';
             }
-            function showError() {
+            function showError(message) {
                 var list = document.getElementById('ach-list');
                 while (list.firstChild) { list.removeChild(list.firstChild); }
                 var p = document.createElement('p');
                 p.className = 'muted';
-                p.textContent = 'Could not load achievements. Please try again later.';
+                p.textContent = message || 'Could not load your progress. Please try again later.';
                 list.appendChild(p);
+                setCount(0);
             }
-            var authHeader = { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') };
+            // The browser's credential is the HttpOnly session cookie. Sending
+            // an empty Authorization header made the server read this as signed
+            // out even though /api/auth/me returned 200 (UI-3-03).
+            var cookieInit = { credentials: 'same-origin' };
+            function readJson(r) {
+                if (!r.ok) { throw new Error('http ' + r.status); }
+                return r.json();
+            }
             Promise.all([
-                fetch('/api/achievements', { headers: authHeader }).then(function(r) { return r.json(); }),
-                fetch('/api/achievements/count', { headers: authHeader }).then(function(r) { return r.json(); })
+                fetch('/api/achievements', cookieInit).then(readJson),
+                fetch('/api/achievements/count', cookieInit).then(readJson)
             ]).then(function(results) {
                 var items = results[0];
                 var countData = results[1];
-                if (!items || !items.length) { renderAchievements([]); }
-                else { renderAchievements(items); }
-                var count = (countData && typeof countData.count === 'number') ? countData.count : (items ? items.length : 0);
+                if (items && items.error) { showError(items.error); return; }
+                if (countData && countData.error) { showError(countData.error); return; }
+                var safeItems = Array.isArray(items) ? items : [];
+                renderAchievements(safeItems);
+                var count = (countData && typeof countData.count === 'number') ? countData.count : safeItems.length;
                 setCount(count);
-            }).catch(function() { showError(); });
+            }).catch(function(err) { showError(err && err.message ? 'Could not load your progress (' + err.message + ').' : null); });
             window.addEventListener('DOMContentLoaded', function() {
                 var btn = document.getElementById('back-to-top');
                 if (btn) {

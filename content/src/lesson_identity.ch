@@ -113,6 +113,24 @@ public namespace underlayer_content {
                 if (typeof window.__ulPaintSigninAdvisory === 'function') {
                     window.__ulPaintSigninAdvisory(who.length > 0);
                 }
+                // A compact, NON-SENSITIVE display name is kept so an offline
+                // reload (which cannot reach /api/auth/me) can still show who
+                // was using this browser. It grants no access to gated data:
+                // the server remains the only authority on the session.
+                try {
+                    if (who.length > 0) { localStorage.setItem('ul_identity_name', who); }
+                    else { localStorage.removeItem('ul_identity_name'); }
+                } catch (e) { }
+                var initials = '';
+                var parts = who.split(' ');
+                var pi = 0;
+                while (pi < parts.length) {
+                    var part = parts[pi];
+                    if (part.length > 0) { initials = initials + part.charAt(0).toUpperCase(); }
+                    pi = pi + 1;
+                }
+                if (initials.length > 2) { initials = initials.substring(0, 2); }
+                if (initials.length === 0) { initials = 'U'; }
                 var link = document.createElement('a');
                 if (who.length === 0) {
                     link.className = 'ul-signin';
@@ -126,6 +144,8 @@ public namespace underlayer_content {
                     link.className = 'ul-signin ul-signed-in';
                     link.href = '/dashboard';
                     link.textContent = who;
+                    link.setAttribute('title', who);
+                    link.setAttribute('data-initials', initials);
                     // THE SIGN-OUT BUTTON, which is here because of what it would
                     // be like without it.  This slot did not exist before this
                     // change, so "advertise a signed-in state with no way to end
@@ -182,6 +202,7 @@ public namespace underlayer_content {
                     .catch(function() { })
                     .then(function() {
                         try { localStorage.removeItem('session_token'); } catch (e) { }
+                        try { localStorage.removeItem('ul_identity_name'); } catch (e) { }
                         window.__ulPaintIdentity(null);
                         var acts = document.getElementById('ul-tools-actions');
                         if (acts) { acts.hidden = true; }
@@ -200,7 +221,28 @@ public namespace underlayer_content {
             // prefers a Bearer header but falls back to the cookie. Backend-
             // optional pages simply get a 401/transport error and paint
             // "Sign in", exactly as before.
+            window.__ulShowOffline = function(offline) {
+                var indicator = document.getElementById('ul-offline-indicator');
+                if (indicator) { indicator.hidden = !offline; }
+            };
+            window.addEventListener('offline', function() { window.__ulShowOffline(true); });
+            window.addEventListener('online', function() { window.__ulShowOffline(false); window.__ulLoadIdentity(); });
+
             window.__ulLoadIdentity = function() {
+                // A cached page reloaded with no network cannot ask the server
+                // who is signed in. Paint the last non-sensitive display name
+                // and say plainly that work is being kept here; never paint a
+                // name that was not already on this browser, and never unlock
+                // any gated control on the strength of the cache alone.
+                if (navigator.onLine === false) {
+                    window.__ulShowOffline(true);
+                    var cached = '';
+                    try { cached = localStorage.getItem('ul_identity_name') || ''; } catch (e) { cached = ''; }
+                    if (cached.length > 0) { window.__ulPaintIdentity({ display_name: cached }); }
+                    else { window.__ulPaintIdentity(null); }
+                    return;
+                }
+                window.__ulShowOffline(false);
                 fetch('/api/auth/me', { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) {
                         if (!r.ok) { return null; }

@@ -33,6 +33,29 @@ public namespace underlayer_content {
             .exercise-match-row select { padding: 0.4rem 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff; font-size: 0.92rem; max-width: 16rem; }
             .exercise-blank-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
             .exercise-hint { color: #6b7280; font-size: 0.85rem; margin: 0.35rem 0; }
+            /* The deep dive restores these legacy widgets inside the dark
+               lesson shell. White buttons and grey inputs survived the r2
+               token pass (UI-3-08), so override them here with the same nav
+               tokens the dark ribbon uses. */
+            html.dark .unit-exercises { border-color: hsl(var(--nav-border)); background: hsl(var(--nav-accent)); }
+            html.dark .exercise-card,
+            html.dark .exercise-option,
+            html.dark .exercise-input,
+            html.dark .exercise-check,
+            html.dark .exercise-multi,
+            html.dark .exercise-order li,
+            html.dark .exercise-order button,
+            html.dark .exercise-match-row select { background: hsl(var(--nav-card)); border-color: hsl(var(--nav-border)); color: hsl(var(--nav-fg)); }
+            html.dark .exercise-option:hover:not(:disabled),
+            html.dark .exercise-check:hover:not(:disabled),
+            html.dark .exercise-order button:hover:not(:disabled) { background: hsl(var(--nav-accent)); border-color: hsl(var(--nav-ring)); }
+            html.dark .exercise-option.correct { background: hsl(158 64% 16%); border-color: hsl(158 64% 42%); }
+            html.dark .exercise-option.wrong { background: hsl(0 40% 18%); border-color: hsl(0 62% 48%); }
+            html.dark .exercise-option.selected { background: hsl(var(--nav-accent)); border-color: hsl(var(--nav-ring)); }
+            html.dark .exercise-feedback.ok { background: hsl(158 64% 16%); border-left-color: hsl(158 64% 42%); }
+            html.dark .exercise-feedback.err { background: hsl(0 40% 18%); border-left-color: hsl(0 62% 48%); }
+            html.dark .exercise-input:focus { outline-color: hsl(var(--nav-ring)); }
+            html.dark .exercise-hint { color: hsl(var(--nav-muted)); }
         }
     }
 

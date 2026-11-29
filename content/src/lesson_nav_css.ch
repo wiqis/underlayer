@@ -98,7 +98,7 @@ public namespace underlayer_content {
             .skip-link:focus { top: 0; }
 
             .navbar { background: hsl(var(--nav-card)); border-bottom: 1px solid hsl(var(--nav-border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
-            .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.5rem; column-gap: 1rem; }
+            .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.5rem; column-gap: 1rem; position: relative; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--nav-fg)); text-decoration: none; flex: 0 0 auto; }
             .nav-brand:hover { color: hsl(var(--nav-ring)); text-decoration: none; }
 
@@ -136,25 +136,37 @@ public namespace underlayer_content {
                    the post-font height here (in this repo, not brandlib) so the
                    lesson and footer do not jump when the font swaps. */
                 .navbar { height: 61px; box-sizing: border-box; }
-                .nav-inner { min-height: 60px; }
-                .nav-brand { height: 60px; display: flex; align-items: center; }
-                .nav-right { height: 60px; width: 70px; justify-content: flex-end; gap: 0.5rem; }
-                /* Keep the brand and the signed-in identity from running
-                   together as "UnderlayerUI Audit" on a 420px viewport. */
-                .nav-brand { margin-right: 0.6rem; }
-                .nav-identity { margin-left: 0.4rem; min-width: 0; }
-                .nav-inner { flex-wrap: nowrap; }
+                .nav-inner { min-height: 60px; flex-wrap: nowrap; }
+                .nav-brand { height: 60px; display: flex; align-items: center; margin-right: 0.6rem; flex-shrink: 0; white-space: nowrap; }
+                /* A fixed 70px slot used to clip "Sign out" and let the Menu
+                   pill overlap it (UI-3-01). Every control keeps its intrinsic
+                   width and never shrinks below its label. */
+                .nav-right { height: 60px; width: auto; justify-content: flex-end; gap: 0.5rem; flex: 0 0 auto; flex-shrink: 0; }
+                .nav-identity { margin-left: 0.4rem; min-width: 0; gap: 0.35rem; }
+                .ul-signin, .ul-signout, .nav-toggle { flex-shrink: 0; white-space: nowrap; }
                 .nav-toggle { display: inline-flex; order: 3; }
-                .nav-links { display: none; order: 4; flex-basis: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.15rem; padding-top: 0.5rem; }
-                .nav-links.nav-open { display: flex; }
-                .nav-link { padding: 0.65rem 0.7rem; font-size: 0.95rem; }
+                /* The open menu is an overlay, NOT a flex item. As a 100%-wide
+                   flex child it pushed the header past innerWidth (UI-3-02);
+                   anchoring it to the viewport keeps scrollWidth === innerWidth
+                   and keeps every link on screen. */
+                .nav-links { display: none; order: 4; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.15rem; }
+                .nav-links.nav-open { display: flex; position: absolute; top: 100%; left: 0; right: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: 130; padding: 0.5rem 1rem 0.75rem; overflow-y: auto; max-height: calc(100vh - 61px); background: hsl(var(--nav-card)); border-bottom: 1px solid hsl(var(--nav-border)); }
+                .nav-link { padding: 0.65rem 0.7rem; font-size: 0.95rem; flex-shrink: 0; }
                 .nav-menu-panel { position: static; min-width: 0; border: none; box-shadow: none; padding: 0 0 0 0.75rem; margin-left: 0.5rem; border-left: 2px solid hsl(var(--nav-border)); border-radius: 0; }
                 .nav-menu-summary::after { content: " ▾"; }
                 .nav-menu[open] .nav-menu-summary::after { content: " ▴"; }
             }
+            @media (max-width: 640px) {
+                /* Replace the name with a compact initials chip; the full name
+                   stays in the title and in the accessible name. */
+                .nav-identity .ul-signed-in { font-size: 0; width: 2.25rem; height: 2.25rem; min-height: 0; padding: 0; border-radius: 50%; background: hsl(var(--nav-accent)); color: hsl(var(--nav-fg)); display: inline-flex; align-items: center; justify-content: center; }
+                .nav-identity .ul-signed-in::after { content: attr(data-initials); font-size: 0.75rem; font-weight: 700; }
+                .ul-signout { font-size: 0.75rem; padding: 0.45rem 0.5rem; }
+            }
             @media (max-width: 420px) {
                 .nav-inner { padding: 0 1rem; }
-                .nav-brand { font-size: 1.1rem; }
+                .nav-brand { font-size: 1.1rem; margin-right: 0.35rem; }
+                .nav-right { gap: 0.35rem; }
             }
 
             @media (prefers-reduced-motion: reduce) {

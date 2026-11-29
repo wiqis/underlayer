@@ -447,6 +447,11 @@ public namespace underlayer_web {
     func attach_not_found_css(page : &mut HtmlPage) {
         var scratch = HtmlPage()
         underlayer_content::render_site_nav_css(&mut scratch)
+        // The identity slot's stylesheet is emitted by the live nav render,
+        // whose CSS sink is closed. On the 404 that left the identity link with
+        // the browser's blue underline and touching Sign out (UI-3-13). Add
+        // the same declarations to the scratch page so they reach <head>.
+        underlayer_content::render_identity_css(&mut scratch)
         render_not_found_css(&mut scratch)
         var css = scratch.local_css()
         var style = string("<style>")

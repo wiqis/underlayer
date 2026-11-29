@@ -252,7 +252,17 @@ public namespace underlayer_content {
                 if(!input) { return; }
                 var text = jqTrim(input.value);
                 if(text.length === 0) {
-                    jqActionFeedback('Write a few words, or use "I am stuck - show me" to see the answer.');
+                    // Quote the control's CURRENT label instead of a stale
+                    // spelling of it; a learner should never be told to press
+                    // a button that is not on screen (UI-3-14).
+                    var revealButton = jqEl('ul-journey-reveal');
+                    var revealLabel = revealButton ? jqTrim(revealButton.textContent) : '';
+                    if (earlier) {
+                        revealButton = jqEl('ul-journey-reveal-earlier');
+                        revealLabel = revealButton ? jqTrim(revealButton.textContent) : '';
+                    }
+                    if (revealLabel.length === 0) { revealLabel = 'show me'; }
+                    jqActionFeedback('Write a few words, or use "' + revealLabel + '" to see the answer.');
                     return;
                 }
                 jqActionFeedback('Noted. Carry that idea into the next step.');

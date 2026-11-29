@@ -91,10 +91,12 @@ public namespace underlayer_web {
 
         #js {
 
-            function authHeaders(json) {
-                var headers = { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') };
-                if (json) { headers['Content-Type'] = 'application/json'; }
-                return headers;
+            // Cookie-only requests: no Authorization header at all. The old
+            // empty Bearer made a valid session read as signed out (UI-3-03).
+            function cookieInit(method, json) {
+                var init = { method: method || 'GET', credentials: 'same-origin' };
+                if (json) { init.headers = { 'Content-Type': 'application/json' }; }
+                return init;
             }
 
             function renderEmpty() {
@@ -151,7 +153,7 @@ public namespace underlayer_web {
             }
 
             function loadCertificates() {
-                fetch('/api/certificates', { headers: authHeaders(false) })
+                fetch('/api/certificates', cookieInit())
                   .then(function(r) {
                     if (!r.ok) { throw new Error('request failed'); }
                     return r.json();
@@ -181,8 +183,8 @@ public namespace underlayer_web {
                 btn.disabled = true;
                 setClaimMessage('Claiming certificate...', null);
                 fetch('/api/certificates', {
-                    method: 'POST',
-                    headers: authHeaders(true),
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ course_id: courseId })
                 }).then(function(r) {
                     return r.json().then(function(data) {
@@ -200,7 +202,7 @@ public namespace underlayer_web {
                     }
                 }).catch(function() {
                     btn.disabled = false;
-                    setClaimMessage('Failed to claim certificate.', 'error');
+                    setClaimMessage('Network error. Please try again.', 'error');
                 });
             }
 

@@ -18,6 +18,7 @@ public namespace underlayer_web {
             {render_nav_bar(&mut page)}
             <main class="container settings-main" id="main-content">
             <div class="settings-page">
+                <h1 class="settings-heading">Settings</h1>
                 <nav class="settings-nav">
                     <a href="#profile" class="tab active" data-tab="profile">Profile</a>
                     <a href="#account" class="tab" data-tab="account">Account</a>
@@ -282,6 +283,9 @@ public namespace underlayer_web {
             body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
             :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .settings-main { max-width: 68ch; margin: 0 auto; padding: 2rem 1rem 3rem; }
+            /* A real H1 for the document outline, without duplicating the
+               visible tab headings (UI-3-10). */
+            .settings-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             .settings-page { width: 100%; min-width: 0; }
             .settings-nav { display: flex; gap: 0.25rem; border-bottom: 1px solid hsl(var(--border)); margin-bottom: 1.5rem; overflow-x: auto; }
             .settings-nav .tab { padding: 0.75rem 1.25rem; text-decoration: none; color: hsl(var(--muted-foreground)); border-bottom: 2px solid transparent; font-weight: 500; transition: color 0.15s; white-space: nowrap; }

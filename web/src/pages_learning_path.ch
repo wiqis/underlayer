@@ -183,9 +183,11 @@ public namespace underlayer_web {
                 document.getElementById('path-stats').textContent = total + ' concepts — ' + mastered + ' mastered (' + pct + '%), ' + learning + ' learning, ' + reviewing + ' reviewing, ' + notStarted + ' not started';
             }
 
-            fetch('/api/courses/' + courseId + '/path', {
-                headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') }
-            }).then(function(r) { return r.json(); })
+            fetch('/api/courses/' + courseId + '/path', { credentials: 'same-origin' })
+              .then(function(r) {
+                  if (!r.ok) { throw new Error('http ' + r.status); }
+                  return r.json();
+              })
               .then(function(data) {
                 if (!data || !data.modules) {
                     document.getElementById('lp-body').innerHTML = '<p class="muted">Could not load learning path.</p>';

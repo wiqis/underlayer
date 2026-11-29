@@ -36,6 +36,29 @@ public namespace underlayer_content {
 
     public func render_lesson_tools_boot(page : &mut HtmlPage) {
         #js {
+            // An empty rounded bar under the progress ribbon is not a tools
+            // row: it is a box with nothing in it (UI-3-08). Mark that state
+            // with a class, never by changing `hidden`, so the row's own gate
+            // still sees the same DOM contract. Recompute whenever chips or
+            // actions are painted by the asynchronous identity/standing reads.
+            window.__ulToolsEmptySync = function() {
+                var row = document.getElementById('ul-tools');
+                if (!row || row.hidden) { return; }
+                var candidates = row.querySelectorAll('.ul-chip, .ul-tool, .ul-panel, .ul-tools-offline');
+                var any = false;
+                var i = 0;
+                while (i < candidates.length) {
+                    var el = candidates[i];
+                    var hiddenAncestor = el.closest ? el.closest('[hidden]') : null;
+                    if (!hiddenAncestor && getComputedStyle(el).display !== 'none') {
+                        var r = el.getBoundingClientRect();
+                        if (r.height > 2 && r.width > 2) { any = true; break; }
+                    }
+                    i = i + 1;
+                }
+                if (any) { row.classList.remove('ul-tools-empty'); }
+                else { row.classList.add('ul-tools-empty'); }
+            };
             window.__ulBootTools = function() {
                 var row = document.getElementById('ul-tools');
                 if (!row) { return; }
@@ -61,7 +84,16 @@ public namespace underlayer_content {
                 window.__ulLoadNotes(ctx);
                 window.__ulLoadStanding();
             };
-            document.addEventListener('DOMContentLoaded', function() { window.__ulBootTools(); });
+            document.addEventListener('DOMContentLoaded', function() {
+                window.__ulBootTools();
+                // Bounded re-checks only. An observer here fired on the class
+                // this very function writes and could keep the main thread
+                // busy on a slow machine; a delayed pass after the standing
+                // and identity reads settle is enough.
+                window.setTimeout(window.__ulToolsEmptySync, 600);
+                window.setTimeout(window.__ulToolsEmptySync, 1500);
+                window.setTimeout(window.__ulToolsEmptySync, 3000);
+            });
         }
     }
 

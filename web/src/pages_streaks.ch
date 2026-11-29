@@ -16,31 +16,27 @@ public namespace underlayer_web {
             {render_nav_bar(&mut page)}
             <div class="container" id="main-content">
                 <div class="page-header">
-                    <h1>Streaks</h1>
-                    <p class="subtitle">Keep the habit alive &mdash; a little every day builds mastery.</p>
+                    <h1>Days you studied</h1>
+                    <p class="subtitle">A quiet record of when you worked through a lesson. No daily target, no score, nothing to keep alive.</p>
                 </div>
                 <div id="streak-zero" class="zero-state" hidden>
-                    <div class="zero-icon">&#128293;</div>
-                    <h2>No activity yet</h2>
-                    <p>Complete a review session to start your streak. Day one is the hardest &mdash; and the most important.</p>
-                    <a href="/review" class="btn btn-primary">Start a review</a>
+                    <div class="zero-icon">&#128197;</div>
+                    <h2>No study days yet</h2>
+                    <p>Open a lesson when it suits you. There is no target to meet here.</p>
+                    <a href="/courses" class="btn btn-primary">Browse the courses</a>
                 </div>
                 <div id="streak-content" hidden>
                     <div class="stat-grid">
                         <div class="stat-card stat-highlight">
-                            <div class="stat-label">Current streak</div>
-                            <div class="stat-value"><span id="stat-current">0</span><span class="stat-unit">days</span></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label">Longest streak</div>
-                            <div class="stat-value"><span id="stat-longest">0</span><span class="stat-unit">days</span></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label">Total active days</div>
+                            <div class="stat-label">Study days</div>
                             <div class="stat-value"><span id="stat-total">0</span><span class="stat-unit">days</span></div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-label">Last active</div>
+                            <div class="stat-label">Active days this week</div>
+                            <div class="stat-value"><span id="stat-week">0</span><span class="stat-unit">days</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Last studied</div>
                             <div class="stat-value stat-value-date" id="stat-last">&mdash;</div>
                         </div>
                     </div>
@@ -55,7 +51,7 @@ public namespace underlayer_web {
                             <span class="legend-item"><span class="legend-swatch swatch-inactive"></span> Inactive</span>
                         </div>
                     </div>
-                    <div class="tip-panel"><p id="streak-tip">Come back tomorrow to extend your streak.</p></div>
+                    <div class="tip-panel"><p id="streak-tip">This is a record, not a target. Come back whenever it suits you.</p></div>
                 </div>
             </div>
         }
@@ -86,7 +82,7 @@ public namespace underlayer_web {
             .zero-icon { font-size: 3rem; margin-bottom: 0.5rem; }
             .zero-state h2 { margin: 0 0 0.5rem 0; }
             .zero-state p { color: hsl(var(--muted-foreground)); max-width: 32rem; margin: 0 auto 1.5rem auto; }
-            .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+            .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
             .stat-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; }
             .stat-highlight { border-color: hsl(38 92% 50% / 60%); background: hsl(38 92% 50% / 6%); }
             .stat-label { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(var(--muted-foreground)); font-weight: 600; }
@@ -111,14 +107,21 @@ public namespace underlayer_web {
             .tip-panel { margin-top: 1.5rem; padding: 1rem 1.25rem; background: hsl(217 91% 60% / 6%); border: 1px solid hsl(217 91% 60% / 30%); border-radius: 10px; }
             .tip-panel p { margin: 0; font-size: 0.9rem; color: hsl(var(--foreground)); }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; text-decoration: none; }
-            .btn-primary:hover { background: hsl(217 91% 52%); }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); text-decoration: none; }
+            .btn-primary:hover { filter: brightness(0.92); }
+            @media (max-width: 640px) {
+                .stat-grid { grid-template-columns: minmax(0, 1fr); }
+                .stat-value-date { font-size: 1.1rem; }
+                .week-panel { padding: 0.85rem; }
+                .week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+                .day-marker { width: 100%; max-width: 48px; height: 40px; }
+            }
         }
 
         #js {
-            function authHeaders() {
-                return { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') };
-            }
+            // The HttpOnly session cookie is the credential. An empty Bearer
+            // header made this page read as signed out (UI-3-03).
+            function cookieInit() { return { credentials: 'same-origin' }; }
             function setText(id, value) {
                 var el = document.getElementById(id);
                 if (el) { el.textContent = String(value); }
@@ -165,39 +168,44 @@ public namespace underlayer_web {
                     i = i + 1;
                 }
             }
-            function renderStreak(data) {
+            function renderStreak(data, weekly) {
                 var zero = document.getElementById('streak-zero');
                 var content = document.getElementById('streak-content');
-                var current = data.current_streak || 0;
-                var longest = data.longest_streak || 0;
                 var total = data.total_active_days || 0;
-                if (current === 0 && total === 0) { zero.hidden = false; content.hidden = true; return; }
+                if (total === 0) { zero.hidden = false; content.hidden = true; return; }
                 zero.hidden = true;
                 content.hidden = false;
-                setText('stat-current', current);
-                setText('stat-longest', longest);
                 setText('stat-total', total);
+                var active = 0;
+                var wi = 0;
+                if (weekly && weekly.days) {
+                    while (wi < weekly.days.length) {
+                        if (weekly.days[wi].active) { active = active + 1; }
+                        wi = wi + 1;
+                    }
+                }
+                setText('stat-week', active);
                 setText('stat-last', data.last_active_date ? data.last_active_date : '--');
                 var tip = document.getElementById('streak-tip');
-                if (tip) {
-                    if (current === 1) { tip.textContent = 'You started today. Come back tomorrow to make it two.'; }
-                    else if (current > 1) { tip.textContent = current + ' days in a row - one more tomorrow keeps it going.'; }
-                    else { tip.textContent = 'Your streak has paused. A single session restarts it today.'; }
-                }
-                return;
+                if (tip) { tip.textContent = 'This is a record, not a target. Come back whenever it suits you.'; }
             }
-            fetch('/api/streaks', { headers: authHeaders() })
-                .then(function(r) { return r.json(); })
-                .then(function(data) { if (!data) { throw new Error('empty'); } renderStreak(data); })
+            var streakData = null;
+            var weeklyData = null;
+            function paintIfReady() {
+                if (streakData && weeklyData) { renderStreak(streakData, weeklyData); }
+            }
+            fetch('/api/streaks', cookieInit())
+                .then(function(r) { if (!r.ok) { throw new Error('http ' + r.status); } return r.json(); })
+                .then(function(data) { if (!data || data.error) { throw new Error('no data'); } streakData = data; paintIfReady(); })
                 .catch(function() {
                     var zero = document.getElementById('streak-zero');
                     zero.hidden = false;
                     var h2 = zero.querySelector('h2');
-                    if (h2) { h2.textContent = 'Could not load streaks'; }
+                    if (h2) { h2.textContent = 'Could not load your study days'; }
                 });
-            fetch('/api/streaks/weekly', { headers: authHeaders() })
+            fetch('/api/streaks/weekly', cookieInit())
                 .then(function(r) { return r.json(); })
-                .then(function(data) { if (data && data.days) { renderWeek(data.days); } })
+                .then(function(data) { if (data && data.days) { weeklyData = data; renderWeek(data.days); paintIfReady(); } })
                 .catch(function() {
                     var note = document.getElementById('week-note');
                     if (note) { note.textContent = 'Could not load weekly activity.'; }

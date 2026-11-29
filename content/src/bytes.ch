@@ -135,7 +135,7 @@ public func render_bytes() : string {
 
             <div class="unit unit-retrieve">
                 <h2>Fill in the Blank</h2>
-                <p>Complete the code: A byte has <input type="text" class="fill-blank" id="fb-1" data-answer="8" placeholder="?" /> bits, and can represent values from 0 to <input type="text" class="fill-blank" id="fb-2" data-answer="255" placeholder="?" />.</p>
+                <p>Complete the code: A byte has <input type="text" class="fill-blank" id="fb-1" data-answer="8" placeholder="?" aria-label="Number of bits in a byte" /> bits, and can represent values from 0 to <input type="text" class="fill-blank" id="fb-2" data-answer="255" placeholder="?" aria-label="Largest value a byte can hold" />.</p>
                 <button class="fill-check-btn" onclick="checkFillBlanks()">Check Answers</button>
                 <div class="fill-feedback" id="fill-feedback"></div>
             </div>

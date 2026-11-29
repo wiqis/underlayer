@@ -49,27 +49,31 @@ public namespace underlayer_web {
             .today-list { list-style: none; padding: 0; margin: 1.25rem 0; }
             .today-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .today-list .today-empty { color: hsl(var(--muted-foreground)); border-bottom: none; }
-            .today-list .today-kind { color: hsl(var(--muted-foreground)); font-size: 0.85rem; text-transform: capitalize; }
-            .today-list a.today-item-link { color: hsl(217 91% 60%); font-weight: 600; text-decoration: none; }
+            .today-list .today-kind { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
+            .today-list a.today-item-link { color: hsl(var(--primary)); font-weight: 600; text-decoration: none; }
             .today-list a.today-item-link:hover { text-decoration: underline; }
             .today-item-done { flex: 0 0 auto; min-height: 2rem; padding: 0.25rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font: inherit; font-size: 0.8rem; cursor: pointer; }
-            .today-item-done:hover { border-color: hsl(217 91% 60%); color: hsl(217 91% 60%); }
+            .today-item-done:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
             .today-list li.today-item-finished .today-item-link { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
             .today-progress { margin: -0.5rem 0 1rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .today-progress[hidden], .today-recap[hidden] { display: none; }
-            .today-recap { margin: 1rem 0 0; padding: 0.65rem 0.9rem; border-left: 3px solid hsl(217 91% 60%); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 0.9rem; }
+            .today-recap { margin: 1rem 0 0; padding: 0.65rem 0.9rem; border-left: 3px solid hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 0.9rem; }
             .today-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
             .today-note { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-top: 1.25rem; }
             .btn { padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-ghost { background: transparent; color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
             .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
-            .btn-link { background: transparent; color: hsl(217 91% 60%); text-decoration: underline; }
+            .btn-link { background: transparent; color: hsl(var(--primary)); text-decoration: underline; }
         }
 
         #js {
-            var todayPlanId = '';
-            var todayLabels = [];
+            // A built plan has a life beyond this page view. It is kept in
+            // localStorage, keyed by day and by the local learner marker, so a
+            // reload restores the same items and the same per-item done state
+            // (UI-3-06). Nothing sensitive is stored: ids and minute counts
+            // already came from the learner's own /api/today/plan response.
+            var todayPlan = null;
             function todayHeaders() {
                 var h = { 'Content-Type': 'application/json' };
                 if (typeof window.__ulHeaders === 'function') {
@@ -83,6 +87,105 @@ public namespace underlayer_web {
                 try { id = localStorage.getItem('ul_guest_id'); } catch(e) { id = null; }
                 return id || '';
             }
+            function todayPad(n) { return n < 10 ? '0' + n : String(n); }
+            function todayDate() {
+                var d = new Date();
+                return d.getFullYear() + '-' + todayPad(d.getMonth() + 1) + '-' + todayPad(d.getDate());
+            }
+            function todayKey() { return 'ul_today_plan_v1_' + (todayGuest() || 'anon'); }
+            function todayRead() {
+                try {
+                    var raw = localStorage.getItem(todayKey());
+                    if (!raw) { return null; }
+                    var plan = JSON.parse(raw);
+                    if (!plan || !Array.isArray(plan.items) || plan.date !== todayDate()) { return null; }
+                    return plan;
+                } catch (e) { return null; }
+            }
+            function todaySave() {
+                try {
+                    if (todayPlan) { localStorage.setItem(todayKey(), JSON.stringify(todayPlan)); }
+                    else { localStorage.removeItem(todayKey()); }
+                } catch (e) { }
+            }
+            function todayLabel(item) {
+                return item.kind === 'review' ? 'Review ' + item.concept_id : 'Learn ' + item.concept_id;
+            }
+            function todayPaintProgress() {
+                var out = document.getElementById('today-progress');
+                if (!out) { return; }
+                if (!todayPlan || todayPlan.items.length === 0) { out.hidden = true; return; }
+                var doneCount = 0;
+                var i = 0;
+                while (i < todayPlan.items.length) {
+                    if (todayPlan.items[i].done) { doneCount = doneCount + 1; }
+                    i = i + 1;
+                }
+                out.hidden = false;
+                out.textContent = doneCount + ' of ' + todayPlan.items.length + ' steps done.';
+            }
+            function todayPaintRecap() {
+                var recap = document.getElementById('today-recap');
+                if (!recap) { return; }
+                if (!todayPlan || !todayPlan.completed || todayPlan.items.length === 0) {
+                    recap.hidden = true; recap.textContent = ''; return;
+                }
+                var labels = [];
+                var i = 0;
+                while (i < todayPlan.items.length) { labels.push(todayLabel(todayPlan.items[i])); i = i + 1; }
+                recap.textContent = 'Saved for today: ' + labels.join(', ') + '. You can open any of them again.';
+                recap.hidden = false;
+            }
+            function todayRender() {
+                var list = document.getElementById('today-list');
+                if (!list || !todayPlan) { return; }
+                list.textContent = '';
+                var courseId = todayPlan.course_id || 'elf';
+                var i = 0;
+                while (i < todayPlan.items.length) {
+                    var item = todayPlan.items[i];
+                    var label = todayLabel(item);
+                    var li = document.createElement('li');
+                    li.className = 'today-item';
+                    var left = document.createElement('a');
+                    left.className = 'today-item-link';
+                    left.textContent = label;
+                    left.href = '/courses/' + encodeURIComponent(courseId) + '/lessons/' + encodeURIComponent(item.concept_id);
+                    var right = document.createElement('span');
+                    right.className = 'today-kind';
+                    right.textContent = item.kind === 'review' ? '3 min' : (item.minutes || 6) + ' min';
+                    var mark = document.createElement('button');
+                    mark.type = 'button';
+                    mark.className = 'today-item-done';
+                    mark.textContent = item.done ? 'Done' : 'Mark done';
+                    mark.disabled = !!item.done;
+                    mark.setAttribute('aria-label', 'Mark done: ' + label);
+                    (function(entry, btn, row) {
+                        btn.addEventListener('click', function() {
+                            if (btn.disabled || entry.done) { return; }
+                            entry.done = true;
+                            btn.disabled = true;
+                            btn.textContent = 'Done';
+                            row.classList.add('today-item-finished');
+                            todayPaintProgress();
+                            todaySave();
+                        });
+                    })(item, mark, li);
+                    if (item.done) { li.classList.add('today-item-finished'); }
+                    li.appendChild(left);
+                    li.appendChild(right);
+                    li.appendChild(mark);
+                    list.appendChild(li);
+                    i = i + 1;
+                }
+                var done = document.getElementById('today-complete');
+                if (done) {
+                    done.disabled = todayPlan.completed || todayPlan.items.length === 0;
+                    done.textContent = todayPlan.completed ? 'Saved for today' : 'Done for today';
+                }
+                todayPaintProgress();
+                todayPaintRecap();
+            }
             function todayLoadStatus() {
                 fetch('/api/today?guest_id=' + encodeURIComponent(todayGuest()), { credentials: 'same-origin' })
                     .then(function(r) { return r.json(); })
@@ -93,92 +196,62 @@ public namespace underlayer_web {
                             var goal = document.getElementById('today-goal');
                             if (goal) { goal.textContent = 'About ' + d.goal_minutes + ' minutes'; }
                         }
+                        // Restore before the reader can think the plan was lost.
+                        var cached = todayRead();
+                        if (cached && (!d.date || cached.date === d.date)) {
+                            todayPlan = cached;
+                            todayRender();
+                        }
                     })
-                    .catch(function() {});
+                    .catch(function() {
+                        var cached = todayRead();
+                        if (cached) { todayPlan = cached; todayRender(); }
+                    });
             }
             function todayBuild() {
-                var list = document.getElementById('today-list');
                 fetch('/api/today/plan', {
                     method: 'POST', credentials: 'same-origin', headers: todayHeaders(),
                     body: JSON.stringify({ guest_id: todayGuest() })
                 })
-                .then(function(r) { return r.json(); })
+                .then(function(r) {
+                    if (!r.ok) { throw new Error('http ' + r.status); }
+                    return r.json();
+                })
                 .then(function(d) {
-                    if (!d.items) { return; }
-                    todayPlanId = d.plan_id || '';
-                    todayLabels = [];
-                    list.textContent = '';
-                    var courseId = d.course_id || 'elf';
+                    if (!Array.isArray(d.items)) { return; }
+                    var items = [];
                     var i = 0;
                     while (i < d.items.length) {
-                        var item = d.items[i];
-                        var label = item.kind === 'review' ? 'Review ' + item.concept_id : 'Learn ' + item.concept_id;
-                        todayLabels.push(label);
-                        var li = document.createElement('li');
-                        li.className = 'today-item';
-                        // The row is a way IN, not a dead end: the concept id
-                        // comes from the plan, the course id from the same
-                        // response, so the link always lands on the lesson.
-                        var left = document.createElement('a');
-                        left.className = 'today-item-link';
-                        left.textContent = label;
-                        left.href = '/courses/' + encodeURIComponent(courseId) + '/lessons/' + encodeURIComponent(item.concept_id);
-                        var right = document.createElement('span');
-                        right.className = 'today-kind';
-                        right.textContent = item.kind === 'review' ? '3 min' : (item.minutes || 6) + ' min';
-                        var mark = document.createElement('button');
-                        mark.type = 'button';
-                        mark.className = 'today-item-done';
-                        mark.textContent = 'Mark done';
-                        mark.setAttribute('aria-label', 'Mark done: ' + label);
-                        mark.addEventListener('click', function() {
-                            if (mark.disabled) { return; }
-                            mark.disabled = true;
-                            mark.textContent = 'Done';
-                            li.classList.add('today-item-finished');
-                            todayPaintProgress();
-                        });
-                        li.appendChild(left);
-                        li.appendChild(right);
-                        li.appendChild(mark);
-                        list.appendChild(li);
+                        items.push({ kind: d.items[i].kind || 'lesson',
+                                     concept_id: d.items[i].concept_id,
+                                     minutes: d.items[i].minutes || 6,
+                                     done: false });
                         i = i + 1;
                     }
-                    todayPaintProgress();
-                    var recap = document.getElementById('today-recap');
-                    if (recap) { recap.hidden = true; recap.textContent = ''; }
-                    var done = document.getElementById('today-complete');
-                    if (done) { done.disabled = false; done.textContent = 'Done for today'; }
+                    // A rapid double-click replaces the plan rather than
+                    // appending a second copy of the same items.
+                    todayPlan = { date: todayDate(), plan_id: d.plan_id || '',
+                                  course_id: d.course_id || 'elf',
+                                  items: items, completed: false };
+                    todaySave();
+                    todayRender();
                 })
                 .catch(function() {});
             }
-            function todayPaintProgress() {
-                var list = document.getElementById('today-list');
-                var out = document.getElementById('today-progress');
-                if (!list || !out) { return; }
-                var rows = list.querySelectorAll('.today-item');
-                var finished = list.querySelectorAll('.today-item-finished');
-                if (rows.length === 0) { out.hidden = true; return; }
-                out.hidden = false;
-                out.textContent = finished.length + ' of ' + rows.length + ' steps done.';
-            }
             function todayDone() {
-                if (!todayPlanId) { return; }
+                if (!todayPlan || !todayPlan.plan_id || todayPlan.completed) { return; }
                 fetch('/api/today/complete', {
                     method: 'POST', credentials: 'same-origin', headers: todayHeaders(),
-                    body: JSON.stringify({ plan_id: todayPlanId, guest_id: todayGuest() })
+                    body: JSON.stringify({ plan_id: todayPlan.plan_id, guest_id: todayGuest() })
                 })
-                .then(function(r) { return r.json(); })
+                .then(function(r) {
+                    if (!r.ok) { throw new Error('http ' + r.status); }
+                    return r.json();
+                })
                 .then(function() {
-                    var done = document.getElementById('today-complete');
-                    if (done) { done.textContent = 'Saved for today'; done.disabled = true; }
-                    // A short recap: the plan the learner actually made, not
-                    // just a button that changed its label.
-                    var recap = document.getElementById('today-recap');
-                    if (recap && todayLabels.length > 0) {
-                        recap.textContent = 'Saved for today: ' + todayLabels.join(', ') + '. You can open any of them again.';
-                        recap.hidden = false;
-                    }
+                    todayPlan.completed = true;
+                    todaySave();
+                    todayRender();
                 })
                 .catch(function() {});
             }
@@ -187,6 +260,8 @@ public namespace underlayer_web {
                 var d = document.getElementById('today-complete');
                 if (b) { b.onclick = todayBuild; }
                 if (d) { d.onclick = todayDone; }
+                var cached = todayRead();
+                if (cached) { todayPlan = cached; todayRender(); }
                 todayLoadStatus();
             });
         }

@@ -160,6 +160,14 @@ public namespace underlayer_web {
 
             function obSubmit(skipped, score, startConcept) {
                 obGo(5);
+                // Say what actually happened. A skipped diagnostic produced no
+                // answers, so "Reading your answers..." was a lie (UI-3-15).
+                var routeText = document.getElementById('ob-route-text');
+                if (routeText) {
+                    routeText.textContent = skipped
+                        ? 'Starting you at the beginning...'
+                        : 'Reading your answers...';
+                }
                 var bar = document.getElementById('ob-route-bar');
                 if (bar) { bar.style.width = '70%'; }
                 var payload = {
@@ -180,6 +188,12 @@ public namespace underlayer_web {
                     if (link) { link.setAttribute('href', '/courses/elf/lessons/' + concept); }
                     var heading = document.getElementById('ob-first-title');
                     if (heading) { heading.textContent = d.starting_title || 'Bytes and Binary'; }
+                    // Name the result without implying a personalised score
+                    // that a skipped diagnostic never produced.
+                    var firstSub = document.getElementById('ob-first-subtitle');
+                    if (firstSub) {
+                        firstSub.textContent = (d.starting_title || 'Bytes and Binary') + ' - your starting lesson.';
+                    }
                     window.setTimeout(function() { obGo(6); }, 450);
                 })
                 .catch(function() {

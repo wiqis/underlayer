@@ -343,6 +343,10 @@ public namespace underlayer_content {
                     var associated = el.labels && el.labels.length > 0;
                     if (!el.getAttribute('aria-label') && !associated) {
                         var hint = el.getAttribute('placeholder') || '';
+                        // A bare "?" is a visual prompt, not a name. Fall back
+                        // to a plain description rather than naming the input
+                        // "?" (UI-3-10).
+                        if (hint === '?') { hint = ''; }
                         el.setAttribute('aria-label', hint.length > 0 ? hint : 'Type your answer');
                     }
                     i = i + 1;

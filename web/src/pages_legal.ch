@@ -6,6 +6,7 @@ public namespace underlayer_web {
 
     public func render_terms_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         //
@@ -104,6 +105,7 @@ public namespace underlayer_web {
 
     public func render_privacy_page(page : &mut HtmlPage) {
         page.defaultPrepare()
+        render_guide_identity_assets(page)
         WiqisTheme(page, true)
         // The CSS block below must differ from /terms' block: the static site
         // drops a page-local stylesheet that is byte-identical to one already

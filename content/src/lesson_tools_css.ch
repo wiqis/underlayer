@@ -12,6 +12,11 @@ public namespace underlayer_content {
         #css {
             .ul-tools { max-width: 820px; margin: 0.5rem auto 0; padding: 0.5rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .ul-tools[hidden] { display: none !important; }
+            /* A revealed row with every chip and action still hidden paints an
+               empty rounded bar (UI-3-08). The boot script adds this class only
+               when there is nothing visible to show; the hidden attribute is
+               left alone so the tools gate still measures the row. */
+            .ul-tools.ul-tools-empty { display: none !important; }
             .ul-tools-standing { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
             .ul-tools-standing:empty { display: none; }
             .ul-tools-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.5rem; }

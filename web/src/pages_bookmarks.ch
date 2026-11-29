@@ -80,9 +80,9 @@ public namespace underlayer_web {
 
         #js {
 
-            function authHeaders() {
-                return { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') };
-            }
+            // Cookie sessions use the HttpOnly cookie only; an empty Bearer
+            // header reads as signed out on the server (UI-3-03).
+            function cookieInit(method) { return { method: method || 'GET', credentials: 'same-origin' }; }
 
             function showEmpty(body, title, message) {
                 body.innerHTML = '';
@@ -136,10 +136,7 @@ public namespace underlayer_web {
                 btn.addEventListener('click', function() {
                     btn.disabled = true;
                     btn.textContent = 'Removing...';
-                    fetch('/api/bookmarks/' + encodeURIComponent(bm.concept_id), {
-                        method: 'DELETE',
-                        headers: authHeaders()
-                    }).then(function(r) {
+                    fetch('/api/bookmarks/' + encodeURIComponent(bm.concept_id), cookieInit('DELETE')).then(function(r) {
                         if (r.ok) {
                             reload();
                         } else {
@@ -158,11 +155,15 @@ public namespace underlayer_web {
 
             function load() {
                 var body = document.getElementById('bm-body');
-                fetch('/api/bookmarks', { headers: authHeaders() })
-                    .then(function(r) { return r.json(); })
+                fetch('/api/bookmarks', cookieInit())
+                    .then(function(r) {
+                        if (!r.ok) { throw new Error('http ' + r.status); }
+                        return r.json();
+                    })
                     .then(function(data) {
-                        if (!data || !Array.isArray(data)) {
-                            showEmpty(body, 'Could not load bookmarks', 'Please sign in and try again.');
+                        if (!Array.isArray(data)) {
+                            var detail = (data && data.error) ? data.error : 'The server could not load your bookmarks.';
+                            showEmpty(body, 'Could not load bookmarks', detail);
                             return;
                         }
                         if (data.length === 0) {

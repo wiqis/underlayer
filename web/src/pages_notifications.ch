@@ -72,9 +72,11 @@ public namespace underlayer_web {
         }
 
         #js {
-            function authHeaders() { return { 'Authorization': 'Bearer ' + (localStorage.getItem('session_token') || '') }; }
+            // The HttpOnly session cookie is the credential on this page too;
+            // never send an empty Bearer header alongside it (UI-3-03).
+            function cookieInit(method) { return { method: method || 'GET', credentials: 'same-origin' }; }
             function apiFetch(url, method) {
-                return fetch(url, { method: method || 'GET', headers: authHeaders() }).then(function(r) {
+                return fetch(url, cookieInit(method)).then(function(r) {
                     if (!r.ok) { throw new Error('request failed'); }
                     return r.json().catch(function() { return {}; });
                 });

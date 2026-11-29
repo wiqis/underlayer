@@ -18,6 +18,11 @@ public namespace underlayer_content {
                 fb.className = 'exercise-feedback';
                 var t = ex.type;
                 var hasOpts = ex.options && ex.options.length > 0;
+                // Every generated control gets a programmatic name from the
+                // question it belongs to. Placeholders alone are not labels,
+                // and the "?" on the static fill-blanks was worse than none
+                // (UI-3-10).
+                var exLabel = String(ex.question || 'Exercise answer');
 
                 if (t === 'multi_recognize' && hasOpts) {
                     var checks = [];
@@ -117,6 +122,7 @@ public namespace underlayer_content {
                         var left = document.createElement('span');
                         left.textContent = ex.options[mi];
                         var sel = document.createElement('select');
+                        sel.setAttribute('aria-label', exLabel + ' - match ' + ex.options[mi]);
                         var ph = document.createElement('option');
                         ph.value = '';
                         ph.textContent = 'Choose…';
@@ -156,6 +162,7 @@ public namespace underlayer_content {
                         inp.type = 'text';
                         inp.className = 'exercise-input';
                         inp.placeholder = 'Blank ' + (bi + 1);
+                        inp.setAttribute('aria-label', exLabel + ' - blank ' + (bi + 1));
                         wrap.appendChild(inp);
                         inputs.push(inp);
                         bi = bi + 1;
@@ -193,6 +200,7 @@ public namespace underlayer_content {
                     inp2.type = 'text';
                     inp2.className = 'exercise-input';
                     inp2.placeholder = t === 'hex_inspect' ? 'e.g. 0x40' : 'Type your answer';
+                    inp2.setAttribute('aria-label', exLabel);
                     var tbtn = document.createElement('button');
                     tbtn.className = 'exercise-check';
                     tbtn.textContent = 'Check';

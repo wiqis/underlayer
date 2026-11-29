@@ -20,7 +20,7 @@ public namespace underlayer_web {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
             a { color: hsl(217 91% 60%); text-decoration: none; }
             a:hover { text-decoration: underline; }
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
             .page-head h1 { font-size: 2rem; margin-bottom: 0.5rem; }
             .lede { color: hsl(var(--muted-foreground)); font-size: 1.05rem; max-width: 70ch; }
@@ -29,7 +29,7 @@ public namespace underlayer_web {
             .search-form input[type="search"] { width: 100%; padding: 0.8rem 1rem; font-size: 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
             .search-form label { font-size: 0.85rem; font-weight: 600; color: hsl(var(--foreground)); display: block; margin-bottom: 0.3rem; }
             .search-form input[type="text"], .search-form select { padding: 0.65rem 0.75rem; font-size: 0.9rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; max-width: 100%; }
-            .search-form input[type="search"]:focus, .search-form input[type="text"]:focus, .search-form select:focus { outline: none; border-color: hsl(217 91% 60%); box-shadow: 0 0 0 3px hsl(217 91% 60% / 15%); }
+            .search-form input[type="search"]:focus, .search-form input[type="text"]:focus, .search-form select:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 18%); }
             .pager { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 0; }
             .pager-link { display: inline-block; min-width: 2.25rem; text-align: center; padding: 0.4rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 0.9rem; }
             .pager-link[data-rel=" page"] { background: hsl(217 91% 60%); color: white; border-color: hsl(217 91% 60%); }

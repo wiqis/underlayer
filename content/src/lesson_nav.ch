@@ -129,8 +129,7 @@ public namespace underlayer_content {
                                 <a href="/bookmarks" class="nav-link" data-nav="/bookmarks" data-gated="1">Bookmarks</a>
                                 <a href="/notes" class="nav-link" data-nav="/notes" data-gated="1">Notes</a>
                                 <a href="/study-plans" class="nav-link" data-nav="/study-plans" data-gated="1">Study planner</a>
-                                <a href="/achievements" class="nav-link" data-nav="/achievements" data-gated="1">Achievements</a>
-                                <a href="/streaks" class="nav-link" data-nav="/streaks" data-gated="1">Streaks</a>
+                                <a href="/streaks" class="nav-link" data-nav="/streaks" data-gated="1">Study days</a>
                                 <a href="/notifications" class="nav-link" data-nav="/notifications" data-gated="1">Alerts</a>
                                 <a href="/certificates" class="nav-link" data-nav="/certificates" data-gated="1">Certificates</a>
                                 <div class="nav-menu-rule" role="separator"></div>
