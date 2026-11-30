@@ -62,6 +62,14 @@ public namespace underlayer_web {
             .my-fail-q { font-size: 0.9rem; }
             .my-fail-meta { font-size: 0.78rem; color: hsl(var(--muted-foreground)); margin-top: 0.2rem; }
             .my-bad { color: hsl(0 84% 60%); font-weight: 600; }
+            /* UI-5-11/UI-5-12: the library Badge variants were blue
+               (3.52:1) and amber (1.92:1) with white text. Plain theme-
+               token spans keep the queue distinguishable by a coloured
+               left rule while foreground-on-accent clears 4.5:1 in both
+               themes. */
+            .queue-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(var(--accent)); color: hsl(var(--foreground)); font-size: 0.85rem; font-weight: 600; border-left: 3px solid hsl(var(--primary)); }
+            .queue-badge.queue-due { border-left-color: hsl(38 92% 36%); }
+            .queue-badge.queue-mastered { border-left-color: hsl(142 76% 30%); }
         }
     }
 

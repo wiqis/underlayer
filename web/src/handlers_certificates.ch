@@ -223,11 +223,11 @@ public namespace underlayer_web {
             .cert-border { border: 3px solid hsl(45 93% 47%); border-radius: 4px; padding: 4px; background: hsl(var(--card)); }
             .cert-inner { border: 1px solid hsl(45 93% 70% / 0.3); padding: 3rem 2.5rem; text-align: center; position: relative; }
             .cert-header { margin-bottom: 1.5rem; }
-            .cert-brand { font-size: 0.9rem; font-weight: 700; color: hsl(217 91% 60%); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 1rem; }
+            .cert-brand { font-size: 0.9rem; font-weight: 700; color: hsl(var(--primary)); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 1rem; }
             .cert-badge { margin: 0 auto; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: hsl(45 93% 47% / 0.1); border-radius: 50%; }
             .cert-title { font-size: 1.75rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 1rem; letter-spacing: 1px; }
             .cert-subtitle { font-size: 1rem; color: hsl(var(--muted-foreground)); margin-bottom: 0.5rem; font-style: italic; }
-            .cert-learner { font-size: 2rem; font-weight: 700; color: hsl(217 91% 60%); margin-bottom: 1rem; border-bottom: 2px solid hsl(45 93% 47%); display: inline-block; padding-bottom: 0.25rem; }
+            .cert-learner { font-size: 2rem; font-weight: 700; color: hsl(var(--primary)); margin-bottom: 1rem; border-bottom: 2px solid hsl(45 93% 47%); display: inline-block; padding-bottom: 0.25rem; }
             .cert-course { font-size: 1.25rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 1rem; }
             .cert-date { font-size: 0.95rem; color: hsl(var(--muted-foreground)); margin-bottom: 2rem; }
             .cert-footer { border-top: 1px solid hsl(var(--border)); padding-top: 1rem; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }

@@ -65,7 +65,7 @@ public namespace underlayer_content {
                     <textarea class="ul-field" id="ul-note-text" rows="3" maxlength="2000" placeholder="What confused you, what you concluded, what to check."></textarea>
                     <div class="ul-panel-row">
                         <button type="button" class="ul-tool ul-tool-primary" id="ul-note-save">Save note</button>
-                        <span class="ul-panel-state" id="ul-note-state"></span>
+                        <span class="ul-panel-state" id="ul-note-state" role="status" aria-live="polite"></span>
                     </div>
                     <ul class="ul-note-list" id="ul-note-list"></ul>
                 </div>

@@ -76,12 +76,14 @@ public namespace underlayer_web {
 
         var due_items = underlayer_repository::get_due_review_items(db, &learner_id, &course_id, 1000)
         var new_count = 0
-        var due_count = 0
+        // UI-5-05: "New" counts rows never reviewed; "Due" is the shared
+        // FSRS-filtered definition. The two are intentionally different and
+        // now carry different labels, but "Due" agrees everywhere.
+        var due_count = count_due_reviews(db, &learner_id, &course_id)
         var i : size_t = 0
         while(i < due_items.size()) {
             var item = due_items.at_ref(i)
             if(item.last_review == 0) { new_count = new_count + 1 }
-            else { due_count = due_count + 1 }
             i = i + 1
         }
 
@@ -133,7 +135,7 @@ public namespace underlayer_web {
                     <Card>
                         <CardBody>
                             <Text muted={true}>Review due</Text>
-                            <Text style="font-size: 2rem; font-weight: bold; color: var(--destructive);">{cov.concepts_due}</Text>
+                            <Text style="font-size: 2rem; font-weight: bold; color: var(--destructive);">{due_count}</Text>
                         </CardBody>
                     </Card>
                 </div>
@@ -210,13 +212,13 @@ public namespace underlayer_web {
                         </CardHeader>
                         <CardBody>
                             <div style="margin-bottom: 1rem;">
-                                <Badge variant="info">New: {new_count}</Badge>
+                                <span class="queue-badge queue-new">New: {new_count}</span>
                             </div>
                             <div style="margin-bottom: 1rem;">
-                                <Badge variant="warning">Due: {due_count}</Badge>
+                                <span class="queue-badge queue-due">Due: {due_count}</span>
                             </div>
                             <div>
-                                <Badge variant="success">Mastered: {health.mastered}</Badge>
+                                <span class="queue-badge queue-mastered">Mastered: {health.mastered}</span>
                             </div>
                             <div style="margin-top: 1rem;">
                                 <a href="/review" class="my-link">Start a review session</a>

@@ -150,7 +150,7 @@ public namespace underlayer_content {
             // ---- course-wide bar and this concept's status ----
             window.__ulLoadProgress = function(ctx) {
                 var url = '/api/progress/' + encodeURIComponent(ctx.course);
-                fetch(url, { headers: window.__ulHeaders() }).then(function(r) { return r.json(); }).then(function(d) {
+                fetch(url, { credentials: 'same-origin', headers: window.__ulHeaders() }).then(function(r) { return r.json(); }).then(function(d) {
                     var pct = d.progress_percentage || 0;
                     var started = d.concepts_started || 0;
                     var total = d.concepts_total || 0;
@@ -207,18 +207,23 @@ public namespace underlayer_content {
 
             // ---- the one event ----
             window.__ulReportRead = function(ctx) {
-                var t = window.__ulToken();
-                if (t.length === 0) {
-                    window.__ulPill('Sign in to record your progress', '');
-                    return;
-                }
+                // UI-5-01: an empty localStorage token is NOT a signed-out
+                // learner. A normal browser login keeps its session in the
+                // HttpOnly ul_session cookie only, so the old early return here
+                // silently dropped progress for every cookie learner. Send the
+                // cookie with credentials:'same-origin' and let the server's
+                // resolve_session_token decide (Bearer when present, else the
+                // cookie). The server already reports recorded:false for a
+                // genuinely anonymous caller, so the sign-in copy stays honest
+                // without ever gating the write on a client-side token.
                 fetch('/api/learning/view', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: window.__ulHeaders(),
                     body: JSON.stringify({ course_id: ctx.course, concept_id: ctx.concept })
                 }).then(function(r) { return r.json(); }).then(function(d) {
                     if (d.recorded === false) {
-                        window.__ulPill('Not recorded - sign in again', '');
+                        window.__ulPill('Sign in to record your progress', '');
                         return;
                     }
                     if (d.first_time) {

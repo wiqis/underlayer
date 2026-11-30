@@ -62,7 +62,7 @@ public namespace underlayer_web {
             .form-group input[type="email"] { width: 100%; padding: 0.75rem; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 0.95rem; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
             .form-group input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 15%); }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.15s; text-align: center; text-decoration: none; }
-            .btn-primary { background: hsl(var(--primary)); color: white; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-primary:hover { background: hsl(var(--primary)); filter: brightness(0.9); }
             .btn-full { width: 100%; }
             .auth-footer { text-align: center; }
@@ -156,7 +156,7 @@ public namespace underlayer_web {
             .password-field { position: relative; }
             .password-toggle { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: hsl(var(--primary)); cursor: pointer; font-size: 0.85rem; font-weight: 500; padding: 0.25rem; }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.15s; text-align: center; text-decoration: none; }
-            .btn-primary { background: hsl(var(--primary)); color: white; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-primary:hover { background: hsl(var(--primary)); filter: brightness(0.9); }
             .btn-full { width: 100%; }
             .auth-footer { text-align: center; }

@@ -25,7 +25,10 @@ public namespace underlayer_web {
 
         var states = underlayer_repository::get_all_concept_states(db, &learner_id, &course_id)
         var cov = underlayer_learning::compute_course_coverage(&course_id, &states, manifest_concept_total(courses_dir, &course_id))
-        var due_items = underlayer_repository::get_due_review_items(db, &learner_id, &course_id, 50)
+        // UI-5-05: the nav badge and the review page must print the same
+        // number. This is the shared FSRS-filtered definition, not a raw
+        // next_review row count.
+        var due_count = count_due_reviews(db, &learner_id, &course_id)
 
         var body = string("{\"course_id\":\"")
         body.append_string(&course_id)
@@ -40,7 +43,7 @@ public namespace underlayer_web {
         body.append_view(",\"mastery_pct\":")
         body.append_string(&underlayer_core::int_to_string(cov.mastery_percentage as i64))
         body.append_view(",\"due_reviews\":")
-        body.append_string(&underlayer_core::int_to_string(due_items.size() as i64))
+        body.append_string(&underlayer_core::int_to_string(due_count as i64))
         body.append_view("}")
         return send_json_str(&body)
     }

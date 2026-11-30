@@ -61,9 +61,9 @@ public namespace underlayer_content {
             .cert-claim { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.75rem; padding: 0.6rem 0.85rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--secondary)); }
             .cert-claim[hidden] { display: none; }
             .cert-claim-label { font-size: 0.9rem; color: hsl(var(--foreground)); }
-            .cert-claim-link { font-size: 0.9rem; font-weight: 600; color: hsl(217 91% 60%); text-decoration: none; }
+            .cert-claim-link { font-size: 0.9rem; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; }
             .cert-claim-link:hover { text-decoration: underline; }
-            .cert-claim-btn { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.4rem 0.8rem; border: none; border-radius: 6px; background: hsl(217 91% 60%); color: hsl(0 0% 100%); cursor: pointer; }
+            .cert-claim-btn { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.4rem 0.8rem; border: none; border-radius: 6px; background: hsl(var(--primary)); color: hsl(0 0% 100%); cursor: pointer; }
             .cert-claim-btn:hover { background: hsl(217 91% 55%); }
             .cert-claim-btn[hidden] { display: none; }
         }

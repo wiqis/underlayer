@@ -32,16 +32,16 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(217 91% 60%); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
+            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
             .skip-link:focus { top: 0; }
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
-            .nav-link.active { color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); }
+            .nav-link.active { color: hsl(var(--primary)); background: hsl(217 91% 60% / 10%); }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
             .theme-toggle { background: none; border: 1px solid hsl(var(--border)); border-radius: 8px; padding: 0.5rem; cursor: pointer; font-size: 1.1rem; line-height: 1; }
             .theme-toggle:hover { background: hsl(var(--accent)); }
@@ -52,13 +52,13 @@ public namespace underlayer_web {
             .page-header { margin-bottom: 1.5rem; }
             .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
             .subtitle { color: hsl(var(--muted-foreground)); }
-            .back-link { color: hsl(217 91% 60%); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
+            .back-link { color: hsl(var(--primary)); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
             .back-link:hover { text-decoration: underline; }
             .muted { color: hsl(var(--muted-foreground)); }
             .bm-list { display: flex; flex-direction: column; gap: 0.75rem; }
             .bm-card { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; }
             .bm-main { flex: 1; min-width: 0; }
-            .bm-link { font-size: 1rem; font-weight: 600; color: hsl(217 91% 60%); text-decoration: none; word-break: break-word; }
+            .bm-link { font-size: 1rem; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; word-break: break-word; }
             .bm-link:hover { text-decoration: underline; }
             .bm-meta { font-size: 0.78rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; }
             .bm-note { font-size: 0.85rem; color: hsl(var(--foreground)); margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: hsl(var(--secondary)); border-radius: 6px; white-space: pre-wrap; }
@@ -66,7 +66,7 @@ public namespace underlayer_web {
             .bm-remove:hover { background: hsl(0 84% 60%); color: white; border-color: hsl(0 84% 60%); }
             .empty-state { text-align: center; padding: 3rem 1rem; color: hsl(var(--muted-foreground)); }
             .empty-state .empty-title { font-size: 1.1rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 0.5rem; }
-            .empty-state a { color: hsl(217 91% 60%); text-decoration: none; font-weight: 500; }
+            .empty-state a { color: hsl(var(--primary)); text-decoration: none; font-weight: 500; }
             .empty-state a:hover { text-decoration: underline; }
             .back-to-top { position: fixed; bottom: 2rem; right: 2rem; padding: 0.6rem 1rem; background: #1f2937; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 50; }
             .back-to-top.visible { opacity: 1; pointer-events: auto; }

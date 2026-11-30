@@ -109,7 +109,7 @@ public namespace underlayer_web {
                     </div>
 
                     <div class="step hidden" id="step6" data-onboarding-step="7">
-                        <h1>Your first lesson</h1>
+                        <h1 id="ob-first-heading">Your first lesson</h1>
                         <p class="step-subtitle" id="ob-first-subtitle">Bytes and Binary · a good place to begin.</p>
                         <div class="ob-first" id="ob-first-card">
                             <h2 id="ob-first-title">Bytes and Binary</h2>
@@ -122,13 +122,18 @@ public namespace underlayer_web {
         }
 
         #css {
+            /* UI-5-11: this page has no lesson nav stylesheet, so its brandlib
+               dark theme would otherwise resolve --primary to near-white and
+               the "orange" button would be invisible. Pin the fleet tokens
+               locally before the shared orange rules below use them. */
+            html, html[data-theme], .onboarding-page { --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; }
             .onboarding-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: hsl(var(--background)); font-family: system-ui, -apple-system, sans-serif; padding: 1rem; }
             .onboarding-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 560px; box-shadow: 0 4px 20px hsl(var(--shadow)); text-align: center; }
             .onboarding-brand { margin-bottom: 1.25rem; }
-            .brand-link { font-size: 1.25rem; font-weight: 700; color: hsl(217 91% 60%); text-decoration: none; }
+            .brand-link { font-size: 1.25rem; font-weight: 700; color: hsl(var(--primary)); text-decoration: none; }
             .step-indicator { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1.75rem; }
             .step-dot { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--border)); }
-            .step-dot.active { background: hsl(217 91% 60%); width: 22px; border-radius: 4px; }
+            .step-dot.active { background: hsl(var(--primary)); width: 22px; border-radius: 4px; }
             .step { animation: obFade 0.25s ease; }
             .step.hidden { display: none; }
             @keyframes obFade { from { opacity: 0; } to { opacity: 1; } }
@@ -136,25 +141,25 @@ public namespace underlayer_web {
             .step-subtitle { color: hsl(var(--muted-foreground)); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5; }
             .ob-quiet { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-top: 1rem; }
             .btn { display: inline-block; padding: 0.7rem 1.35rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: 1px solid transparent; text-decoration: none; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; }
-            .btn-primary:hover { background: hsl(217 91% 50%); }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+            .btn-primary:hover { background: hsl(var(--primary)); }
             .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
             .btn-ghost { background: transparent; color: hsl(var(--muted-foreground)); border-color: hsl(var(--border)); }
-            .btn-link { background: transparent; color: hsl(217 91% 60%); text-decoration: underline; }
+            .btn-link { background: transparent; color: hsl(var(--primary)); text-decoration: underline; }
             .step-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
             .ob-options, .goal-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 0.5rem; }
             .goal-btn { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.85rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 8px; cursor: pointer; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: 0.85rem; }
-            .goal-btn:hover { border-color: hsl(217 91% 60%); }
-            .goal-btn.selected { border-color: hsl(217 91% 60%); background: hsl(217 91% 60% / 8%); }
+            .goal-btn:hover { border-color: hsl(var(--primary)); }
+            .goal-btn.selected { border-color: hsl(var(--primary)); background: hsl(217 91% 60% / 8%); }
             .goal-value { font-size: 1.5rem; font-weight: 700; }
             .goal-label { font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
             .ob-diagnostic { text-align: left; max-height: 340px; overflow-y: auto; }
             .ob-q { border: 1px solid hsl(var(--border)); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; }
             .ob-q p { margin: 0 0 0.5rem; font-size: 0.9rem; color: hsl(var(--foreground)); }
             .ob-q button { display: block; width: 100%; text-align: left; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); border-radius: 6px; padding: 0.5rem 0.65rem; margin-top: 0.35rem; cursor: pointer; font-size: 0.85rem; }
-            .ob-q button.selected { border-color: hsl(217 91% 60%); background: hsl(217 91% 60% / 8%); }
+            .ob-q button.selected { border-color: hsl(var(--primary)); background: hsl(217 91% 60% / 8%); }
             .ob-route { height: 8px; border-radius: 4px; background: hsl(var(--muted)); overflow: hidden; }
-            .ob-route-bar { height: 100%; width: 35%; background: hsl(217 91% 60%); transition: width 0.5s ease; }
+            .ob-route-bar { height: 100%; width: 35%; background: hsl(var(--primary)); transition: width 0.5s ease; }
             .ob-first { border: 1px solid hsl(var(--border)); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; text-align: left; }
             .ob-first h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
             .ob-first p { color: hsl(var(--muted-foreground)); font-size: 0.9rem; line-height: 1.5; margin: 0; }

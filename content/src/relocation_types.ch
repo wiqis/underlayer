@@ -330,11 +330,16 @@ gcc -pie -S compare.c -o - | grep call</pre></div>
             var ctx = __ul_ctx();
             if (!ctx) { return; }
             var t = __ul_token();
-            if (!t) { return; }
             var rating = 'again';
             if (correct) { rating = 'good'; }
             var url = '/api/review/submit?concept_id=' + encodeURIComponent(ctx.concept) + '&course_id=' + encodeURIComponent(ctx.course) + '&rating=' + rating;
-            try { fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function() {}); } catch (e) {}
+            // UI-5-01: a cookie-only learner has no localStorage token but still
+            // has a valid HttpOnly session.  Never early-return on an empty
+            // token -- send credentials so the server resolves the cookie, and
+            // add the bearer only for native clients that actually have one.
+            var h = { 'Content-Type': 'application/json' };
+            if (t) { h['Authorization'] = 'Bearer ' + t; }
+            try { fetch(url, { method: 'POST', credentials: 'same-origin', headers: h }).catch(function() {}); } catch (e) {}
         }
         document.addEventListener('click', function(ev) {
             var el = ev.target;

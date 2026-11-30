@@ -90,8 +90,8 @@ public namespace underlayer_content {
                every surface shares, makes hidden mean hidden everywhere. */
             [hidden] { display: none !important; }
             :root { --nav-card: 0 0% 100%; --nav-border: 240 5.9% 90%; --nav-fg: 240 10% 3.9%; --nav-muted: 240 3.8% 46.1%; --nav-accent: 11 100% 96%; --nav-accent-strong: 11 100% 90%; --nav-ring: 11 100% 60%; }
-            html:root { --background: 36 33% 98%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --primary: 11 100% 60%; --primary-foreground: 0 0% 100%; --accent: 11 100% 96%; --accent-foreground: 11 70% 34%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 46.1%; --border: 240 5.9% 90%; --ring: 11 100% 60%; --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; }
-            html.dark { --primary: 11 100% 60%; --primary-foreground: 0 0% 100%; --ring: 11 100% 60%; --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --accent: 11 40% 18%; --accent-foreground: 11 100% 84%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --border: 240 3.7% 15.9%; }
+            html:root { --background: 36 33% 98%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --accent: 11 100% 96%; --accent-foreground: 11 70% 34%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 46.1%; --border: 240 5.9% 90%; --ring: 11 100% 60%; --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+            html.dark { --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --ring: 11 100% 60%; --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --accent: 11 40% 18%; --accent-foreground: 11 100% 84%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --border: 240 3.7% 15.9%; }
             .dark { --nav-card: 240 10% 3.9%; --nav-border: 240 3.7% 15.9%; --nav-fg: 0 0% 98%; --nav-muted: 240 5% 64.9%; --nav-accent: 11 40% 18%; --nav-accent-strong: 11 40% 24%; --nav-ring: 11 100% 60%; }
             html body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
             .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--nav-ring)); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
@@ -114,9 +114,9 @@ public namespace underlayer_content {
             .nav-menu-summary::after { content: " ▾"; font-size: 0.75em; opacity: 0.7; }
             .nav-menu[open] .nav-menu-summary::after { content: " ▴"; }
             .nav-menu[data-active="true"] > .nav-menu-summary { color: hsl(var(--nav-ring)); background: hsl(var(--nav-ring) / 12%); font-weight: 600; }
-            .nav-menu-panel { position: absolute; top: calc(100% + 0.35rem); right: 0; z-index: 120; min-width: 13rem; padding: 0.35rem; background: hsl(var(--nav-card)); border: 1px solid hsl(var(--nav-border)); border-radius: 10px; box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.18); display: flex; flex-direction: column; }
+            .nav-menu-panel { position: absolute; top: calc(100% + 0.35rem); right: 0; z-index: 120; min-width: 13rem; max-width: 100vw; box-sizing: border-box; overflow-x: hidden; padding: 0.35rem; background: hsl(var(--nav-card)); border: 1px solid hsl(var(--nav-border)); border-radius: 10px; box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.18); display: flex; flex-direction: column; }
             .nav-menu:not([open]) .nav-menu-panel { display: none !important; }
-            .nav-menu-panel .nav-link { width: 100%; text-align: left; }
+            .nav-menu-panel .nav-link { box-sizing: border-box; width: 100%; max-width: 100%; white-space: normal; text-align: left; }
             .nav-menu-rule { height: 1px; background: hsl(var(--nav-border)); margin: 0.35rem 0.4rem; }
             .nav-theme { border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left; }
 
@@ -150,9 +150,13 @@ public namespace underlayer_content {
                    anchoring it to the viewport keeps scrollWidth === innerWidth
                    and keeps every link on screen. */
                 .nav-links { display: none; order: 4; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.15rem; }
-                .nav-links.nav-open { display: flex; position: absolute; top: 100%; left: 0; right: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: 130; padding: 0.5rem 1rem 0.75rem; overflow-y: auto; max-height: calc(100vh - 61px); background: hsl(var(--nav-card)); border-bottom: 1px solid hsl(var(--nav-border)); }
+                /* UI-5-10: the expanded More submenu used to create an
+                   internal horizontal scrollbar. The panel is now clipped to
+                   the viewport and its links wrap inside their box. */
+                .nav-links.nav-open { display: flex; position: absolute; top: 100%; left: 0; right: 0; width: 100%; max-width: 100vw; box-sizing: border-box; z-index: 130; padding: 0.5rem 1rem 0.75rem; overflow-y: auto; overflow-x: hidden; max-width: 100%; max-height: calc(100vh - 61px); background: hsl(var(--nav-card)); border-bottom: 1px solid hsl(var(--nav-border)); }
                 .nav-link { padding: 0.65rem 0.7rem; font-size: 0.95rem; flex-shrink: 0; }
-                .nav-menu-panel { position: static; min-width: 0; border: none; box-shadow: none; padding: 0 0 0 0.75rem; margin-left: 0.5rem; border-left: 2px solid hsl(var(--nav-border)); border-radius: 0; }
+                .nav-menu-panel { position: static; min-width: 0; width: 100%; box-sizing: border-box; overflow-x: hidden; border: none; box-shadow: none; padding: 0 0 0 0.5rem; margin-left: 0; border-left: 2px solid hsl(var(--nav-border)); border-radius: 0; }
+                .nav-menu-panel .nav-link { box-sizing: border-box; width: 100%; max-width: 100%; white-space: normal; padding-right: 0.5rem; margin-left: 0; }
                 .nav-menu-summary::after { content: " ▾"; }
                 .nav-menu[open] .nav-menu-summary::after { content: " ▴"; }
             }

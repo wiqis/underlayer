@@ -129,16 +129,20 @@ public namespace underlayer_web {
             .ns-course { font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .ns-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
             .ns-item { display: flex; gap: 0.65rem; align-items: flex-start; border: 1px solid hsl(var(--border)); border-radius: 9px; padding: 0.7rem 0.85rem; }
-            .ns-rank { flex: 0 0 auto; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: hsl(var(--muted)); color: hsl(var(--background)); }
+            /* UI-5-07: background was hsl(var(--muted)) and foreground
+               hsl(var(--background)) -- near-white on near-white in Light and
+               near-black on near-black in Dark. The foreground token is the
+               readable choice on a muted circle in both themes. */
+            .ns-rank { flex: 0 0 auto; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
             .ns-body { flex: 1 1 auto; min-width: 0; }
             .ns-what { font-size: 0.93rem; margin: 0 0 0.15rem; }
             .ns-why { font-size: 0.83rem; margin: 0; color: hsl(var(--muted-foreground)); }
-            .ns-go { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: hsl(217 91% 60%); text-decoration: none; }
+            .ns-go { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; }
             .ns-go:hover { text-decoration: underline; }
             /* A review outranks a new concept, so it is the one item allowed to
                be visually stronger. Everything else is deliberately the same
                weight: a learner who feels ranked will study the ranking. */
-            .ns-item.ns-review { border-color: hsl(217 91% 60% / 45%); background: hsl(217 91% 60% / 5%); }
+            .ns-item.ns-review { border-color: hsl(var(--primary) / 45%); background: hsl(var(--primary) / 5%); }
             .ns-item.ns-struggle { border-color: hsl(38 92% 50% / 45%); background: hsl(38 92% 50% / 6%); }
             .ns-foot { margin: 0.8rem 0 0; font-size: 0.82rem; color: hsl(var(--muted-foreground)); }
             @media (max-width: 640px) { .ns-head { flex-direction: column; gap: 0.2rem; } }
@@ -212,18 +216,15 @@ public namespace underlayer_web {
             // file header. The short version, repeated here because this is the
             // part a future reader will change:
             //
-            //   reviews before new work, because a due review is something the
-            //   learner already read once and is about to forget, and learning
-            //   something new instead makes the forgetting worse. That is the
-            //   most common way a learner damages their own retention without
-            //   knowing it.
+            //   reviews are shown first because they are scheduled; the copy
+            //   says when, never that skipping would "cost more" (UI-5-09).
             //
-            //   struggling concepts before new ones, because accuracy is lowest
-            //   there and so the return on the same number of minutes is
-            //   highest.
+            //   a concept the learner has since answered correctly is no
+            //   longer described as one they got wrong: the lifetime weakness
+            //   rule is overridden by the most recent result.
             //
             //   new concepts last, because they are the only option left when
-            //   nothing is due and nothing is being failed.
+            //   nothing is scheduled and nothing needs practice.
             function nsBuild(due, weak, progress, nav, courseId, titles) {
                 var items = [];
 
@@ -234,10 +235,24 @@ public namespace underlayer_web {
                         what: dueTotal === 1
                             ? 'Review one concept you read earlier'
                             : 'Review ' + dueTotal + ' concepts you read earlier',
-                        why: 'These come back on a schedule. Reading new material instead lets this go, and forgetting it again costs more than the new lesson was worth.',
+                        why: 'These come back on a schedule. Open them when you are ready.',
                         href: '/review',
                         cta: 'Start the review'
                     });
+                }
+
+                // UI-5-05/UI-5-09: a later Good or Easy rating clears the
+                // lifetime "got this wrong" recommendation. The progress row
+                // carries attempts and correct, so "every answer right" is a
+                // present-tense fact rather than a shame-based verdict.
+                var cleared = {};
+                if (progress && progress.concepts) {
+                    for (var pi = 0; pi < progress.concepts.length; pi++) {
+                        var pc = progress.concepts[pi];
+                        if (pc && pc.concept_id && pc.attempts > 0 && pc.correct >= pc.attempts) {
+                            cleared[pc.concept_id] = true;
+                        }
+                    }
                 }
 
                 var ws = weak && weak.weaknesses ? weak.weaknesses : [];
@@ -249,12 +264,11 @@ public namespace underlayer_web {
                     if (!w || !w.concept_id) { continue; }
                     if (w.status === 'mastered' || w.severity === 0) { continue; }
                     var cid = w.concept_id;
-                    var tries = '';
+                    if (cleared[cid]) { continue; }
                     items.push({
                         cls: 'ns-struggle',
-                        what: 'Look again at ' + nsTitle(cid, titles),
-                        why: 'You have got this wrong' + tries +
-                             '. Reading it once more, then doing its exercises, is worth more than starting something new.',
+                        what: 'Practise ' + nsTitle(cid, titles),
+                        why: 'This concept is scheduled for practice. Open it when you are ready.',
                         href: '/courses/' + encodeURIComponent(courseId) +
                               '/lessons/' + encodeURIComponent(cid),
                         cta: 'Open the lesson'

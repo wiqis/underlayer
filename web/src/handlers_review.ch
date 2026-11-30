@@ -537,6 +537,29 @@ public namespace underlayer_web {
             // output. The id matches the convention seed_review_items uses
             // (`<learner>_<course>_<concept>`) so the later INSERT OR IGNORE in
             // the seeding pass cannot create a second row for the same concept.
+            // UI-5-03: derive the card's question and answer from the verified
+            // manifest text exactly the way repository/src/review_seed.ch
+            // does. Without this the first card had empty front/back and the
+            // learner was asked to rate recall against a blank prompt.
+            var courses_dir = request_courses_dir()
+            var course = underlayer_repository::load_course(&courses_dir, &course_id)
+            var concept_title = string()
+            var concept_desc = string()
+            var vi : size_t = 0
+            while(vi < course.concepts.size()) {
+                var cv = course.concepts.at_ref(vi)
+                if(cv.id.equals(&concept_id)) {
+                    concept_title = cv.title.copy()
+                    concept_desc = cv.description.copy()
+                }
+                vi = vi + 1
+            }
+            if(concept_title.size() == 0) { concept_title = concept_id.copy() }
+            if(concept_desc.size() == 0) {
+                concept_desc = string("Recall the key facts about ")
+                concept_desc.append_string(&concept_title)
+                concept_desc.append_view(".")
+            }
             var fresh = underlayer_models::ReviewItem::make()
             var fresh_id = learner_id.copy()
             fresh_id.append_view("_")
@@ -548,6 +571,15 @@ public namespace underlayer_web {
             fresh.concept_id = concept_id.copy()
             fresh.course_id = course_id.copy()
             fresh.item_type = string("recall")
+            var front = string("Explain in your own words: ")
+            front.append_string(&concept_title)
+            fresh.front = front
+            var back = string()
+            back.append_string(&concept_desc)
+            back.append_view(" (")
+            back.append_string(&concept_title)
+            back.append_view(")")
+            fresh.back = back
             fresh.stability = new_rs.stability
             fresh.difficulty = new_rs.difficulty
             fresh.ease_factor = new_rs.ease_factor
@@ -712,8 +744,10 @@ public namespace underlayer_web {
             included = included + 1
             i = i + 1
         }
+        // UI-5-05: total is the shared definition, so the number here, on the
+        // dashboard, in /api/progress and on the course landing agree.
         body.append_view("],\"total\":")
-        var total_str = underlayer_core::int_to_string(included as i64)
+        var total_str = underlayer_core::int_to_string(count_due_reviews(db, &learner_id, &course_id) as i64)
         body.append_string(&total_str)
         body.append_view(",\"target_retention\":")
         var retention_str = underlayer_learning::f64_to_string(fsrs_settings.params.target_retention)
@@ -983,16 +1017,18 @@ public namespace underlayer_web {
         var course_id = string("elf")
         var due_items = underlayer_repository::get_due_review_items(db, &learner_id, &course_id, 50)
         var new_count : int = 0
-        var review_count : int = 0
+        // UI-5-05: use the shared FSRS-filtered count for anything labelled
+        // "due". The raw row count used to say 4 after a session where only 1
+        // card was actually due.
+        var review_count : int = count_due_reviews(db, &learner_id, &course_id)
         var i : size_t = 0
         while(i < due_items.size()) {
             var item = due_items.at_ref(i)
             if(item.reps == 0) { new_count = new_count + 1 }
-            else { review_count = review_count + 1 }
             i = i + 1
         }
         var body = std::string("{\"due_count\":")
-        var dc_str = underlayer_core::int_to_string(due_items.size() as i64)
+        var dc_str = underlayer_core::int_to_string(review_count as i64)
         body.append_view(dc_str.to_view())
         body.append_view(",\"new_count\":")
         var nc_str = underlayer_core::int_to_string(new_count as i64)

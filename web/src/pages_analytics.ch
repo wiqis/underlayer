@@ -193,7 +193,7 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
             .page-header { margin-bottom: 2rem; }
@@ -205,7 +205,7 @@ public namespace underlayer_web {
             .stat-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
             .stat-mastered .stat-number { color: hsl(142 76% 36%); }
             .stat-learning .stat-number { color: hsl(38 92% 50%); }
-            .stat-accuracy .stat-number { color: hsl(217 91% 60%); }
+            .stat-accuracy .stat-number { color: hsl(var(--primary)); }
             .stat-sessions .stat-number { color: hsl(258 90% 66%); }
             .section-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
             .section-card h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
@@ -236,7 +236,7 @@ public namespace underlayer_web {
             .velocity-chart { padding: 0.5rem 0; }
             .velocity-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 120px; }
             .velocity-bar-col { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex: 1; }
-            .velocity-bar { width: 100%; background: hsl(217 91% 60%); border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-height: 2px; }
+            .velocity-bar { width: 100%; background: hsl(var(--primary)); border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-height: 2px; }
             .velocity-bar-label { font-size: 0.7rem; color: hsl(var(--muted-foreground)); }
             .velocity-bar-value { font-size: 0.7rem; font-weight: 600; color: hsl(var(--foreground)); }
             .table-container { overflow-x: auto; }
@@ -578,7 +578,7 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
             .page-header { margin-bottom: 2rem; }
@@ -590,7 +590,7 @@ public namespace underlayer_web {
             .stat-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
             .stat-mastered .stat-number { color: hsl(142 76% 36%); }
             .stat-learning .stat-number { color: hsl(38 92% 50%); }
-            .stat-accuracy .stat-number { color: hsl(217 91% 60%); }
+            .stat-accuracy .stat-number { color: hsl(var(--primary)); }
             .section-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
             .section-card h2 { font-size: 1.1rem; margin-bottom: 1rem; }
             .concept-list { display: flex; flex-direction: column; gap: 0.5rem; }

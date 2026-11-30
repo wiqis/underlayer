@@ -44,7 +44,9 @@ public namespace underlayer_web {
         // shell can never present anonymous demo data as the reader's own.
         // Every value is written with textContent into a node created here.
         #css {
-            .ul-nav-badge { display: inline-block; min-width: 1.2rem; padding: 0.05rem 0.35rem; margin-left: 0.3rem; border-radius: 9999px; background: hsl(217 91% 60%); color: hsl(0 0% 100%); font-size: 0.7rem; font-weight: 700; line-height: 1.4; text-align: center; }
+            /* UI-5-11/UI-5-12: was blue-with-white (3.5:1). The shared orange
+               primary with its dark foreground clears AA and matches the fleet. */
+            .ul-nav-badge { display: inline-block; min-width: 1.2rem; padding: 0.05rem 0.35rem; margin-left: 0.3rem; border-radius: 9999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 0.7rem; font-weight: 700; line-height: 1.4; text-align: center; }
             .ul-nav-badge[hidden] { display: none; }
         }
         #js {

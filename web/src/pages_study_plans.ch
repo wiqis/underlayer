@@ -49,11 +49,11 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(217 91% 60%); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
-            .skip-link:focus { top: 0; } :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
+            .skip-link:focus { top: 0; } :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
-            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(217 91% 60%); }
+            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(var(--primary)); }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
@@ -69,21 +69,21 @@ public namespace underlayer_web {
             .field { display: flex; flex-direction: column; gap: 0.35rem; } .field-wide { grid-column: 1 / -1; }
             .field label { font-size: 0.8rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
             .field input, .field select { padding: 0.55rem 0.65rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: 0.9rem; font-family: inherit; }
-            .field input:focus, .field select:focus { outline: 2px solid hsl(217 91% 60%); outline-offset: 1px; }
+            .field input:focus, .field select:focus { outline: 2px solid hsl(var(--primary)); outline-offset: 1px; }
             .form-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap; }
             .form-status { font-size: 0.85rem; color: hsl(142 76% 36%); } .form-status.error { color: hsl(0 72% 51%); }
             .btn { display: inline-block; padding: 0.6rem 1.25rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; font-family: inherit; }
-            .btn:disabled { opacity: 0.6; cursor: default; } .btn-primary { background: hsl(217 91% 60%); color: white; }
+            .btn:disabled { opacity: 0.6; cursor: default; } .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-primary:hover:enabled { background: hsl(217 91% 52%); } .btn-ghost { background: none; border: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); }
             .btn-ghost:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
             .btn-danger { background: hsl(0 72% 51%); color: white; padding: 0.45rem 0.9rem; font-size: 0.8rem; } .btn-danger:hover:enabled { background: hsl(0 72% 44%); }
             .list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; } .list-title { font-size: 1.1rem; margin: 0; }
             .plans-body { display: flex; flex-direction: column; gap: 0.75rem; }
-            .plan-row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(217 91% 60%); border-radius: 10px; }
+            .plan-row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--primary)); border-radius: 10px; }
             .plan-row.status-completed { border-left-color: hsl(142 76% 36%); } .plan-row.status-skipped { border-left-color: hsl(var(--muted)); opacity: 0.75; }
             .plan-info { flex: 1; min-width: 0; } .plan-date { font-weight: 600; font-size: 0.95rem; }
             .plan-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.2rem; }
-            .badge { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(217 91% 60% / 12%); color: hsl(217 91% 45%); }
+            .badge { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(var(--primary) / 12%); color: hsl(var(--primary)); }
             .badge-completed { background: hsl(142 76% 36% / 14%); color: hsl(142 76% 30%); } .badge-skipped { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
             .empty-state { text-align: center; padding: 2.5rem 1rem; border: 1px dashed hsl(var(--border)); border-radius: 10px; color: hsl(var(--muted-foreground)); }
             .empty-state h3 { margin: 0 0 0.5rem 0; color: hsl(var(--foreground)); } .empty-state p { margin: 0; font-size: 0.9rem; }

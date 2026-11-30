@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Static gate: shipped client JS must never send an empty/malformed Bearer.
+"""Static gate: shipped client JS must never send an empty/malformed Bearer,
+and must never gate a progress write on a client-side token alone.
 
 The browser's credential is the HttpOnly `ul_session` cookie.  A cookie-only
 login has NO `localStorage.session_token`, so a client that builds
 `Authorization: Bearer <getItem(...) || ''>` sends the literal malformed header
-`Bearer ` on every request.  The server deliberately treats a malformed
-Authorization as signed out, so those pages show false empty states even
-though the cookie is valid (UI-3-03, UI-4-02).
+`Bearer ` on every request (UI-3-03, UI-4-02).  A closely related defect is an
+early return on an empty token before a write/report POST: the cookie is never
+sent and the learner's progress is silently lost (UI-5-01).  The r4 gate
+misclassified that construction as a "safe guarded if(t)" because it only
+looked at header construction, not at what the guard returned from.  This gate
+now checks both.
 
-This gate fails on that construction in shipped client JS.  It is deliberately
+The gate fails on those constructions in shipped client JS.  It is deliberately
 static: it runs on the .ch sources (whose #js blocks and append_view literals
 become the browser JS) and on any generated .js in build/site/assets.  It never
 touches a network target, and it refuses a target that looks like a host/URL.
@@ -17,10 +21,13 @@ Safe patterns are accepted:
   * no Authorization header at all (cookie only, credentials:'same-origin');
   * `if (t) { h['Authorization'] = 'Bearer ' + t; }` (guarded, non-empty);
   * `if (t && !cookie_session) { ... }` (the shared session_js.ch helper);
-  * a guard such as `if (!t) { return; }` before the header is built.
+  * a guard such as `if (!changes.length || !token) { return; }` when the
+    guarded function contains NO fetch at all (pure local work);
+  * an early return on a NON-token variable, e.g. `if (!el) { return; }`.
 
-Negative plant (`--selftest`) re-introduces the exact UI-4-02 pattern and must
-be rejected; positive controls must be accepted.
+Negative plants (`--selftest`) re-introduce the UI-4-02 header pattern AND the
+UI-5-01 early-return-before-POST pattern; both must be rejected.  Positive
+controls (guarded header, cookie-only fetch, non-token guard) must be accepted.
 """
 
 import argparse
@@ -64,6 +71,25 @@ GUARD = re.compile(
     r"\bif\s*\(\s*!?\s*%s\b|\bif\s*\(\s*%s\s*\.\s*length\s*[=!]==?\s*0"
 )
 
+# UI-5-01: an early return whose condition tests a token for emptiness, e.g.
+#   if (!t) { return; }
+#   if (t.length === 0) { window.__ulPill('Sign in...'); return; }
+#   if (token.length === 0) { return; }
+# The body is confined to one block (no nested '}' allowed), so a local
+# `if (!el) { ... }` guard elsewhere cannot be swept in.
+EMPTY_TOKEN_RETURN = re.compile(
+    r"if\s*\(\s*!?\s*(?P<var>[A-Za-z_$][\w$]*)\s*"
+    r"(?:\.\s*length\s*===?\s*0|\s*==?\s*['\"]{2})?\s*\)\s*\{\s*"
+    r"(?P<body>[^}]*?)\breturn\s*;",
+    re.DOTALL,
+)
+# A write/report fetch. An early return on a token before one of these is the
+# exact UI-5-01 shape: the cookie is the only credential a browser login has.
+WRITE_FETCH = re.compile(r"fetch\s*\([^;]{0,400}?method\s*:\s*['\"]POST['\"]", re.DOTALL)
+# Bound the search to the enclosing function so an unrelated POST in another
+# function in the same file does not make a safe local guard look suspicious.
+FUNC_START = re.compile(r"(?:function\s+[\w$]*|window\.[\w$]*\s*=\s*function)\s*\([^)]*\)\s*\{")
+
 
 def _is_guarded(text: str, pos: int, var: str) -> bool:
     """Is the bearer construction at pos protected by a non-empty check?"""
@@ -79,6 +105,37 @@ def _is_guarded(text: str, pos: int, var: str) -> bool:
     return bool(guard.search(window))
 
 
+def _from_localstorage(text: str, var: str, before: int) -> bool:
+    """Was var assigned from localStorage earlier in the file?"""
+    return bool(re.search(
+        r"(?:var\s+)?" + re.escape(var) + r"\s*=\s*[^;\n]*localStorage\.getItem",
+        text[:before],
+    ))
+
+
+def _early_return_hits(text: str):
+    """UI-5-01: yield positions where an empty-token early return gates a POST.
+
+    Only token variables read from localStorage count.  An early return on a
+    DOM element (`if (!el) { return; }`) or on a context object is safe and is
+    deliberately left alone.  The POST must be in the same function block.
+    """
+    hits = []
+    for m in EMPTY_TOKEN_RETURN.finditer(text):
+        var = m.group("var")
+        if not _from_localstorage(text, var, m.start()):
+            continue
+        # The enclosing function starts at the last `function ... {` before
+        # this point; take the slice up to the next 4000 chars (a function in
+        # these sources is far shorter) and look for a POST in it.
+        starts = list(FUNC_START.finditer(text, 0, m.start()))
+        start = starts[-1].end() if starts else 0
+        scope = text[start:m.start() + 4000]
+        if WRITE_FETCH.search(scope):
+            hits.append((m.start(), "early return on empty token '%s' before a write/report POST (cookie session never reaches the server)" % var))
+    return hits
+
+
 def _bad_occurrences(text: str):
     """Yield (line, reason) for every anti-pattern occurrence in one file."""
     hits = []
@@ -89,15 +146,12 @@ def _bad_occurrences(text: str):
     for m in VAR_BEARER.finditer(text):
         var = m.group(1)
         # Only care about variables that actually come from localStorage.
-        assignment = re.search(
-            r"(?:var\s+)?" + re.escape(var) + r"\s*=\s*[^;\n]*localStorage\.getItem",
-            text[:m.start()],
-        )
-        if not assignment:
+        if not _from_localstorage(text, var, m.start()):
             continue
         if _is_guarded(text, m.start(), var):
             continue
         hits.append((m.start(), "Bearer built from an unguarded localStorage token '%s'" % var))
+    hits.extend(_early_return_hits(text))
     for pos, reason in hits:
         yield text.count("\n", 0, pos) + 1, reason
 
@@ -133,7 +187,7 @@ def check(root: Path) -> int:
                 rel = path
             print("  %s:%d: %s" % (rel, line, reason))
         return 1
-    print("PASS: bearer_header_check: %d files scanned, 0 empty/malformed Bearer headers" % len(files))
+    print("PASS: bearer_header_check: %d files scanned, 0 empty/malformed Bearer headers, 0 cookie-blocking early returns" % len(files))
     return 0
 
 
@@ -150,20 +204,54 @@ def selftest() -> int:
         var h = { 'Authorization': 'Bearer ' + token };
         fetch('/api/x', { headers: h });
     }"""
+    # UI-5-01 negative plant 1: the per-lesson reporter shape. The r4 gate
+    # misclassified this as "safe guarded if(t)".
+    bad_reporter = """#js {
+        function __ul_report_attempt(correct) {
+            var ctx = __ul_ctx();
+            if (!ctx) { return; }
+            var t = localStorage.getItem('session_token') || '';
+            if (!t) { return; }
+            var url = '/api/review/submit?concept_id=x';
+            try { fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function() {}); } catch (e) {}
+        }
+    }"""
+    # UI-5-01 negative plant 2: the engagement reporter shape, with a pill
+    # statement inside the early-return block.
+    bad_engagement = """#js {
+        window.__ulReportRead = function(ctx) {
+            var t = localStorage.getItem('session_token') || '';
+            if (t.length === 0) {
+                window.__ulPill('Sign in to record your progress', '');
+                return;
+            }
+            fetch('/api/learning/view', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } });
+        };
+    }"""
     good_guarded = """#js {
         var t = localStorage.getItem('session_token') || '';
         if (t) { h['Authorization'] = 'Bearer ' + t; }
         fetch('/api/x', { credentials: 'same-origin', headers: h });
     }"""
     good_cookie = """#js {
-        fetch('/api/x', { method: 'GET', credentials: 'same-origin' });
+        fetch('/api/x', { method: 'POST', credentials: 'same-origin', headers: h });
+    }"""
+    # A non-token early return in a function that also POSTs is safe.
+    good_non_token = """#js {
+        function go(el) {
+            if (!el) { return; }
+            fetch('/api/x', { method: 'POST', credentials: 'same-origin' });
+        }
     }"""
     ok = True
     for name, sample, expected in (
         ("negative plant (inline)", bad, True),
         ("negative plant (unguarded var)", bad_var, True),
+        ("negative plant (UI-5-01 reporter early return)", bad_reporter, True),
+        ("negative plant (UI-5-01 engagement early return)", bad_engagement, True),
         ("positive control (guarded)", good_guarded, False),
-        ("positive control (cookie only)", good_cookie, False),
+        ("positive control (cookie only POST)", good_cookie, False),
+        ("positive control (non-token early return)", good_non_token, False),
     ):
         found = bool(list(_bad_occurrences(sample)))
         status = "OK" if found == expected else "BAD"

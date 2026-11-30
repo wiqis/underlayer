@@ -487,6 +487,32 @@ public namespace underlayer_content {
         lead = string("Explain: ")
         if(jpFindFrom(&rest, lead.to_view(), 0) == 0) { rest = rest.substring(lead.size(), rest.size()) }
         if(rest.size() == 0) { rest = line.copy() }
+        // UI-5-14: the last unit of some lessons opens with an exercise
+        // instruction ("Sort the relocation types from ... to most work:").
+        // Echoing it gives a recap that ends in a colon and states no ability.
+        // Detect that shape and derive the capability from the unit's own
+        // heading instead, never from the exercise prompt verbatim.
+        var bad = false
+        if(rest.size() > 0 && rest.at(rest.size() - 1) == ':') { bad = true }
+        var firstWord = string()
+        var wi : size_t = 0
+        while(wi < rest.size() && rest.at(wi) != ' ') {
+            firstWord.append(rest.at(wi))
+            wi = wi + 1
+        }
+        var instructionVerbs = string("Sort Choose Match Predict Fill Select Arrange Order Write Label Explain Complete ")
+        if(instructionVerbs.contains(&firstWord.to_view())) { bad = true }
+        if(bad) {
+            var unitTitle = jpTitle(slice)
+            if(unitTitle.size() > 0) {
+                var recovered = string("You can now explain the ideas in ")
+                recovered.append_view(unitTitle.to_view())
+                recovered.append_view(" and carry them into the next lesson.")
+                return jpWords(&recovered, 25)
+            }
+            var generic = string("You can now explain the ideas in this lesson and carry them into the next one.")
+            return jpWords(&generic, 25)
+        }
         var out = string("You can now explain: ")
         out.append_view(rest.to_view())
         return jpWords(&out, 25)

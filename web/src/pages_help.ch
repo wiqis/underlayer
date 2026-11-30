@@ -165,11 +165,11 @@ public namespace underlayer_web {
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.5rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.75rem; border-radius: 6px; transition: all 0.15s; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
-            .help-nav-links a.active { color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); }
+            .help-nav-links a.active { color: hsl(var(--primary)); background: hsl(217 91% 60% / 10%); }
             .help-container { max-width: 800px; margin: 0 auto; padding: 3rem 2rem; }
             .help-container h1 { font-size: 2rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .help-subtitle { color: hsl(var(--muted-foreground)); font-size: 1.1rem; margin-bottom: 3rem; }
@@ -180,7 +180,7 @@ public namespace underlayer_web {
             .help-card p { margin: 0.5rem 0; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
             .help-card ul { margin: 0.5rem 0; padding-left: 1.5rem; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
             .help-card li { margin-bottom: 0.35rem; }
-            .help-card a { color: hsl(217 91% 60%); text-decoration: none; }
+            .help-card a { color: hsl(var(--primary)); text-decoration: none; }
             .help-card a:hover { text-decoration: underline; }
             .shortcut-preview { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1rem; display: flex; gap: 2rem; flex-wrap: wrap; }
             .shortcut-item { display: flex; align-items: center; gap: 0.75rem; }
@@ -305,11 +305,11 @@ public namespace underlayer_web {
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.5rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.75rem; border-radius: 6px; transition: all 0.15s; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
-            .help-nav-links a.active { color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); }
+            .help-nav-links a.active { color: hsl(var(--primary)); background: hsl(217 91% 60% / 10%); }
             .help-container { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
             .help-container h1 { font-size: 2rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .help-subtitle { color: hsl(var(--muted-foreground)); font-size: 1.1rem; margin-bottom: 3rem; }
@@ -434,11 +434,11 @@ public namespace underlayer_web {
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.5rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.75rem; border-radius: 6px; transition: all 0.15s; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
-            .help-nav-links a.active { color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); }
+            .help-nav-links a.active { color: hsl(var(--primary)); background: hsl(217 91% 60% / 10%); }
             .help-container { max-width: 800px; margin: 0 auto; padding: 3rem 2rem; }
             .help-container h1 { font-size: 2rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .help-subtitle { color: hsl(var(--muted-foreground)); font-size: 1.1rem; margin-bottom: 3rem; }
@@ -446,7 +446,7 @@ public namespace underlayer_web {
             .faq-item { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1.25rem; }
             .faq-item h3 { font-size: 1.05rem; margin: 0 0 0.5rem 0; color: hsl(var(--foreground)); }
             .faq-item p { margin: 0.5rem 0; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
-            .faq-item a { color: hsl(217 91% 60%); text-decoration: none; }
+            .faq-item a { color: hsl(var(--primary)); text-decoration: none; }
             .faq-item a:hover { text-decoration: underline; }
             @media (max-width: 768px) {
                 .help-container { padding: 1.5rem 1rem; }
@@ -594,11 +594,11 @@ public namespace underlayer_web {
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.5rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.75rem; border-radius: 6px; transition: all 0.15s; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
-            .help-nav-links a.active { color: hsl(217 91% 60%); background: hsl(217 91% 60% / 10%); }
+            .help-nav-links a.active { color: hsl(var(--primary)); background: hsl(217 91% 60% / 10%); }
             .help-container { max-width: 800px; margin: 0 auto; padding: 3rem 2rem; }
             .help-container h1 { font-size: 2rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .help-subtitle { color: hsl(var(--muted-foreground)); font-size: 1.1rem; margin-bottom: 3rem; }
@@ -607,7 +607,7 @@ public namespace underlayer_web {
             .about-section p { color: hsl(var(--muted-foreground)); font-size: 0.95rem; margin-bottom: 1rem; }
             .about-section ul { margin: 0.5rem 0 1rem 1.5rem; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
             .about-section li { margin-bottom: 0.35rem; }
-            .about-section a { color: hsl(217 91% 60%); text-decoration: none; }
+            .about-section a { color: hsl(var(--primary)); text-decoration: none; }
             .about-section a:hover { text-decoration: underline; }
             .about-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1rem; margin-top: 1rem; }
             .about-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1.25rem; }

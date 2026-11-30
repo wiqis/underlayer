@@ -186,13 +186,26 @@ public namespace underlayer_web {
                     var concept = d.starting_concept || startConcept || 'bytes';
                     var link = document.getElementById('ob-first-link');
                     if (link) { link.setAttribute('href', '/courses/elf/lessons/' + concept); }
+                    // UI-5-02: the assigned concept's OWN title and verified
+                    // description come from the manifest through the additive
+                    // completion response. The old hard-coded bytes blurb
+                    // described a different lesson whenever the route chose a
+                    // later concept.
+                    var title = d.starting_title || 'Bytes and Binary';
                     var heading = document.getElementById('ob-first-title');
-                    if (heading) { heading.textContent = d.starting_title || 'Bytes and Binary'; }
+                    if (heading) { heading.textContent = title; }
+                    var note = document.getElementById('ob-first-note');
+                    if (note) { note.textContent = d.starting_description || 'Open this lesson to see what it covers.'; }
+                    var prereq = d.starting_prerequisite || '';
+                    var cardHeading = document.getElementById('ob-first-heading');
+                    if (cardHeading) {
+                        cardHeading.textContent = prereq ? 'Your starting lesson' : 'Your first lesson';
+                    }
                     // Name the result without implying a personalised score
                     // that a skipped diagnostic never produced.
                     var firstSub = document.getElementById('ob-first-subtitle');
                     if (firstSub) {
-                        firstSub.textContent = (d.starting_title || 'Bytes and Binary') + ' - your starting lesson.';
+                        firstSub.textContent = title + (prereq ? (' - continues from ' + prereq + '.') : ' - your starting lesson.');
                     }
                     window.setTimeout(function() { obGo(6); }, 450);
                 })
@@ -271,10 +284,19 @@ public namespace underlayer_web {
             underlayer_repository::mark_onboarding_complete(db, &learner_id, now)
         }
         var title = string("Bytes and Binary")
+        var description = string()
+        var prerequisite = string()
+        var previous_title = string()
         ci = 0
         while(ci < course.concepts.size()) {
             var c = course.concepts.at_ref(ci)
-            if(c.id.equals(&start)) { title = c.title.copy() }
+            if(c.id.equals(&start)) {
+                title = c.title.copy()
+                description = c.description.copy()
+                if(c.prerequisites.size() > 0) { prerequisite = c.prerequisites.at_ref(0).copy() }
+                else { prerequisite = previous_title.copy() }
+            }
+            previous_title = c.title.copy()
             ci = ci + 1
         }
         var resp = string("{\"ok\":true,\"starting_concept\":\"")
@@ -283,6 +305,14 @@ public namespace underlayer_web {
         resp.append_view("\",\"starting_title\":\"")
         var et = underlayer_core::json_escape(&title.to_view())
         resp.append_string(&et)
+        // Additive fields only: older clients ignore them, the page now uses
+        // them to describe the concept it actually assigned (UI-5-02).
+        resp.append_view("\",\"starting_description\":\"")
+        var ed = underlayer_core::json_escape(&description.to_view())
+        resp.append_string(&ed)
+        resp.append_view("\",\"starting_prerequisite\":\"")
+        var ep = underlayer_core::json_escape(&prerequisite.to_view())
+        resp.append_string(&ep)
         resp.append_view("\"}")
         return send_json_str(&resp)
     }

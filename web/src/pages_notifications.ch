@@ -38,7 +38,7 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
+            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
             .skip-link:focus { top: 0; } :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
@@ -54,16 +54,16 @@ public namespace underlayer_web {
             .subtitle .count-pill { display: inline-block; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.8rem; font-weight: 700; margin-right: 0; }
             .toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
             .btn { display: inline-block; padding: 0.6rem 1.1rem; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; text-decoration: none; } .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-            .btn-primary { background: hsl(var(--primary)); color: white; } .btn-outline { background: transparent; color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); } .btn-outline { background: transparent; color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
             .btn-outline:hover:not(:disabled) { background: hsl(var(--accent)); } .btn-danger { background: transparent; color: hsl(0 72% 51%); border-color: hsl(0 72% 51% / 40%); }
             .btn-danger:hover { background: hsl(0 72% 51% / 10%); } .btn-small { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
             .notif-list { display: flex; flex-direction: column; gap: 0.75rem; }
             .notif-item { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--muted)); border-radius: 10px; padding: 1rem 1.25rem; }
-            .notif-item.unread { border-left-color: hsl(var(--primary)); background: hsl(217 91% 60% / 5%); }
+            .notif-item.unread { border-left-color: hsl(var(--primary)); background: hsl(var(--primary) / 5%); }
             .notif-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
             .notif-title { font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); } .notif-item.unread .notif-title { font-weight: 700; }
             .badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.15rem 0.6rem; flex-shrink: 0; }
-            .badge-unread { background: hsl(var(--primary)); color: white; } .badge-read { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+            .badge-unread { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); } .badge-read { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
             .notif-message { margin: 0.5rem 0 0 0; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .notif-meta { display: flex; gap: 1rem; margin-top: 0.6rem; font-size: 0.78rem; color: hsl(var(--muted-foreground)); flex-wrap: wrap; } .notif-type { text-transform: capitalize; }
             .notif-actions { display: flex; gap: 0.5rem; margin-top: 0.85rem; flex-wrap: wrap; } .muted { color: hsl(var(--muted-foreground)); }

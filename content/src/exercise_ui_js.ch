@@ -46,7 +46,16 @@ public namespace underlayer_content {
                 var url = '/api/exercises/submit?exercise_id=' + encodeURIComponent(ex.id) +
                     '&answer=' + encodeURIComponent(answer) +
                     '&course_id=' + encodeURIComponent(__ul_ex_ctx() ? __ul_ex_ctx().course : '');
-                fetch(url, { method: 'POST' })
+                // UI-5-01: the learning loop writes exercise results to the
+                // resolved learner. A cookie-only session has no localStorage
+                // token, so send the cookie and add a Bearer only for clients
+                // that actually carry one (never an empty/malformed header).
+                var eh = { 'Content-Type': 'application/json' };
+                if (typeof window.__ulToken === 'function') {
+                    var et = window.__ulToken();
+                    if (et) { eh['Authorization'] = 'Bearer ' + et; }
+                }
+                fetch(url, { method: 'POST', credentials: 'same-origin', headers: eh })
                     .then(function(r) { return r.json(); })
                     .then(function(res) {
                         if (res.correct) {
@@ -180,7 +189,7 @@ public namespace underlayer_content {
                 if (!ctx) { return; }
                 var list = __ul_ex_ensure();
                 var box = document.getElementById('api-exercises');
-                fetch('/api/exercises/' + encodeURIComponent(ctx.concept))
+                fetch('/api/exercises/' + encodeURIComponent(ctx.concept), { credentials: 'same-origin' })
                     .then(function(r) { return r.json(); })
                     .then(function(data) {
                         if (!data.exercises || data.exercises.length === 0) { return; }

@@ -55,10 +55,12 @@ public namespace underlayer_web {
                 </div>
 
                 <div id="review-card-container" class="review-card-container">
-                    <div id="review-card" class="review-card">
+                    <div id="review-card" class="review-card" tabindex="-1" aria-label="Review card">
                         <div class="card-front" id="card-front">
                             <div class="card-concept-label" id="card-concept">Select a concept to review</div>
-                            <div class="card-prompt" id="card-prompt">Click "Start Review" to begin reviewing your due concepts.</div>
+                            <div class="card-prompt" id="card-prompt" aria-live="polite" aria-atomic="true">Click "Start Review" to begin reviewing your due concepts.</div>
+                            <div class="card-answer hidden" id="card-answer" aria-live="polite" aria-atomic="true"></div>
+                            <div class="card-feedback" id="card-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
                         </div>
                     </div>
                 </div>
@@ -147,6 +149,11 @@ public namespace underlayer_web {
             .review-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 3rem 2rem; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 2px 8px hsl(var(--shadow)); }
             .card-concept-label { font-size: 0.85rem; color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
             .card-prompt { font-size: 1.25rem; color: hsl(var(--foreground)); line-height: 1.6; max-width: 500px; }
+            /* UI-5-03/UI-5-13: the answer is revealed by an explicit control,
+               and the rating result lives in its own announced region so it
+               cannot leak into the next card's question. */
+            .card-answer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid hsl(var(--border)); font-size: 1.05rem; line-height: 1.6; color: hsl(var(--foreground)); max-width: 500px; }
+            .card-feedback { min-height: 1.25rem; margin-top: 1rem; font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .review-actions { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
             .session-controls { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin: -1.5rem 0 2.5rem; flex-wrap: wrap; }
             .btn-control { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); font-size: 0.85rem; padding: 0.5rem 1rem; }
@@ -470,14 +477,59 @@ public namespace underlayer_web {
                 }
                 // /api/review/due uses "concept_id"; /api/review/start uses "concept".
                 currentConceptId = item.concept_id || item.concept || "";
-                document.getElementById("card-concept").textContent = displayName(currentConceptId);
-                if(item.front) {
-                    document.getElementById("card-prompt").textContent = item.front;
+                var conceptName = displayName(currentConceptId);
+                document.getElementById("card-concept").textContent = conceptName;
+                var prompt = document.getElementById("card-prompt");
+                if(item.front && item.front.length > 0) {
+                    prompt.textContent = item.front;
                 } else {
-                    document.getElementById("card-prompt").textContent = "Think about what you know about this concept, then rate your recall.";
+                    // A meaningful question derived from the concept itself,
+                    // never a generic "rate your recall" instruction (UI-5-03).
+                    prompt.textContent = 'What do you remember about ' + conceptName + '?';
                 }
+                // UI-5-08: clear the previous card's feedback and answer BEFORE
+                // showing the next one; nothing carries across a card boundary.
+                var feedback = document.getElementById("card-feedback");
+                var answer = document.getElementById("card-answer");
+                answer.textContent = '';
+                answer.classList.add("hidden");
+                var shown = currentIndex + 1;
+                var total = dueItems.length;
+                feedback.textContent = 'Card ' + shown + ' of ' + total + ' - ' + conceptName + '. Show the answer when you are ready.';
                 document.getElementById("card-front").classList.remove("hidden");
+                // UI-5-13: move focus to the card so a screen reader announces
+                // the new question instead of staying on the last rating button.
+                var card = document.getElementById("review-card");
+                if (card && card.focus) { card.focus(); }
+                showAnswerButton(item.back);
+            }
+
+            // UI-5-03: rating is disabled until the learner has actively
+            // recalled the answer. The button says exactly what it does.
+            function showAnswerButton(back) {
+                var actions = document.getElementById("review-actions");
+                actions.textContent = '';
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-primary btn-large";
+                btn.textContent = "Show Answer";
+                btn.onclick = function() { showAnswer(back); };
+                actions.appendChild(btn);
+            }
+
+            function showAnswer(back) {
+                var answer = document.getElementById("card-answer");
+                if(back && back.length > 0) {
+                    answer.textContent = back;
+                } else {
+                    answer.textContent = 'The verified explanation is in the lesson for ' + displayName(currentConceptId) + '. Open it if you want to check your recall.';
+                }
+                answer.classList.remove("hidden");
+                var actions = document.getElementById("review-actions");
+                actions.textContent = '';
                 showRatingButtons();
+                var first = actions.querySelector('button');
+                if (first && first.focus) { first.focus(); }
             }
 
             function showRatingButtons() {
@@ -529,12 +581,16 @@ public namespace underlayer_web {
                     reviewed++;
                     currentIndex++;
                     updateStats();
-                    var prompt = document.getElementById("card-prompt");
-                    if(rating >= 3) {
-                        prompt.textContent = "Nice! You remembered that correctly.";
-                    } else {
-                        prompt.textContent = "No worries - we will come back to this one soon.";
-                    }
+                    // UI-5-08: the message comes from the rating actually
+                    // applied, and lives in its own region so it cannot be
+                    // mistaken for the next card's question.
+                    var feedback = document.getElementById("card-feedback");
+                    var message = 'Saved.';
+                    if(rating === 1) { message = 'No worries - this one will come back soon.'; }
+                    else if(rating === 2) { message = 'That took effort. It is scheduled again soon.'; }
+                    else if(rating === 3) { message = 'Nice - you remembered that.'; }
+                    else if(rating === 4) { message = 'Easy recall. Nice work.'; }
+                    feedback.textContent = message;
                     setTimeout(function() { loadNextCard(); }, 1200);
                 })
                 .catch(function(err) {
@@ -561,6 +617,10 @@ public namespace underlayer_web {
             function showComplete() {
                 endSession();
                 showSessionControls(false);
+                var answer = document.getElementById("card-answer");
+                if (answer) { answer.textContent = ''; answer.classList.add("hidden"); }
+                var feedback = document.getElementById("card-feedback");
+                if (feedback) { feedback.textContent = ''; }
                 if (reviewed <= 0) {
                     // No praise for zero cards: unearned "Great work!" is the
                     // exact anti-mandate copy the finder caught (UI-4-06).

@@ -107,6 +107,14 @@ public namespace underlayer_content {
                 ul.textContent = '';
                 var list = rows || [];
                 window.__ulNoteRows = list;
+                // UI-5-16: an empty list is a state, not a silent void.
+                if (list.length === 0) {
+                    var empty = document.createElement('li');
+                    empty.className = 'ul-note-empty';
+                    empty.textContent = 'No notes yet.';
+                    ul.appendChild(empty);
+                    return;
+                }
                 for (var i = 0; i < list.length; i++) {
                     var n = list[i];
                     var li = document.createElement('li');
@@ -179,8 +187,13 @@ public namespace underlayer_content {
             window.__ulDeleteNote = function(ctx, id) {
                 fetch('/api/notes/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
-                    .then(function() { window.__ulLoadNotes(ctx); })
-                    .catch(function() { });
+                    .then(function() {
+                        // UI-5-16: deleting the only note used to empty the
+                        // list with no acknowledgement at all.
+                        window.__ulPanelState('ul-note-state', 'Note deleted.', true);
+                        window.__ulLoadNotes(ctx);
+                    })
+                    .catch(function() { window.__ulPanelState('ul-note-state', 'Not deleted - offline.', false); });
             };
         }
     }

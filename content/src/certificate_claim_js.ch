@@ -36,10 +36,14 @@ public namespace underlayer_content {
                 var parts = window.location.pathname.split('/').filter(function(p) { return p.length > 0; });
                 var courseId = (parts.length >= 2 && parts[0] === 'courses') ? parts[1] : null;
                 if (!courseId) { return; }
-                var token = '';
-                try { token = localStorage.getItem('session_token') || ''; } catch (e) { token = ''; }
-                if (token.length === 0) { return; }
-                var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+                // UI-5-01 (same class as the progress path): a browser login
+                // keeps its session in the HttpOnly cookie, not localStorage.
+                // Never early-return on an empty token here; send the cookie
+                // and add a Bearer only for native clients that have one.
+                var t = '';
+                try { t = localStorage.getItem('session_token') || ''; } catch (e) { t = ''; }
+                var headers = { 'Content-Type': 'application/json' };
+                if (t) { headers['Authorization'] = 'Bearer ' + t; }
 
                 function showClaimable() {
                     label.textContent = 'Every concept in this course read.';
@@ -62,6 +66,7 @@ public namespace underlayer_content {
                     btn.disabled = true;
                     fetch('/api/certificates', {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: headers,
                         body: JSON.stringify({ course_id: courseId })
                     }).then(function(r) { return r.json(); }).then(function(d) {
@@ -92,14 +97,14 @@ public namespace underlayer_content {
                     });
                 });
 
-                fetch('/api/certificates', { headers: headers })
+                fetch('/api/certificates', { credentials: 'same-origin', headers: headers })
                     .then(function(r) { return r.json(); })
                     .then(function(list) {
                         var rows = list || [];
                         for (var i = 0; i < rows.length; i++) {
                             if (rows[i].course_id === courseId) { paintIssued(rows[i]); return; }
                         }
-                        fetch('/api/progress/' + encodeURIComponent(courseId), { headers: headers })
+                        fetch('/api/progress/' + encodeURIComponent(courseId), { credentials: 'same-origin', headers: headers })
                             .then(function(r) { return r.json(); })
                             .then(function(p) {
                                 var pct = p.progress_percentage || 0;

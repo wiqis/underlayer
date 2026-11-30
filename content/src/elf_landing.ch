@@ -150,14 +150,14 @@ public func render_elf_landing() : string {
 
     #css {
         .specimen-link { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; background: hsl(var(--secondary)); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
-        .specimen-link a { color: hsl(217 91% 60%); font-weight: 600; }
+        .specimen-link a { color: hsl(var(--primary)); font-weight: 600; }
         .specimen-toolchain { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
         body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-        :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+        :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
         .nav-progress { display: flex; align-items: center; gap: 0.75rem; }
         .nav-progress[hidden] { display: none; }
         .nav-progress-track { width: 120px; height: 6px; background: hsl(var(--secondary)); border-radius: 9999px; overflow: hidden; }
-        .nav-progress-fill { height: 100%; width: 0%; background: hsl(217 91% 60%); border-radius: 9999px; transition: width 0.3s; }
+        .nav-progress-fill { height: 100%; width: 0%; background: hsl(var(--primary)); border-radius: 9999px; transition: width 0.3s; }
         .nav-due-badge { font-size: 0.75rem; font-weight: 600; color: hsl(0 0% 100%); background: hsl(0 84% 60%); border-radius: 9999px; padding: 0.15rem 0.6rem; text-decoration: none; white-space: nowrap; }
         .nav-due-badge[hidden] { display: none; }
         .nav-due-badge:hover { text-decoration: none; filter: brightness(1.1); }
@@ -167,7 +167,7 @@ public func render_elf_landing() : string {
         .cmdk-input { width: 100%; box-sizing: border-box; padding: 0.9rem 1.1rem; border: none; outline: none; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 1rem; border-bottom: 1px solid hsl(var(--border)); }
         .cmdk-results { max-height: 320px; overflow-y: auto; }
         .cmdk-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1.1rem; cursor: pointer; color: hsl(var(--foreground)); }
-        .cmdk-item.selected { background: hsl(217 91% 60% / 15%); }
+        .cmdk-item.selected { background: hsl(var(--primary) / 15%); }
         .cmdk-kind { font-size: 0.7rem; color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: 0.05em; }
         .cmdk-empty { padding: 1rem 1.1rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
         .course-landing { max-width: 800px; margin: 0 auto; padding: 2rem; }
@@ -183,7 +183,7 @@ public func render_elf_landing() : string {
         .concept-list { list-style: none; padding: 0; margin: 0; }
         .concept-list li { padding: 0.5rem 0; border-bottom: 1px solid hsl(var(--secondary)); }
         .concept-list li:last-child { border-bottom: none; }
-        .concept-list a { color: hsl(217 91% 60%); text-decoration: none; }
+        .concept-list a { color: hsl(var(--primary)); text-decoration: none; }
         .concept-list a:hover { text-decoration: underline; }
         @media (max-width: 768px) {
             .nav-links.open { display: flex; }
@@ -214,11 +214,16 @@ public func render_elf_landing() : string {
             var ctx = __ul_ctx();
             if (!ctx) { return; }
             var t = __ul_token();
-            if (!t) { return; }
             var rating = 'again';
             if (correct) { rating = 'good'; }
             var url = '/api/review/submit?concept_id=' + encodeURIComponent(ctx.concept) + '&course_id=' + encodeURIComponent(ctx.course) + '&rating=' + rating;
-            try { fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function() {}); } catch (e) {}
+            // UI-5-01: a cookie-only learner has no localStorage token but still
+            // has a valid HttpOnly session.  Never early-return on an empty
+            // token -- send credentials so the server resolves the cookie, and
+            // add the bearer only for native clients that actually have one.
+            var h = { 'Content-Type': 'application/json' };
+            if (t) { h['Authorization'] = 'Bearer ' + t; }
+            try { fetch(url, { method: 'POST', credentials: 'same-origin', headers: h }).catch(function() {}); } catch (e) {}
         }
         document.addEventListener('click', function(ev) {
             var el = ev.target;

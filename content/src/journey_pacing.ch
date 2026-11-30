@@ -117,6 +117,14 @@ public namespace underlayer_content {
                 jqHide(jqEl('ul-journey-remember'), true);
                 jqHide(jqEl('ul-journey-retrieve'), true);
                 jqHide(jqEl('ul-journey-controls'), true);
+                // UI-5-08: the takeaway feedback belongs to the step it was
+                // given on. On the finish screen there is no next step, so
+                // "Carry that idea into the next step" must not still show.
+                var actionFeedback = jqEl('ul-journey-feedback');
+                if(actionFeedback) {
+                    actionFeedback.textContent = '';
+                    jqHide(actionFeedback, true);
+                }
                 var all = jqAllUnits();
                 var i = 0;
                 while(i < all.length) {

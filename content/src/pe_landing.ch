@@ -130,10 +130,10 @@ public func render_pe_landing() : string {
 
     #css {
         .specimen-link { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; background: hsl(var(--secondary)); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
-        .specimen-link a { color: hsl(217 91% 60%); font-weight: 600; }
+        .specimen-link a { color: hsl(var(--primary)); font-weight: 600; }
         .specimen-toolchain { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
         body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-        :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+        :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
         .course-landing { max-width: 800px; margin: 0 auto; padding: 2rem; }
         .course-header { margin-bottom: 2rem; }
         .course-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
@@ -147,7 +147,7 @@ public func render_pe_landing() : string {
         .concept-list { list-style: none; padding: 0; margin: 0; }
         .concept-list li { padding: 0.5rem 0; border-bottom: 1px solid hsl(var(--secondary)); }
         .concept-list li:last-child { border-bottom: none; }
-        .concept-list a { color: hsl(217 91% 60%); text-decoration: none; }
+        .concept-list a { color: hsl(var(--primary)); text-decoration: none; }
         .concept-list a:hover { text-decoration: underline; }
         @media (max-width: 768px) {
             .course-landing { padding: 1rem; }

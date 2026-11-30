@@ -102,15 +102,15 @@ public namespace underlayer_web {
             .scroll-area::-webkit-scrollbar { width: 10px; }
             .scroll-area::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 9999px; }
             .scroll-area::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
-            .scroll-area:focus-visible { outline: 2px solid hsl(217 91% 60%); }
+            .scroll-area:focus-visible { outline: 2px solid hsl(var(--primary)); }
             .resize-wrap { display: flex; min-height: 120px; }
             .resize-panel { width: 220px; min-width: 120px; background: hsl(var(--secondary)); border-radius: 8px; padding: 1rem; }
             .resize-handle { width: 10px; cursor: grab; background: hsl(var(--border)); border-radius: 9999px; margin: 0 0.5rem; touch-action: none; }
-            .resize-handle:hover, .resize-handle:focus-visible { background: hsl(217 91% 60%); outline: none; }
+            .resize-handle:hover, .resize-handle:focus-visible { background: hsl(var(--primary)); outline: none; }
             .resize-rest { flex: 1; padding: 0.5rem; }
             .theme-cards { display: flex; gap: 1rem; }
             .theme-card { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; font-size: 0.9rem; }
-            .theme-card:hover, .theme-card:focus-visible { border-color: hsl(217 91% 60%); }
+            .theme-card:hover, .theme-card:focus-visible { border-color: hsl(var(--primary)); }
             .theme-swatch { width: 18px; height: 18px; border-radius: 9999px; border: 1px solid hsl(var(--border)); display: inline-block; }
             .swatch-light { background: #ffffff; }
             .swatch-dark { background: #0a0a0a; }

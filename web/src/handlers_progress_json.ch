@@ -55,7 +55,8 @@ public namespace underlayer_web {
         body : &mut string,
         cov : &underlayer_learning::CourseCoverage,
         states : &vector<ConceptState>,
-        health : &underlayer_learning::KnowledgeHealth
+        health : &underlayer_learning::KnowledgeHealth,
+        due_count : int
     ) {
         var depth = underlayer_learning::compute_depth_score(states)
         var breadth = underlayer_learning::compute_breadth_score(states, cov.concepts_total)
@@ -65,8 +66,10 @@ public namespace underlayer_web {
         body.append_string(&underlayer_core::int_to_string(cov.concepts_started as i64))
         body.append_view(",\"concepts_mastered\":")
         body.append_string(&underlayer_core::int_to_string(cov.concepts_mastered as i64))
+        // UI-5-05: the shared FSRS-filtered count, not the raw next_review
+        // count in cov, so /api/progress agrees with /api/review/due.
         body.append_view(",\"concepts_due\":")
-        body.append_string(&underlayer_core::int_to_string(cov.concepts_due as i64))
+        body.append_string(&underlayer_core::int_to_string(due_count as i64))
         // 6.1.3: progress = coverage.  Mastery is the other number, below.
         body.append_view(",\"progress_percentage\":")
         body.append_string(&underlayer_core::int_to_string(cov.progress_percentage as i64))
@@ -126,8 +129,9 @@ public namespace underlayer_web {
             body.append_string(&underlayer_core::int_to_string(cov.concepts_started as i64))
             body.append_view(",\"concepts_mastered\":")
             body.append_string(&underlayer_core::int_to_string(cov.concepts_mastered as i64))
+            // UI-5-05: one definition of due, shared with /api/review/due.
             body.append_view(",\"concepts_due\":")
-            body.append_string(&underlayer_core::int_to_string(cov.concepts_due as i64))
+            body.append_string(&underlayer_core::int_to_string(count_due_reviews(db, learner_id, &cid) as i64))
             body.append_view(",\"progress_percentage\":")
             body.append_string(&underlayer_core::int_to_string(cov.progress_percentage as i64))
             body.append_view(",\"mastery_percentage\":")

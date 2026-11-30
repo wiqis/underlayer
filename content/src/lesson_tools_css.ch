@@ -29,8 +29,8 @@ public namespace underlayer_content {
             .ul-chip-link:hover { text-decoration: underline; }
             .ul-tool { font: inherit; padding: 0.3rem 0.7rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; font-weight: 600; }
             .ul-tool:hover { background: hsl(var(--accent)); }
-            .ul-tool-on { border-color: hsl(217 91% 60%); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
-            .ul-tool-primary { border-color: hsl(217 91% 60%); background: hsl(217 91% 60%); color: hsl(0 0% 100%); }
+            .ul-tool-on { border-color: hsl(var(--primary)); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
+            .ul-tool-primary { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(0 0% 100%); }
             .ul-tool-primary:hover { background: hsl(217 91% 55%); }
             .ul-tools-offline { margin: 0.4rem 0 0; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .ul-tools-offline[hidden] { display: none !important; }
@@ -43,6 +43,7 @@ public namespace underlayer_content {
             .ul-panel-state.saved { color: hsl(142 72% 29%); }
             .ul-panel-state.failed { color: hsl(0 72% 45%); }
             .ul-note-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+            .ul-note-empty { color: hsl(var(--muted-foreground)); font-size: 0.85rem; padding: 0.35rem 0; }
             .ul-note-item { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.4rem 0.5rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--muted)); }
             .ul-note-text-body { flex: 1 1 auto; white-space: pre-wrap; word-break: break-word; color: hsl(var(--foreground)); }
             .ul-note-edit, .ul-note-delete { font: inherit; font-size: 0.75rem; padding: 0.1rem 0.4rem; border: 1px solid hsl(var(--border)); border-radius: 4px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; }

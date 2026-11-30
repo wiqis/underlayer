@@ -56,6 +56,7 @@ import os
 import re
 import sys
 import urllib.request
+from pathlib import Path
 
 BASE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'http://localhost:9000'
 WANT_BROWSER = '--browser' in sys.argv
@@ -127,6 +128,60 @@ def nav_gettheme_body(html):
     if not m:
         m = re.search(r'function getTheme\(\)\s*\{(.*?)\}', html, re.S)
     return m.group(1) if m else None
+
+
+def _hsl_to_rgb(h, s, l):
+    """HSL in degrees/percent to linear-ish sRGB 0..1 (W3C formula)."""
+    s = s / 100.0
+    l = l / 100.0
+    c = (1 - abs(2 * l - 1)) * s
+    x = c * (1 - abs((h / 60.0) % 2 - 1))
+    m = l - c / 2
+    if h < 60:
+        r, g, b = c, x, 0
+    elif h < 120:
+        r, g, b = x, c, 0
+    elif h < 180:
+        r, g, b = 0, c, x
+    elif h < 240:
+        r, g, b = 0, x, c
+    elif h < 300:
+        r, g, b = x, 0, c
+    else:
+        r, g, b = c, 0, x
+    return (r + m, g + m, b + m)
+
+
+def _contrast(fg, bg):
+    def lum(rgb):
+        def ch(v):
+            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+        r, g, b = (ch(v) for v in rgb)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    a, b = lum(fg), lum(bg)
+    hi, lo = max(a, b), min(a, b)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _token_contrast_check():
+    """UI-5-12: text on the primary button must clear WCAG AA (4.5:1)."""
+    source = Path(__file__).resolve().parent.parent / 'content/src/lesson_nav_css.ch'
+    text = source.read_text(encoding='utf-8', errors='replace')
+    fg = re.search(r'--primary-foreground:\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%', text)
+    bg = re.search(r'--primary:\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%', text)
+    check('primary token pair is declared', fg is not None and bg is not None)
+    if not (fg and bg):
+        return
+    fg_rgb = _hsl_to_rgb(float(fg.group(1)), float(fg.group(2)), float(fg.group(3)))
+    bg_rgb = _hsl_to_rgb(float(bg.group(1)), float(bg.group(2)), float(bg.group(3)))
+    ratio = _contrast(fg_rgb, bg_rgb)
+    check('primary-foreground on primary clears 4.5:1 (UI-5-12)', ratio >= 4.5,
+          'computed %.2f:1' % ratio)
+    check('no white-on-primary token remains', '--primary-foreground: 0 0% 100%' not in text)
+    # A negative plant: reintroducing white must be caught by THIS check.
+    white_on_brand = _contrast((1.0, 1.0, 1.0), bg_rgb)
+    check('negative plant: white on brand orange would fail', white_on_brand < 4.5,
+          'computed %.2f:1' % white_on_brand)
 
 
 def main():
@@ -266,6 +321,10 @@ def main():
         ran_browser = _browser_check()
     else:
         note('live browser check', 'pass --browser (or set THEME_CHECK_BROWSER=1) to run it')
+
+    # ------------------------------------------------------------------
+    print('\n[7] token contrast (UI-5-12)')
+    _token_contrast_check()
 
     print('\n' + ('theme_check: ALL %d CHECKS PASSED' % len(checks)
                   if not failures

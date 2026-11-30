@@ -198,11 +198,11 @@ readelf -rW reloc_test | head -20</pre></div>
         pre { background: #f3f4f6; padding: 1rem; border-radius: 6px; overflow-x: auto; }
         code { font-family: ui-monospace, monospace; font-size: 0.9em; }
         .toc { position: sticky; top: 2rem; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; margin-bottom: 1.5rem; }
-        .toc-title { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-bottom: 0.5rem; }
+        .toc-title { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: hsl(var(--muted-foreground)); margin-bottom: 0.5rem; }
         .toc-list { list-style: none; padding: 0; margin: 0; }
         .toc-list li { margin-bottom: 0.25rem; }
-        .toc-list a { color: #374151; text-decoration: none; font-size: 0.85rem; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
-        .toc-list a:hover { background: #e5e7eb; }
+        .toc-list a { color: hsl(var(--foreground)); text-decoration: none; font-size: 0.85rem; display: block; padding: 0.2rem 0.5rem; border-radius: 4px; }
+        .toc-list a:hover { background: hsl(var(--accent)); }
         .back-to-top { position: fixed; bottom: 2rem; right: 2rem; padding: 0.6rem 1rem; background: #1f2937; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 50; }
         .back-to-top.visible { opacity: 1; pointer-events: auto; }
         .back-to-top:hover { background: #111827; }
@@ -304,11 +304,16 @@ readelf -rW reloc_test | head -20</pre></div>
             var ctx = __ul_ctx();
             if (!ctx) { return; }
             var t = __ul_token();
-            if (!t) { return; }
             var rating = 'again';
             if (correct) { rating = 'good'; }
             var url = '/api/review/submit?concept_id=' + encodeURIComponent(ctx.concept) + '&course_id=' + encodeURIComponent(ctx.course) + '&rating=' + rating;
-            try { fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function() {}); } catch (e) {}
+            // UI-5-01: a cookie-only learner has no localStorage token but still
+            // has a valid HttpOnly session.  Never early-return on an empty
+            // token -- send credentials so the server resolves the cookie, and
+            // add the bearer only for native clients that actually have one.
+            var h = { 'Content-Type': 'application/json' };
+            if (t) { h['Authorization'] = 'Bearer ' + t; }
+            try { fetch(url, { method: 'POST', credentials: 'same-origin', headers: h }).catch(function() {}); } catch (e) {}
         }
         document.addEventListener('click', function(ev) {
             var el = ev.target;

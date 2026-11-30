@@ -46,13 +46,13 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(217 91% 60%); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
+            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
             .skip-link:focus { top: 0; }
-            :focus-visible { outline: 2px solid hsl(217 91% 60%); outline-offset: 2px; }
+            :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(217 91% 60%); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
@@ -65,42 +65,42 @@ public namespace underlayer_web {
             .page-header { margin-bottom: 1.5rem; }
             .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
             .subtitle { color: hsl(var(--muted-foreground)); }
-            .back-link { color: hsl(217 91% 60%); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
+            .back-link { color: hsl(var(--primary)); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
             .back-link:hover { text-decoration: underline; }
             .legend { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
             .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
             .legend-dot.status-not-started { background: hsl(var(--muted)); border: 2px solid hsl(var(--border)); }
             .legend-dot.status-learning { background: hsl(38 92% 50%); }
-            .legend-dot.status-reviewing { background: hsl(217 91% 60%); }
+            .legend-dot.status-reviewing { background: hsl(var(--primary)); }
             .legend-dot.status-mastered { background: hsl(142 76% 36%); }
             .muted { color: hsl(var(--muted-foreground)); }
             .module-group { margin-bottom: 0.5rem; }
             .module-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px 10px 0 0; }
-            .module-number { background: hsl(217 91% 60%); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+            .module-number { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
             .module-title { font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); }
             .concept-list { display: flex; flex-direction: column; padding: 0.5rem 1rem 1rem 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-top: none; border-radius: 0 0 10px 10px; gap: 0.25rem; }
             .concept-node { display: block; padding: 0.75rem 1rem; border-radius: 8px; text-decoration: none; transition: all 0.15s; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
-            .concept-node:hover { border-color: hsl(217 91% 60%); text-decoration: none; transform: translateX(4px); }
+            .concept-node:hover { border-color: hsl(var(--primary)); text-decoration: none; transform: translateX(4px); }
             .concept-node.status-not-started { border-left: 4px solid hsl(var(--muted)); }
             .concept-node.status-learning { border-left: 4px solid hsl(38 92% 50%); background: hsl(38 92% 50% / 5%); }
-            .concept-node.status-reviewing { border-left: 4px solid hsl(217 91% 60%); background: hsl(217 91% 60% / 5%); }
+            .concept-node.status-reviewing { border-left: 4px solid hsl(var(--primary)); background: hsl(217 91% 60% / 5%); }
             .concept-node.status-mastered { border-left: 4px solid hsl(142 76% 36%); background: hsl(142 76% 36% / 5%); }
             .node-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
             .node-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
             .status-not-started .node-status-dot { background: hsl(var(--muted)); }
             .status-learning .node-status-dot { background: hsl(38 92% 50%); }
-            .status-reviewing .node-status-dot { background: hsl(217 91% 60%); }
+            .status-reviewing .node-status-dot { background: hsl(var(--primary)); }
             .status-mastered .node-status-dot { background: hsl(142 76% 36%); }
             .node-title { font-size: 0.9rem; font-weight: 500; color: hsl(var(--foreground)); }
             .node-meta { display: flex; gap: 1rem; font-size: 0.78rem; color: hsl(var(--muted-foreground)); padding-left: 1.25rem; }
             .node-status { font-weight: 500; }
             .connector { width: 2px; height: 12px; background: hsl(var(--border)); margin: 0 auto; }
-            .module-connector { width: 2px; height: 20px; background: hsl(217 91% 60% / 40%); margin: 0 auto; }
+            .module-connector { width: 2px; height: 20px; background: hsl(var(--primary) / 40%); margin: 0 auto; }
             .stats-bar { margin: 2rem 0 1rem 0; padding: 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; }
             .stats-bar-inner { font-size: 0.85rem; color: hsl(var(--muted-foreground)); text-align: center; }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
-            .btn-primary { background: hsl(217 91% 60%); color: white; text-decoration: none; }
+            .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); text-decoration: none; }
             .back-to-top { position: fixed; bottom: 2rem; right: 2rem; padding: 0.6rem 1rem; background: #1f2937; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 50; }
             .back-to-top.visible { opacity: 1; pointer-events: auto; }
             .back-to-top:hover { background: #111827; }

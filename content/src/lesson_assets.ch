@@ -113,12 +113,17 @@ public namespace underlayer_content {
                 var ctx = __ul_ctx();
                 if (!ctx) { return; }
                 var t = __ul_token();
-                if (!t) { return; }
                 var rating = 'again';
                 if (correct) { rating = 'good'; }
                 var url = '/api/review/submit?concept_id=' + encodeURIComponent(ctx.concept) +
                     '&course_id=' + encodeURIComponent(ctx.course) + '&rating=' + rating;
-                try { fetch(url, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(function() {}); } catch (e) {}
+                // UI-5-01: cookie-only learners have no localStorage token but
+                // still have a valid HttpOnly session. Never early-return on an
+                // empty token; send credentials and add the bearer only when a
+                // native client actually supplied one.
+                var h = { 'Content-Type': 'application/json' };
+                if (t) { h['Authorization'] = 'Bearer ' + t; }
+                try { fetch(url, { method: 'POST', credentials: 'same-origin', headers: h }).catch(function() {}); } catch (e) {}
             }
             // NOTE: the #js macro drops parentheses in plain-JS mode, so
             // `!(a && b)` would emit as `!a && b`. Parenthesised negation is

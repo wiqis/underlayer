@@ -76,11 +76,15 @@ public namespace underlayer_content {
                 el.hidden = false;
             };
             window.__ulLoadStanding = function() {
-                fetch('/api/streaks', { headers: window.__ulHeaders() })
+                // UI-5-01: send the HttpOnly cookie explicitly. resolve_session_token
+                // prefers a Bearer header when one exists and otherwise reads the
+                // cookie, so a cookie-only learner sees their own numbers rather
+                // than the anonymous "demo" bucket.
+                fetch('/api/streaks', { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
                     .then(function(d) { window.__ulPaintStreak(d); })
                     .catch(function() { });
-                fetch('/api/achievements/count', { headers: window.__ulHeaders() })
+                fetch('/api/achievements/count', { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) { return r.json(); })
                     .then(function(d) { window.__ulPaintAchievements(d.count || 0); })
                     .catch(function() { });

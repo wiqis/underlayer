@@ -133,7 +133,7 @@ public func render_dwarf_landing() : string {
 
     #css {
         .specimen-link { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; background: hsl(var(--secondary)); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
-        .specimen-link a { color: hsl(217 91% 60%); font-weight: 600; }
+        .specimen-link a { color: hsl(var(--primary)); font-weight: 600; }
         .specimen-toolchain { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
         body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.7; margin: 0; color: #111827; background: #ffffff; }
         .course-landing { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
