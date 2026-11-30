@@ -32,7 +32,7 @@ public namespace underlayer_content {
             .exercise-match-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0; font-size: 0.92rem; }
             .exercise-match-row select { padding: 0.4rem 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff; font-size: 0.92rem; max-width: 16rem; }
             .exercise-blank-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
-            .exercise-hint { color: #6b7280; font-size: 0.85rem; margin: 0.35rem 0; }
+            .exercise-hint { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin: 0.35rem 0; }
             /* The deep dive restores these legacy widgets inside the dark
                lesson shell. White buttons and grey inputs survived the r2
                token pass (UI-3-08), so override them here with the same nav

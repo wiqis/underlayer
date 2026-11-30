@@ -78,18 +78,20 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .help-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.25rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); }
-            .help-nav-links a.active { color: hsl(var(--primary)); }
+            .help-nav-links a.active { color: hsl(var(--brand-text)); }
             .legal-container { max-width: 760px; margin: 0 auto; padding: 2.5rem 2rem 4rem 2rem; }
             .legal-container h1 { font-size: 2rem; margin-bottom: 0.25rem; }
             .legal-updated { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-bottom: 2rem; }
             .legal-container h2 { font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.5rem; }
             .legal-container p { color: hsl(var(--muted-foreground)); margin: 0 0 0.75rem 0; }
-            .legal-container a { color: hsl(var(--primary)); }
+            .legal-container a { color: hsl(var(--brand-text)); }
             @media (max-width: 640px) { .help-nav { padding: 0.75rem 1rem; } .legal-container { padding: 1.5rem 1rem 3rem 1rem; } }
         }
 
@@ -193,18 +195,20 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .help-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.25rem; }
             .help-nav-links a { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
             .help-nav-links a:hover { color: hsl(var(--foreground)); }
-            .help-nav-links a.active { color: hsl(var(--primary)); }
+            .help-nav-links a.active { color: hsl(var(--brand-text)); }
             .legal-container { max-width: 760px; margin: 0 auto; padding: 2.5rem 2rem 4rem 2rem; }
             .legal-container h1 { font-size: 2rem; margin-bottom: 0.25rem; }
             .legal-updated { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-bottom: 2rem; }
             .legal-container h2 { font-size: 1.15rem; margin-top: 2rem; margin-bottom: 0.5rem; }
             .legal-container p { color: hsl(var(--muted-foreground)); margin: 0 0 0.75rem 0; }
-            .legal-container a { color: hsl(var(--primary)); }
+            .legal-container a { color: hsl(var(--brand-text)); }
             .legal-page[data-page="privacy"] { color: hsl(var(--foreground)); }
             @media (max-width: 640px) { .help-nav { padding: 0.75rem 1rem; } .legal-container { padding: 1.5rem 1rem 3rem 1rem; } }
         }

@@ -89,12 +89,22 @@ public namespace underlayer_content {
                404 page (UI-1-02 regression). One rule here, on the stylesheet
                every surface shares, makes hidden mean hidden everywhere. */
             [hidden] { display: none !important; }
-            :root { --nav-card: 0 0% 100%; --nav-border: 240 5.9% 90%; --nav-fg: 240 10% 3.9%; --nav-muted: 240 3.8% 46.1%; --nav-accent: 11 100% 96%; --nav-accent-strong: 11 100% 90%; --nav-ring: 11 100% 60%; }
-            html:root { --background: 36 33% 98%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --accent: 11 100% 96%; --accent-foreground: 11 70% 34%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 46.1%; --border: 240 5.9% 90%; --ring: 11 100% 60%; --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; }
-            html.dark { --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --ring: 11 100% 60%; --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --accent: 11 40% 18%; --accent-foreground: 11 100% 84%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --border: 240 3.7% 15.9%; }
-            .dark { --nav-card: 240 10% 3.9%; --nav-border: 240 3.7% 15.9%; --nav-fg: 0 0% 98%; --nav-muted: 240 5% 64.9%; --nav-accent: 11 40% 18%; --nav-accent-strong: 11 40% 24%; --nav-ring: 11 100% 60%; }
+            /* UI-6-02: --primary (11 100% 60%) is a FILL colour -- it is only
+               3.14:1 on white and must never be used as text on a light surface.
+               --brand-text is the orange FOREGROUND token: dark enough to clear
+               AA on white/off-white, and bright enough on the dark surface. */
+            /* --nav-ring colours ACTIVE NAV TEXT in Light, so it must be the
+               brand FOREGROUND, not the 3.14:1 orange fill. Dark keeps the
+               bright orange (the finder measured Dark as clean). */
+            :root { --nav-card: 0 0% 100%; --nav-border: 240 5.9% 90%; --nav-fg: 240 10% 3.9%; --nav-muted: 240 3.8% 40%; --nav-accent: 11 100% 96%; --nav-accent-strong: 11 100% 90%; --nav-ring: 14 90% 38%; --brand-text: 14 90% 38%; }
+            html:root { --background: 36 33% 98%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --card-foreground: 240 10% 3.9%; --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --accent: 11 100% 96%; --accent-foreground: 11 70% 34%; --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 40%; --border: 240 5.9% 90%; --ring: 11 100% 60%; --brand-text: 14 90% 38%; --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+            html.dark { --primary: 11 100% 60%; --primary-foreground: 240 10% 10%; --ring: 11 100% 60%; --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --accent: 11 40% 18%; --accent-foreground: 11 100% 84%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --border: 240 3.7% 15.9%; --brand-text: 11 100% 72%; }
+            .dark { --nav-card: 240 10% 3.9%; --nav-border: 240 3.7% 15.9%; --nav-fg: 0 0% 98%; --nav-muted: 240 5% 64.9%; --nav-accent: 11 40% 18%; --nav-accent-strong: 11 40% 24%; --nav-ring: 11 100% 60%; --brand-text: 11 100% 72%; }
             html body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
-            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--nav-ring)); color: white; padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
+            /* UI-6-07: white on the brand orange is 3.14:1. The skip link is
+               the first Tab stop, so it must use the same dark ink as every
+               other primary fill (UI-5-12). */
+            .skip-link { position: absolute; top: -100%; left: 0; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.75rem 1.5rem; z-index: 200; font-weight: 600; text-decoration: none; border-radius: 0 0 8px 0; }
             .skip-link:focus { top: 0; }
 
             .navbar { background: hsl(var(--nav-card)); border-bottom: 1px solid hsl(var(--nav-border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }

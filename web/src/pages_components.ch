@@ -91,6 +91,8 @@ public namespace underlayer_web {
 
         #css {
             body { font-family: system-ui, sans-serif; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .comp-nav { display: flex; gap: 1.5rem; align-items: center; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .comp-brand { font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .comp-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; }
@@ -110,7 +112,7 @@ public namespace underlayer_web {
             .resize-rest { flex: 1; padding: 0.5rem; }
             .theme-cards { display: flex; gap: 1rem; }
             .theme-card { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; font-size: 0.9rem; }
-            .theme-card:hover, .theme-card:focus-visible { border-color: hsl(var(--primary)); }
+            .theme-card:hover, .theme-card:focus-visible { border-color: hsl(var(--brand-text)); }
             .theme-swatch { width: 18px; height: 18px; border-radius: 9999px; border: 1px solid hsl(var(--border)); display: inline-block; }
             .swatch-light { background: #ffffff; }
             .swatch-dark { background: #0a0a0a; }

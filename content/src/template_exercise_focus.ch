@@ -61,7 +61,7 @@ public func template_exercise_focus() : string {
 
     #css {
         .lesson { max-width: 800px; margin: 0 auto; padding: 2rem; font-family: system-ui, -apple-system, sans-serif; line-height: 1.7; color: #111827; }
-        .lesson-meta { color: #6b7280; font-size: 0.875rem; margin-bottom: 2rem; }
+        .lesson-meta { color: hsl(var(--muted-foreground)); font-size: 0.875rem; margin-bottom: 2rem; }
         .unit { margin-bottom: 2rem; padding: 1.5rem; border-radius: 8px; border-left: 4px solid; }
         .unit-retrieve { border-color: #06b6d4; background: #ecfeff; }
         .unit-apply { border-color: #f97316; background: #fff7ed; }

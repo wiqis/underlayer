@@ -42,7 +42,7 @@ public namespace underlayer_web {
             .skip-link:focus { top: 0; } :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
-            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
+            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(var(--brand-text)); text-decoration: none; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; } .nav-link-active { color: hsl(var(--foreground)); background: hsl(var(--accent)); }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; } .theme-toggle { background: none; border: 1px solid hsl(var(--border)); border-radius: 8px; padding: 0.5rem; cursor: pointer; font-size: 1.1rem; line-height: 1; }
             .theme-toggle:hover { background: hsl(var(--accent)); } .theme-icon-dark { display: none; } .dark .theme-icon-light { display: none; } .dark .theme-icon-dark { display: inline; }
@@ -59,7 +59,7 @@ public namespace underlayer_web {
             .btn-danger:hover { background: hsl(0 72% 51% / 10%); } .btn-small { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
             .notif-list { display: flex; flex-direction: column; gap: 0.75rem; }
             .notif-item { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--muted)); border-radius: 10px; padding: 1rem 1.25rem; }
-            .notif-item.unread { border-left-color: hsl(var(--primary)); background: hsl(var(--primary) / 5%); }
+            .notif-item.unread { border-left-color: hsl(var(--brand-text)); background: hsl(var(--primary) / 5%); }
             .notif-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
             .notif-title { font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); } .notif-item.unread .notif-title { font-weight: 700; }
             .badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 999px; padding: 0.15rem 0.6rem; flex-shrink: 0; }
@@ -143,9 +143,10 @@ public namespace underlayer_web {
                 var sub = document.getElementById('notif-subtitle'); clearNode(sub);
                 if (unread > 0) {
                     sub.appendChild(makeEl('span', 'count-pill', String(unread)));
-                    sub.appendChild(makeEl('span', '', unread + ' unread of ' + total + ' notifications'));
+                    sub.appendChild(makeEl('span', '', unread + ' unread of ' + total + (total === 1 ? ' notification' : ' notifications')));
                 } else if (total > 0) {
-                    sub.appendChild(makeEl('span', '', total + ' notifications, none unread'));
+                    // UI-6-10: singularise the count instead of "1 notifications".
+                    sub.appendChild(makeEl('span', '', total + (total === 1 ? ' notification, none unread' : ' notifications, none unread')));
                 } else {
                     sub.appendChild(makeEl('span', '', 'Nothing to review'));
                 }

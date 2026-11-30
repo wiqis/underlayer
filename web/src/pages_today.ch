@@ -58,10 +58,10 @@ public namespace underlayer_web {
             .today-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .today-list .today-empty { color: hsl(var(--muted-foreground)); border-bottom: none; }
             .today-list .today-kind { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
-            .today-list a.today-item-link { color: hsl(var(--primary)); font-weight: 600; text-decoration: none; }
+            .today-list a.today-item-link { color: hsl(var(--brand-text)); font-weight: 600; text-decoration: none; }
             .today-list a.today-item-link:hover { text-decoration: underline; }
             .today-item-done { flex: 0 0 auto; min-height: 2rem; padding: 0.25rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font: inherit; font-size: 0.8rem; cursor: pointer; }
-            .today-item-done:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+            .today-item-done:hover { border-color: hsl(var(--brand-text)); color: hsl(var(--brand-text)); }
             .today-list li.today-item-finished .today-item-link { color: hsl(var(--muted-foreground)); text-decoration: line-through; }
             .today-progress { margin: -0.5rem 0 1rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .today-progress[hidden], .today-recap[hidden] { display: none; }
@@ -72,7 +72,7 @@ public namespace underlayer_web {
             .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-ghost { background: transparent; color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
             .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
-            .btn-link { background: transparent; color: hsl(var(--primary)); text-decoration: underline; }
+            .btn-link { background: transparent; color: hsl(var(--brand-text)); text-decoration: underline; }
         }
 
         #js {
@@ -149,26 +149,30 @@ public namespace underlayer_web {
             // become sessions on this one page.
             function todaySessionsFromPlans(rows) {
                 var out = [];
-                // Several "Build my day" clicks leave several rows for the same
-                // date. Show the CURRENT one only: the newest row is the plan
-                // the learner just built, so a rebuild starts at 0 done instead
-                // of inheriting the previous plan's completed items (UI-5-06).
+                // UI-6-08: a generated "Build my day" row supersedes ONLY other
+                // generated rows. Rows written by the Study planner (plain
+                // focus text) are the learner's own sessions and must remain
+                // visible after a rebuild -- dropping them made the API and
+                // this page disagree. Only the newest generated row is shown,
+                // which is what keeps the UI-5-06 reset (0 done) intact.
                 var newest = -1;
                 var scan = 0;
                 while (scan < rows.length) {
                     var probe = rows[scan];
-                    if (probe.plan_date === todayDate()) {
+                    if (probe.plan_date === todayDate() &&
+                        String(probe.focus_concepts || '').charAt(0) === '[') {
                         var probeTs = probe.created_at || 0;
                         if (probeTs > newest) { newest = probeTs; }
                     }
                     scan = scan + 1;
                 }
-                if (newest < 0) { return out; }
                 var i = 0;
                 while (i < rows.length) {
                     var p = rows[i];
                     if (!p.plan_date || p.plan_date !== todayDate()) { i = i + 1; continue; }
-                    if ((p.created_at || 0) !== newest) { i = i + 1; continue; }
+                    var focusRaw = String(p.focus_concepts || '');
+                    var generated = focusRaw.charAt(0) === '[';
+                    if (generated && (p.created_at || 0) !== newest) { i = i + 1; continue; }
                     var done = p.status === 'completed' || p.status === 'skipped';
                     var parsed = null;
                     try { parsed = JSON.parse(p.focus_concepts || ''); } catch (e) { parsed = null; }
@@ -284,6 +288,19 @@ public namespace underlayer_web {
                     done.disabled = todayCompleted || todaySessions.length === 0;
                     done.textContent = todayCompleted ? 'Saved for today' : 'Done for today';
                 }
+                // UI-6-08: the estimate must match the items actually shown,
+                // not a fixed goal from /api/today (which said "About 15
+                // minutes" beside a 25-minute planner session).
+                var goal = document.getElementById('today-goal');
+                if (goal) {
+                    var totalMinutes = 0;
+                    var mi = 0;
+                    while (mi < todaySessions.length) {
+                        totalMinutes = totalMinutes + (todaySessions[mi].minutes || 0);
+                        mi = mi + 1;
+                    }
+                    goal.textContent = totalMinutes === 1 ? 'About 1 minute' : 'About ' + totalMinutes + ' minutes';
+                }
                 todayPaintProgress();
                 todayPaintRecap();
             }
@@ -318,10 +335,8 @@ public namespace underlayer_web {
                         // "Today's plan is ready. Your plan for today.".
                         var msg = document.getElementById('today-message');
                         if (msg && d.message) { msg.textContent = d.message; }
-                        if (d.goal_minutes) {
-                            var goal = document.getElementById('today-goal');
-                            if (goal) { goal.textContent = 'About ' + d.goal_minutes + ' minutes'; }
-                        }
+                        // UI-6-08: the estimate is derived from the displayed
+                        // rows in todayRender(), never from d.goal_minutes.
                     })
                     .catch(function() { });
                 todayLoadPlans(gen);

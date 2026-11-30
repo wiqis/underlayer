@@ -204,8 +204,8 @@ public namespace underlayer_web {
             .stat-number { font-size: 1.75rem; font-weight: 700; color: hsl(var(--foreground)); }
             .stat-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
             .stat-mastered .stat-number { color: hsl(142 76% 36%); }
-            .stat-learning .stat-number { color: hsl(38 92% 50%); }
-            .stat-accuracy .stat-number { color: hsl(var(--primary)); }
+            .stat-learning .stat-number { color: hsl(38 92% 32%); }
+            .stat-accuracy .stat-number { color: hsl(var(--brand-text)); }
             .stat-sessions .stat-number { color: hsl(258 90% 66%); }
             .section-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
             .section-card h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
@@ -589,8 +589,8 @@ public namespace underlayer_web {
             .stat-number { font-size: 1.75rem; font-weight: 700; color: hsl(var(--foreground)); }
             .stat-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
             .stat-mastered .stat-number { color: hsl(142 76% 36%); }
-            .stat-learning .stat-number { color: hsl(38 92% 50%); }
-            .stat-accuracy .stat-number { color: hsl(var(--primary)); }
+            .stat-learning .stat-number { color: hsl(38 92% 32%); }
+            .stat-accuracy .stat-number { color: hsl(var(--brand-text)); }
             .section-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
             .section-card h2 { font-size: 1.1rem; margin-bottom: 1rem; }
             .concept-list { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -598,7 +598,7 @@ public namespace underlayer_web {
             .concept-name { flex: 1; font-size: 0.9rem; color: hsl(var(--foreground)); }
             .concept-status { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 4px; }
             .status-mastered { background: hsl(142 76% 36% / 10%); color: hsl(142 76% 36%); }
-            .status-learning { background: hsl(38 92% 50% / 10%); color: hsl(38 92% 50%); }
+            .status-learning { background: hsl(38 92% 50% / 10%); color: hsl(38 92% 32%); }
             .status-reviewing { background: hsl(0 84% 60% / 10%); color: hsl(0 84% 60%); }
             .status-not-started { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
             .table-container { overflow-x: auto; }

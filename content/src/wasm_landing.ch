@@ -40,14 +40,14 @@ public func render_wasm_landing() : string {
                            align-items: baseline; gap: 1rem; background: #fff; }
         .concept-list a { color: #1d4ed8; text-decoration: none; font-weight: 500; }
         .concept-list a:hover { text-decoration: underline; }
-        .concept-time { color: #6b7280; font-size: 0.85rem; white-space: nowrap; }
-        .module-note { font-size: 0.9rem; color: #6b7280; margin-top: 0.75rem; line-height: 1.6; }
+        .concept-time { color: hsl(var(--muted-foreground)); font-size: 0.85rem; white-space: nowrap; }
+        .module-note { font-size: 0.9rem; color: hsl(var(--muted-foreground)); margin-top: 0.75rem; line-height: 1.6; }
         .callout { border-left: 4px solid #3b82f6; background: #eff6ff; padding: 1rem 1.1rem;
                    border-radius: 0 8px 8px 0; margin: 1.5rem 0; line-height: 1.65; }
         .callout-warn { border-left-color: #f59e0b; background: #fffbeb; }
         .callout strong { display: block; margin-bottom: 0.35rem; }
         .course-footer-note { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;
-                              color: #6b7280; line-height: 1.65; font-size: 0.95rem; }
+                              color: hsl(var(--muted-foreground)); line-height: 1.65; font-size: 0.95rem; }
         code { background: #f3f4f6; padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.9em; }
     }
 

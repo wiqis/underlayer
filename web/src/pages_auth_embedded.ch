@@ -60,6 +60,8 @@ public namespace underlayer_web {
         underlayer_content::render_embedded_auth_runtime(&mut page)
         #css {
             body { margin: 0; }
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .ul-auth-card { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); color: hsl(var(--card-foreground)); box-shadow: var(--shadow); }
             .ul-auth-card h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
             .ul-auth-subtitle { margin: 0; color: hsl(var(--muted-foreground)); font-size: 0.9rem; line-height: 1.5; }
@@ -126,9 +128,11 @@ public namespace underlayer_web {
                 .then(function () { window.location.href = '/'; });
         }
         #css {
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .ul-signout { max-width: 34rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: var(--font-sans); }
             .ul-signout h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-            .ul-signout a { color: hsl(var(--primary)); }
+            .ul-signout a { color: hsl(var(--brand-text)); }
         }
         var html_out = page.toString()
         return send_html(&html_out)

@@ -53,7 +53,7 @@ public namespace underlayer_web {
             .skip-link:focus { top: 0; } :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
-            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(var(--primary)); }
+            .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; } .nav-brand:hover { color: hsl(var(--brand-text)); }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
@@ -83,7 +83,7 @@ public namespace underlayer_web {
             .plan-row.status-completed { border-left-color: hsl(142 76% 36%); } .plan-row.status-skipped { border-left-color: hsl(var(--muted)); opacity: 0.75; }
             .plan-info { flex: 1; min-width: 0; } .plan-date { font-weight: 600; font-size: 0.95rem; }
             .plan-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.8rem; color: hsl(var(--muted-foreground)); margin-top: 0.2rem; }
-            .badge { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(var(--primary) / 12%); color: hsl(var(--primary)); }
+            .badge { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(var(--primary) / 12%); color: hsl(var(--brand-text)); }
             .badge-completed { background: hsl(142 76% 36% / 14%); color: hsl(142 76% 30%); } .badge-skipped { background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
             .empty-state { text-align: center; padding: 2.5rem 1rem; border: 1px dashed hsl(var(--border)); border-radius: 10px; color: hsl(var(--muted-foreground)); }
             .empty-state h3 { margin: 0 0 0.5rem 0; color: hsl(var(--foreground)); } .empty-state p { margin: 0; font-size: 0.9rem; }

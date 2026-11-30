@@ -49,13 +49,21 @@ public namespace underlayer_web {
             .my-sub { font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .my-nums { margin-left: auto; text-align: right; }
             .my-pct { font-weight: 700; font-size: 0.95rem; }
-            .my-track { width: 90px; height: 6px; background: hsl(var(--secondary)); border-radius: 9999px; overflow: hidden; margin-top: 0.25rem; }
+            .my-track { width: 90px; max-width: 100%; height: 6px; background: hsl(var(--secondary)); border-radius: 9999px; overflow: hidden; margin-top: 0.25rem; }
             .my-fill { height: 100%; width: 0%; background: hsl(var(--primary)); border-radius: 9999px; }
+            /* UI-6-06: at 420px the 90px right-hand column (nums / pct / track)
+               pushed scrollWidth to 426. Let it wrap to its own full-width row
+               so the document never scrolls sideways. */
+            @media (max-width: 640px) {
+                .my-row { flex-wrap: wrap; }
+                .my-nums { margin-left: 0; width: 100%; min-width: 0; text-align: left; }
+                .my-track { width: 100%; }
+            }
             .my-empty { font-size: 0.9rem; color: hsl(var(--muted-foreground)); padding: 0.75rem 0; }
             .score-empty-note { display: none; margin: 0 0 1rem; font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .score-empty .score-row { display: none; }
             .score-empty .score-empty-note { display: block; }
-            .my-link { color: hsl(var(--primary)); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+            .my-link { color: hsl(var(--brand-text)); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
             .my-link:hover { text-decoration: underline; }
             .my-fail { padding: 0.6rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .my-fail:last-child { border-bottom: none; }

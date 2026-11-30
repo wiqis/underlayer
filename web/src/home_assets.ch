@@ -7,13 +7,13 @@ public namespace underlayer_web {
     func render_home_css(page : &mut HtmlPage) {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            a { color: hsl(var(--primary)); text-decoration: none; }
+            a { color: hsl(var(--brand-text)); text-decoration: none; }
             a:hover { text-decoration: underline; }
             :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
 
             .home-hero { border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--accent)); padding: 4rem 1.5rem; }
             .home-hero-inner { max-width: 720px; margin: 0 auto; text-align: center; }
-            .home-eyebrow { margin: 0 0 0.75rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: hsl(var(--primary)); }
+            .home-eyebrow { margin: 0 0 0.75rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: hsl(var(--brand-text)); }
             .home-hero h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 1rem; letter-spacing: -0.03em; }
             .home-lede { font-size: 1.1rem; color: hsl(var(--muted-foreground)); max-width: 60ch; margin: 0 auto; }
             .home-actions { margin: 2rem 0 0.5rem; }
@@ -46,7 +46,7 @@ public namespace underlayer_web {
             .search-hint { padding: 0.5rem 1.25rem; font-size: 0.8rem; color: hsl(var(--muted-foreground)); border-top: 1px solid hsl(var(--border)); }
             .search-result-title { font-weight: 600; }
             .search-result-course { font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
-            .search-result-more { color: hsl(var(--primary)); font-weight: 600; }
+            .search-result-more { color: hsl(var(--brand-text)); font-weight: 600; }
 
             @media (max-width: 700px) {
                 .home-hero { padding: 2.5rem 1rem; }

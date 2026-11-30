@@ -10,7 +10,7 @@ public namespace underlayer_web {
     public func render_index_css(page : &mut HtmlPage) {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            a { color: hsl(var(--primary)); text-decoration: none; }
+            a { color: hsl(var(--brand-text)); text-decoration: none; }
             a:hover { text-decoration: underline; }
             :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .container { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
@@ -33,15 +33,15 @@ public namespace underlayer_web {
             .course-search { flex: 1 1 16rem; min-height: 2.75rem; padding: 0.6rem 0.85rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 0.95rem; }
             .course-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
             .filter-chip { min-height: 2.4rem; padding: 0.35rem 0.8rem; border: 1px solid hsl(var(--border)); border-radius: 9999px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font-size: 0.85rem; cursor: pointer; }
-            .filter-chip:hover { border-color: hsl(var(--primary)); color: hsl(var(--foreground)); }
-            .filter-chip.is-active { border-color: hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-weight: 600; }
+            .filter-chip:hover { border-color: hsl(var(--brand-text)); color: hsl(var(--foreground)); }
+            .filter-chip.is-active { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); color: hsl(var(--foreground)); font-weight: 600; }
             .course-count { flex-basis: 100%; margin: 0; color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
             .course-empty { margin: 1rem 0 0; padding: 1rem; border: 1px dashed hsl(var(--border)); border-radius: 8px; color: hsl(var(--muted-foreground)); font-size: 0.95rem; }
             .course-empty[hidden] { display: none; }
             .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
             .course-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; }
             .course-card[hidden] { display: none; }
-            .course-card:hover { border-color: hsl(var(--primary)); }
+            .course-card:hover { border-color: hsl(var(--brand-text)); }
             .course-card h3 { font-size: 1.1rem; margin: 0 0 0.4rem; line-height: 1.35; }
             .course-desc { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0 0 0.9rem; }
             .course-stats { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 0; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
@@ -51,23 +51,23 @@ public namespace underlayer_web {
             .route-grid { display: grid; gap: 1rem; }
             .route-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 0.4rem 1.25rem; }
             .route-card[open] { border-left: 4px solid hsl(var(--primary)); }
-            .route-card:target { border-color: hsl(var(--primary)); }
+            .route-card:target { border-color: hsl(var(--brand-text)); }
             .route-summary { cursor: pointer; list-style: none; padding: 0.9rem 0; }
             .route-summary::-webkit-details-marker { display: none; }
-            .route-summary::before { content: "+"; display: inline-block; width: 1.4rem; color: hsl(var(--primary)); font-weight: 700; }
+            .route-summary::before { content: "+"; display: inline-block; width: 1.4rem; color: hsl(var(--brand-text)); font-weight: 700; }
             .route-card[open] .route-summary::before { content: "-"; }
             .route-title { font-size: 1.1rem; font-weight: 700; }
             .route-tagline { display: block; margin-left: 1.4rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .route-steps { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.55rem; }
             .route-step { border-top: 1px solid hsl(var(--border)); padding: 0.85rem 0 0.35rem; }
             .step-head { display: flex; align-items: baseline; gap: 0.7rem; }
-            .step-num { background: hsl(var(--accent)); color: hsl(var(--primary)); border-radius: 9999px; min-width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
+            .step-num { background: hsl(var(--accent)); color: hsl(var(--brand-text)); border-radius: 9999px; min-width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
             .step-course { font-weight: 600; font-size: 1rem; }
             .step-course.step-missing { color: hsl(var(--muted-foreground)); font-style: italic; }
             .step-why { margin: 0.35rem 0 0.2rem; color: hsl(var(--foreground)); font-size: 0.92rem; max-width: 80ch; }
             .step-time { margin: 0 0 0.4rem; color: hsl(var(--muted-foreground)); font-size: 0.82rem; }
             .step-why-detail { margin: 0.35rem 0 0; }
-            .step-why-detail summary { cursor: pointer; color: hsl(var(--primary)); font-size: 0.85rem; font-weight: 600; }
+            .step-why-detail summary { cursor: pointer; color: hsl(var(--brand-text)); font-size: 0.85rem; font-weight: 600; }
             .step-why-full { color: hsl(var(--muted-foreground)); font-size: 0.9rem; max-width: 80ch; margin: 0.5rem 0; }
             .step-prereqs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.5rem; }
             .prereq-label { color: hsl(var(--muted-foreground)); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -75,7 +75,7 @@ public namespace underlayer_web {
             .prereq-none { color: hsl(var(--muted-foreground)); font-size: 0.82rem; }
             .route-check { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 3px solid hsl(var(--primary)); border-radius: 8px; padding: 0.9rem 1.1rem; margin-top: 1.5rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
             .route-check p { margin: 0.2rem 0; }
-            .check-ok { color: hsl(var(--primary)); }
+            .check-ok { color: hsl(var(--brand-text)); }
             .check-bad { font-weight: 600; }
             .check-list { margin: 0.25rem 0 0 1.25rem; }
 

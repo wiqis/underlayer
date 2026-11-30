@@ -181,12 +181,12 @@ public namespace underlayer_web {
             .energy-subtitle { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0 0 1rem; }
             .energy-options { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
             .energy-btn { padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); cursor: pointer; font-size: 0.85rem; }
-            .energy-btn.selected { border-color: hsl(var(--primary)); background: hsl(var(--primary) / 8%); }
+            .energy-btn.selected { border-color: hsl(var(--brand-text)); background: hsl(var(--primary) / 8%); }
             .energy-break { border: 1px solid hsl(var(--border)); border-radius: 12px; background: hsl(var(--card)); padding: 1.25rem; margin-bottom: 1.5rem; text-align: center; }
             .energy-break p { color: hsl(var(--muted-foreground)); }
             .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
             .mode-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.25rem; cursor: pointer; transition: all 0.15s; }
-            .mode-card:hover { border-color: hsl(var(--primary)); box-shadow: 0 2px 8px hsl(var(--primary) / 20%); }
+            .mode-card:hover { border-color: hsl(var(--brand-text)); box-shadow: 0 2px 8px hsl(var(--primary) / 20%); }
             .mode-card h3 { font-size: 1rem; margin-bottom: 0.35rem; color: hsl(var(--foreground)); }
             .mode-card p { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin: 0; }
             .concept-picker-wrap { max-width: 420px; margin: -1.5rem auto 2rem; padding: 0.75rem 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; }
@@ -627,7 +627,10 @@ public namespace underlayer_web {
                     document.getElementById("card-concept").textContent = "Nothing reviewed";
                     document.getElementById("card-prompt").textContent = "No cards were reviewed. Open a lesson when you are ready.";
                 } else {
-                    document.getElementById("card-prompt").textContent = "Session finished. You reviewed " + reviewed + " concepts.";
+                    // UI-6-10: neutral, correctly pluralised count.
+                    document.getElementById("card-prompt").textContent =
+                        "Session finished. You reviewed " + reviewed +
+                        (reviewed === 1 ? " concept." : " concepts.");
                     document.getElementById("card-concept").textContent = "All done";
                 }
                 var actions = document.getElementById("review-actions");

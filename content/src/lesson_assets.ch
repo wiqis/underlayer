@@ -22,7 +22,7 @@ public namespace underlayer_content {
             .lesson-meta { color: hsl(var(--muted-foreground)); font-size: 0.875rem; margin-bottom: 2rem; }
             .lesson h1 { font-size: 1.75rem; margin-bottom: 0.5rem; line-height: 1.3; }
             .unit { margin-bottom: 1.5rem; padding: 1.5rem; border-radius: 10px; border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--primary)); background: hsl(var(--card)); color: hsl(var(--foreground)); }
-            .unit-why, .unit-model, .unit-reality, .unit-example, .unit-interact, .unit-retrieve, .unit-apply, .unit-connect { border-left-color: hsl(var(--primary)); background: hsl(var(--card)); }
+            .unit-why, .unit-model, .unit-reality, .unit-example, .unit-interact, .unit-retrieve, .unit-apply, .unit-connect { border-left-color: hsl(var(--brand-text)); background: hsl(var(--card)); }
             .unit h2 { font-size: 1.15rem; margin: 0 0 0.75rem 0; }
             .unit p { margin: 0.5rem 0; }
             .unit ul, .unit ol { margin: 0.5rem 0; padding-left: 1.4rem; }
@@ -38,24 +38,24 @@ public namespace underlayer_content {
             .formula { background: hsl(var(--card)); border: 1px dashed hsl(var(--border)); border-radius: 6px; padding: 0.6rem 0.9rem; margin: 0.75rem 0; font-family: ui-monospace, monospace; font-size: 0.95rem; color: hsl(var(--foreground)); }
             .quiz { margin-top: 1rem; }
             .quiz-option { display: block; width: 100%; min-height: 2.75rem; padding: 0.75rem 1rem; margin: 0.5rem 0; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); cursor: pointer; text-align: left; font-size: 1rem; color: hsl(var(--foreground)); }
-            .quiz-option:hover:not(:disabled) { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
-            .quiz-option.correct { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
-            .quiz-option.wrong { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
+            .quiz-option:hover:not(:disabled) { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); }
+            .quiz-option.correct { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); }
+            .quiz-option.wrong { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); }
             .quiz-option:disabled { cursor: default; }
             .quiz-feedback { margin-top: 0.75rem; font-size: 0.9rem; min-height: 1.25rem; }
             .fill-blank { padding: 0.4rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 4px; width: 7rem; font-family: ui-monospace, monospace; font-size: 0.95rem; margin: 0 0.25rem; background: hsl(var(--card)); color: hsl(var(--foreground)); }
             .fill-blank:focus { outline: 2px solid hsl(var(--primary)); outline-offset: 1px; }
-            .fill-blank.correct { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
-            .fill-blank.wrong { border-color: hsl(var(--primary)); background: hsl(var(--accent)); }
+            .fill-blank.correct { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); }
+            .fill-blank.wrong { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); }
             .fill-check-btn { margin-top: 0.75rem; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); cursor: pointer; font-size: 1rem; color: hsl(var(--foreground)); }
-            .fill-check-btn:hover { background: hsl(var(--accent)); border-color: hsl(var(--primary)); }
+            .fill-check-btn:hover { background: hsl(var(--accent)); border-color: hsl(var(--brand-text)); }
             .fill-feedback { margin-top: 0.5rem; font-size: 0.9rem; }
             .lesson details { margin: 0.75rem 0; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 6px; padding: 0.6rem 0.9rem; color: hsl(var(--foreground)); }
             .lesson summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
             .lesson-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border)); font-size: 0.9rem; }
-            .lesson-footer a { color: hsl(var(--primary)); text-decoration: none; }
+            .lesson-footer a { color: hsl(var(--brand-text)); text-decoration: none; }
             .lesson-footer a:hover { text-decoration: underline; }
-            .back-link { display: inline-block; margin-bottom: 1rem; color: hsl(var(--primary)); text-decoration: none; font-size: 0.9rem; }
+            .back-link { display: inline-block; margin-bottom: 1rem; color: hsl(var(--brand-text)); text-decoration: none; font-size: 0.9rem; }
             .back-link:hover { text-decoration: underline; }
             .course-description { font-size: 1.05rem; color: #4b5563; margin: 0.5rem 0; }
             .module-list { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem; }
@@ -63,7 +63,7 @@ public namespace underlayer_content {
             .concept-list { list-style: none; padding: 0; margin: 0.5rem 0 0 0; }
             .concept-list li { padding: 0.4rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .concept-list li:last-child { border-bottom: none; }
-            .concept-list a { color: hsl(var(--primary)); text-decoration: none; }
+            .concept-list a { color: hsl(var(--brand-text)); text-decoration: none; }
             .concept-list a:hover { text-decoration: underline; }
             /* H15 — reserve space for visual blocks that used to arrive after
                first paint (hex dumps, tables, figures, quiz controls). Layout

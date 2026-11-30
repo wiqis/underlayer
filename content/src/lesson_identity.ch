@@ -35,12 +35,16 @@
 //                        "username":"","display_name":"","avatar_url":""}
 //   401 with {"error":"unauthorized"} when there is no valid session.
 //
-// WHICH NAME, AND WHY display_name FIRST.  Four candidate fields come back and
-// three are empty strings on a fresh account.  display_name is what a learner
-// set for themselves, username is what they chose at signup, name is what was
-// typed at registration.  The first non-empty one wins, and if all three are
-// empty the reader gets "Sign in" rather than an empty slot -- which is the
-// honest thing to render for an account with no name on it.
+// WHICH NAME, AND WHY A RESOLVED SESSION DECIDES, NOT A NAME.  UI-6-01: a brand
+// new learner registers with only an email and password, so display_name,
+// username and name are ALL empty strings even though /api/auth/me answers 200.
+// Deriving "signed in" from a non-empty name therefore rendered "Sign in" to a
+// cookie-authenticated learner and hid the lesson tools.  The authoritative
+// signal is the /api/auth/me result itself: me !== null means the server
+// resolved a session.  The name is only a LABEL: first non-empty of
+// display_name / username / name, then the email local part, then the neutral
+// "Account".  The same resolved flag feeds __ulIdentitySignedIn, the nav chip
+// and __ulBootTools through __ulWhenIdentity, so they can never disagree.
 //
 // NO TOKEN MEANS NO REQUEST AT ALL.  Backend-optional: on a file:// URL with no
 // server the page still has to render its full lesson, and asking a server that
@@ -122,13 +126,24 @@ public namespace underlayer_content {
                 if (staticOpener) { staticOpener.hidden = true; }
                 slot.textContent = '';
                 var who = '';
+                // UI-6-01: a resolved /api/auth/me result IS the signed-in
+                // signal. A blank display name must not turn a real session
+                // into "Sign in" and strip the lesson tools.
+                var signedIn = !!(me && !me.error);
                 if (me) {
-                    if (me.display_name) { who = me.display_name; } else { if (me.username) { who = me.username; } else { if (me.name) { who = me.name; } } }
+                    if (me.display_name) { who = me.display_name; }
+                    else if (me.username) { who = me.username; }
+                    else if (me.name) { who = me.name; }
+                    else if (me.email) {
+                        var at = me.email.indexOf('@');
+                        who = at > 0 ? me.email.substring(0, at) : me.email;
+                    }
+                    else { who = 'Account'; }
                 }
                 // The one authoritative signed-in signal for client controls.
                 // Cookie-only sessions resolve here even with no token in
-                // localStorage, so the lesson tools can be wired for them.
-                window.__ulIdentitySignedIn = who.length > 0;
+                // localStorage, and even with an entirely blank profile.
+                window.__ulIdentitySignedIn = signedIn;
                 window.__ulIdentityResolved = true;
                 var watchers = window.__ulIdentityWatchers || [];
                 var wi = 0;
@@ -140,7 +155,7 @@ public namespace underlayer_content {
                 // One identity answer drives the one lesson advisory too: a
                 // signed-in reader never sees it, not even for a paint frame.
                 if (typeof window.__ulPaintSigninAdvisory === 'function') {
-                    window.__ulPaintSigninAdvisory(who.length > 0);
+                    window.__ulPaintSigninAdvisory(signedIn);
                 }
                 // A compact, NON-SENSITIVE display name is kept so an offline
                 // reload (which cannot reach /api/auth/me) can still show who
@@ -290,10 +305,10 @@ public namespace underlayer_content {
 
     public func render_identity_css(page : &mut HtmlPage) {
         #css {
-            .ul-signin { font-size: 0.9rem; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; white-space: nowrap; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0.5rem 0.7rem; border-radius: 6px; }
+            .ul-signin { font-size: 0.9rem; font-weight: 600; color: hsl(var(--brand-text)); text-decoration: none; white-space: nowrap; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0.5rem 0.7rem; border-radius: 6px; }
             .ul-signin:hover { text-decoration: underline; background: hsl(var(--accent)); }
             .ul-signed-in { color: hsl(var(--muted-foreground)); }
-            .ul-signed-in:hover { color: hsl(var(--primary)); }
+            .ul-signed-in:hover { color: hsl(var(--brand-text)); }
             .ul-signout { font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 0.65rem; min-height: 2.75rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); cursor: pointer; white-space: nowrap; }
             .ul-signout:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
             .nav-identity { display: inline-flex; align-items: center; gap: 0.4rem; }

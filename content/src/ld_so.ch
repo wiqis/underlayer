@@ -195,7 +195,7 @@ dpkg -S /lib/x86_64-linux-gnu/libc.so.6</pre></div>
         .order-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; background: white; cursor: grab; user-select: none; }
         .order-item:active { cursor: grabbing; background: #f9fafb; }
         .order-item.dragging { opacity: 0.5; border-style: dashed; }
-        .order-num { font-weight: 600; color: #6b7280; min-width: 1.5rem; }
+        .order-num { font-weight: 600; color: hsl(var(--muted-foreground)); min-width: 1.5rem; }
         .order-text { flex: 1; }
         .order-item.correct { border-color: #059669; background: #ecfdf5; }
         .order-item.wrong { border-color: #dc2626; background: #fef2f2; }

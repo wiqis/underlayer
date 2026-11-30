@@ -18,7 +18,7 @@ public namespace underlayer_web {
     public func render_search_css(page : &mut HtmlPage) {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-            a { color: hsl(var(--primary)); text-decoration: none; }
+            a { color: hsl(var(--brand-text)); text-decoration: none; }
             a:hover { text-decoration: underline; }
             :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
             .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
@@ -29,10 +29,10 @@ public namespace underlayer_web {
             .search-form input[type="search"] { width: 100%; padding: 0.8rem 1rem; font-size: 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
             .search-form label { font-size: 0.85rem; font-weight: 600; color: hsl(var(--foreground)); display: block; margin-bottom: 0.3rem; }
             .search-form input[type="text"], .search-form select { padding: 0.65rem 0.75rem; font-size: 0.9rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; max-width: 100%; }
-            .search-form input[type="search"]:focus, .search-form input[type="text"]:focus, .search-form select:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 18%); }
+            .search-form input[type="search"]:focus, .search-form input[type="text"]:focus, .search-form select:focus { outline: none; border-color: hsl(var(--brand-text)); box-shadow: 0 0 0 3px hsl(var(--primary) / 18%); }
             .pager { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 0; }
             .pager-link { display: inline-block; min-width: 2.25rem; text-align: center; padding: 0.4rem 0.6rem; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 0.9rem; }
-            .pager-link[data-rel=" page"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+            .pager-link[data-rel=" page"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--brand-text)); }
             .result-note { color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .btn { display: inline-block; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer; border: none; text-decoration: none; }
             .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
@@ -53,7 +53,7 @@ public namespace underlayer_web {
             .result-course::before { content: "in "; }
             .result-snippet { margin: 0 0 0.5rem; font-size: 0.92rem; color: hsl(var(--foreground)); max-width: 90ch; }
             .result-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; color: hsl(var(--muted-foreground)); }
-            .matched { background: hsl(217 91% 60% / 10%); color: hsl(var(--primary)); border-radius: 9999px; padding: 0.1rem 0.55rem; }
+            .matched { background: hsl(217 91% 60% / 10%); color: hsl(var(--brand-text)); border-radius: 9999px; padding: 0.1rem 0.55rem; }
             @media (max-width: 700px) { .search-form { flex-direction: column; } .container { padding: 1rem; } }
         }
     }

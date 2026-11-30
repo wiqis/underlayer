@@ -184,6 +184,103 @@ def _token_contrast_check():
           'computed %.2f:1' % white_on_brand)
 
 
+def _tokens_on_line(text, line_marker):
+    """All --token: H S% L% triples declared on one CSS declaration line."""
+    m = re.search(r'^[^\n]*' + re.escape(line_marker) + r'[^\n]*$', text, re.M)
+    if not m:
+        return {}
+    out = {}
+    for token, h, s, l in re.findall(r'--([\w-]+):\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%', m.group(0)):
+        out[token] = (float(h), float(s), float(l))
+    return out
+
+
+def _light_theme_contrast_check():
+    """UI-6-02 / UI-6-07: computed contrast for LIGHT and DARK text tokens.
+
+    The r5 assertion covered dark ink on the brand-orange FILL but not orange
+    used as text. 163 leaf nodes failed in Light because --primary (a fill)
+    is only 3.14:1 on white. This check proves the distinct --brand-text
+    FOREGROUND token clears AA on both surfaces, that muted metadata and the
+    amber statistics clear AA, and that the first Tab stop (skip-link) and the
+    queue badges use the same safe foreground. A negative plant proves the
+    old white-on-orange pairing is still rejected.
+    """
+    source = Path(__file__).resolve().parent.parent / 'content/src/lesson_nav_css.ch'
+    text = source.read_text(encoding='utf-8', errors='replace')
+    light = _tokens_on_line(text, 'html:root {')
+    dark = _tokens_on_line(text, 'html.dark {')
+    # --nav-ring lives on the shared :root declaration line, not html:root.
+    root_line = _tokens_on_line(text, ':root { --nav-card')
+    if 'nav-ring' in root_line:
+        light['nav-ring'] = root_line['nav-ring']
+
+    for name, tokens in (('Light', light), ('Dark', dark)):
+        check('%s: brand-text token declared' % name, 'brand-text' in tokens)
+        check('%s: card/background tokens declared' % name,
+              'card' in tokens and 'background' in tokens)
+        if 'brand-text' not in tokens or 'card' not in tokens or 'background' not in tokens:
+            continue
+        brand = _hsl_to_rgb(*tokens['brand-text'])
+        card = _hsl_to_rgb(*tokens['card'])
+        bg = _hsl_to_rgb(*tokens['background'])
+        ratio_card = _contrast(brand, card)
+        ratio_bg = _contrast(brand, bg)
+        check('%s: brand-text on card clears 4.5:1 (UI-6-02)' % name,
+              ratio_card >= 4.5, 'computed %.2f:1' % ratio_card)
+        check('%s: brand-text on page background clears 4.5:1 (UI-6-02)' % name,
+              ratio_bg >= 4.5, 'computed %.2f:1' % ratio_bg)
+
+    # Active nav text uses --nav-ring in Light; it must be the brand foreground.
+    if 'nav-ring' in light and 'card' in light:
+        nav_ratio = _contrast(_hsl_to_rgb(*light['nav-ring']), _hsl_to_rgb(*light['card']))
+        check('Light: active nav text (--nav-ring) clears 4.5:1 (UI-6-02)',
+              nav_ratio >= 4.5, 'computed %.2f:1' % nav_ratio)
+
+    # Muted metadata was 4.4:1 on the light muted surface.
+    muted_fg = light.get('muted-foreground')
+    muted_bg = light.get('muted')
+    if muted_fg and muted_bg:
+        ratio = _contrast(_hsl_to_rgb(*muted_fg), _hsl_to_rgb(*muted_bg))
+        check('Light: muted metadata clears 4.5:1 (UI-6-02)', ratio >= 4.5,
+              'computed %.2f:1' % ratio)
+
+    # Amber statistics: hsl(38 92% 50%) was 2.13:1.
+    amber = re.search(r'color:\s*hsl\(38\s+92%\s+(\d+)%\)',
+                      (Path(__file__).resolve().parent.parent /
+                       'web/src/handlers_progress_page.ch').read_text(encoding='utf-8'))
+    check('amber stat colour is darkened (UI-6-02)', amber is not None and int(amber.group(1)) <= 32,
+          amber.group(1) + '%' if amber else 'not found')
+    if amber:
+        ratio = _contrast(_hsl_to_rgb(38, 92, int(amber.group(1))), (1.0, 1.0, 1.0))
+        check('Light: amber stat on white clears 4.5:1 (UI-6-02)', ratio >= 4.5,
+              'computed %.2f:1' % ratio)
+
+    skip = re.search(r'\.skip-link\s*\{[^}]*\}', text, re.S)
+    check('skip-link uses the dark primary-foreground (UI-6-07)',
+          skip is not None and 'color: hsl(var(--primary-foreground))' in skip.group(0)
+          and 'color: white' not in skip.group(0))
+
+    dash = (Path(__file__).resolve().parent.parent /
+            'web/src/dashboard_assets.ch').read_text(encoding='utf-8')
+    badge = re.search(r'\.queue-badge\s*\{[^}]*\}', dash, re.S)
+    check('queue badges use foreground on accent, not orange text (UI-6-02/07)',
+          badge is not None and 'color: hsl(var(--foreground))' in badge.group(0)
+          and 'color: hsl(var(--primary))' not in badge.group(0))
+
+    # Negative plants: both old pairings must still be rejected by THIS check.
+    brand_bg = light.get('primary', (11.0, 100.0, 60.0))
+    white_on_brand = _contrast((1.0, 1.0, 1.0), _hsl_to_rgb(*brand_bg))
+    check('negative plant: white skip-link on brand orange would fail',
+          white_on_brand < 4.5, 'computed %.2f:1' % white_on_brand)
+    orange_text = _contrast(_hsl_to_rgb(*brand_bg), (1.0, 1.0, 1.0))
+    check('negative plant: brand orange as text on white would fail',
+          orange_text < 4.5, 'computed %.2f:1' % orange_text)
+    old_amber = _contrast(_hsl_to_rgb(38, 92, 50), (1.0, 1.0, 1.0))
+    check('negative plant: old amber stat hsl(38 92% 50%) would fail',
+          old_amber < 4.5, 'computed %.2f:1' % old_amber)
+
+
 def main():
     print('theme_check against ' + BASE)
 
@@ -325,6 +422,9 @@ def main():
     # ------------------------------------------------------------------
     print('\n[7] token contrast (UI-5-12)')
     _token_contrast_check()
+
+    print('\n[8] light + dark text contrast (UI-6-02 / UI-6-07)')
+    _light_theme_contrast_check()
 
     print('\n' + ('theme_check: ALL %d CHECKS PASSED' % len(checks)
                   if not failures

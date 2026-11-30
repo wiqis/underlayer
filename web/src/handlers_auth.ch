@@ -159,6 +159,13 @@ public namespace underlayer_web {
         var email = json_get_str(&parsed, "email")
         var password = json_get_str(&parsed, "password")
         var name = json_get_str(&parsed, "name")
+        // UI-6-01: accept display_name as an additive alias. A client that
+        // sends {"display_name": "..."} with no `name` used to store a blank
+        // label; /api/auth/me then answered 200 with three empty name fields.
+        // The identity painter no longer mistakes that for signed-out, but
+        // honouring the field here means the learner's chosen label survives.
+        var display_name = json_get_str(&parsed, "display_name")
+        if(name.size() == 0) { name = display_name.copy() }
         if(email.size() == 0) {
             var err = string("email is required")
             return send_error(400u, &err)
@@ -214,12 +221,24 @@ public namespace underlayer_web {
         prof_sql.append_string(&learner_safe)
         prof_sql.append_view("', '")
         prof_sql.append_string(&name_safe)
-        prof_sql.append_view("', '', ")
+        // UI-6-01: username has a UNIQUE index. Inserting the empty string for
+        // every new learner meant the SECOND registration onward was silently
+        // ignored by INSERT OR IGNORE, so no profile row existed at all and
+        // /api/auth/me reported empty name fields for a real account. NULL is
+        // not equal to NULL under SQLite's UNIQUE rule, so each learner gets
+        // a profile; the display name is then asserted by the UPDATE below.
+        prof_sql.append_view("', NULL, ")
         prof_sql.append_view(now_str.to_view())
         prof_sql.append_view(", ")
         prof_sql.append_view(now_str.to_view())
         prof_sql.append_view(")")
         underlayer_db::exec_sql(db, &raw prof_sql)
+        var upd_sql = string("UPDATE learner_profiles SET display_name = '")
+        upd_sql.append_string(&name_safe)
+        upd_sql.append_view("' WHERE learner_id = '")
+        upd_sql.append_string(&learner_safe)
+        upd_sql.append_view("'")
+        underlayer_db::exec_sql(db, &raw upd_sql)
         var set_sql = string("INSERT OR IGNORE INTO learner_settings (learner_id, created_at, updated_at) VALUES ('")
         set_sql.append_string(&learner_safe)
         set_sql.append_view("', ")

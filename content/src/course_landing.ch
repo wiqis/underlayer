@@ -172,7 +172,7 @@ using underlayer_models::Course
             .prereq-lead, .prereq-status, .course-time, .enrol-state { color: hsl(var(--muted-foreground)); font-size: 0.9rem; margin: 0.5rem 0; }
             .prereq-list { margin: 0.75rem 0; padding-left: 1.5rem; }
             .prereq-list li { margin-bottom: 0.35rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
-            .prereq-list a { color: hsl(var(--primary)); }
+            .prereq-list a { color: hsl(var(--brand-text)); }
             .concept-minutes { color: hsl(var(--muted-foreground)); font-size: 0.8rem; white-space: nowrap; }
             .enrol-state.gated { color: hsl(25 90% 55%); }
             @media (max-width: 640px) { .course-prereqs { padding: 1rem; } }

@@ -46,7 +46,7 @@ public namespace underlayer_web {
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--brand-text)); text-decoration: none; }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
@@ -74,14 +74,14 @@ public namespace underlayer_web {
             .muted { color: hsl(var(--muted-foreground)); }
             .cert-list { display: flex; flex-direction: column; gap: 1rem; }
             .cert-card { display: block; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(45 93% 47%); border-radius: 10px; padding: 1.25rem; text-decoration: none; transition: all 0.15s; }
-            .cert-card:hover { border-color: hsl(var(--primary)); border-left-color: hsl(45 93% 47%); text-decoration: none; transform: translateY(-2px); }
+            .cert-card:hover { border-color: hsl(var(--brand-text)); border-left-color: hsl(45 93% 47%); text-decoration: none; transform: translateY(-2px); }
             .cert-title { font-size: 1.1rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 0.25rem; }
             .cert-meta { font-size: 0.82rem; color: hsl(var(--muted-foreground)); display: flex; gap: 1rem; flex-wrap: wrap; }
             .cert-id { font-family: monospace; }
             .empty-state { text-align: center; padding: 3rem 1rem; background: hsl(var(--card)); border: 1px dashed hsl(var(--border)); border-radius: 10px; }
             .empty-state h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
             .empty-state p { color: hsl(var(--muted-foreground)); margin-bottom: 1rem; }
-            .empty-state a { color: hsl(var(--primary)); text-decoration: none; font-weight: 600; }
+            .empty-state a { color: hsl(var(--brand-text)); text-decoration: none; font-weight: 600; }
             .empty-state a:hover { text-decoration: underline; }
             @media (max-width: 768px) {
                 .container { padding: 1rem; }

@@ -30,9 +30,10 @@ public namespace underlayer_web {
                         <h1>Forgot Password</h1>
                         <p class="auth-subtitle">Enter your email and we'll send you a reset link</p>
                     </div>
-                    <div id="success-msg" class="auth-success" style="display:none;">
+                    <div id="success-msg" class="auth-success" role="status" style="display:none;">
                         <strong>Check your email.</strong> We sent a password reset link to the address you provided.
                     </div>
+                    <div id="forgot-error" class="auth-message auth-error" role="alert" hidden></div>
                     <form id="forgotForm" class="auth-form">
                         <div class="form-group">
                             <label for="email">Email</label>
@@ -49,10 +50,14 @@ public namespace underlayer_web {
 
         #css {
             body { margin: 0; }
+            /* UI-6-02: these pages draw no shared nav, so declare the brand
+               foreground locally. */
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .auth-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: hsl(var(--background)); font-family: system-ui, sans-serif; }
             .auth-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; margin: 1rem; box-shadow: 0 4px 20px hsl(var(--shadow)); }
             .auth-header { text-align: center; margin-bottom: 2rem; }
-            .auth-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--primary)); text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+            .auth-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--brand-text)); text-decoration: none; display: inline-block; margin-bottom: 1rem; }
             .auth-brand:hover { text-decoration: none; }
             .auth-header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .auth-subtitle { color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
@@ -60,32 +65,48 @@ public namespace underlayer_web {
             .form-group { margin-bottom: 1.25rem; }
             .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; color: hsl(var(--foreground)); }
             .form-group input[type="email"] { width: 100%; padding: 0.75rem; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 0.95rem; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
-            .form-group input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 15%); }
+            .form-group input:focus { outline: none; border-color: hsl(var(--brand-text)); box-shadow: 0 0 0 3px hsl(var(--primary) / 15%); }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.15s; text-align: center; text-decoration: none; }
             .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-primary:hover { background: hsl(var(--primary)); filter: brightness(0.9); }
             .btn-full { width: 100%; }
             .auth-footer { text-align: center; }
-            .auth-footer a { color: hsl(var(--primary)); text-decoration: none; font-size: 0.9rem; }
+            .auth-footer a { color: hsl(var(--brand-text)); text-decoration: none; font-size: 0.9rem; }
             .auth-footer a:hover { text-decoration: underline; }
             .auth-footer p { margin-top: 0.75rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .auth-success { background: hsl(142 76% 95%); border: 1px solid hsl(142 76% 80%); color: hsl(142 76% 30%); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; text-align: center; }
+            [hidden] { display: none !important; }
+            .auth-message { background: hsl(var(--accent)); border: 1px solid hsl(var(--border)); border-left: 3px solid hsl(0 72% 42%); color: hsl(var(--foreground)); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+            .auth-message a { color: hsl(var(--brand-text)); font-weight: 600; }
             @media (max-width: 480px) { .auth-card { padding: 1.5rem; margin: 0.75rem; } }
         }
 
         #js {
+            // UI-6-05: all feedback is inline and announced. No native alert().
+            function forgotError(text) {
+                var box = document.getElementById('forgot-error');
+                box.textContent = text;
+                box.hidden = false;
+            }
             document.getElementById('forgotForm').addEventListener('submit', function(e) {
                 e.preventDefault();
                 var email = document.getElementById('email').value;
+                var box = document.getElementById('forgot-error');
+                box.textContent = ''; box.hidden = true;
                 fetch('/api/auth/forgot-password', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: email })
-                }).then(function(r) { return r.json(); })
-                  .then(function(data) {
+                }).then(function(r) {
+                    return r.json().then(function(d) { return { ok: r.ok, data: d }; });
+                }).then(function(res) {
+                    if(!res.ok || (res.data && res.data.error)) {
+                        forgotError((res.data && res.data.error) || 'Could not send the reset link. Please try again.');
+                        return;
+                    }
                     document.getElementById('forgotForm').style.display = 'none';
                     document.getElementById('success-msg').style.display = 'block';
-                  }).catch(function() { alert('Network error. Please try again.'); });
+                }).catch(function() { forgotError('Network error. Please try again.'); });
             });
         }
 
@@ -112,8 +133,12 @@ public namespace underlayer_web {
                         <h1>Reset Password</h1>
                         <p class="auth-subtitle">Enter your new password below</p>
                     </div>
-                    <div id="success-msg" class="auth-success" style="display:none;">
+                    <div id="success-msg" class="auth-success" role="status" style="display:none;">
                         <strong>Password reset!</strong> Redirecting to sign in...
+                    </div>
+                    <div id="reset-error" class="auth-message auth-error" role="alert" hidden></div>
+                    <div id="reset-invalid" class="auth-message auth-error" role="alert" hidden>
+                        This reset link is invalid or has expired. <a href="/forgot-password">Request a new link</a>.
                     </div>
                     <form id="resetForm" class="auth-form">
                         <div class="form-group">
@@ -141,10 +166,14 @@ public namespace underlayer_web {
 
         #css {
             body { margin: 0; }
+            /* UI-6-02: these pages draw no shared nav, so declare the brand
+               foreground locally. */
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .auth-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: hsl(var(--background)); font-family: system-ui, sans-serif; }
             .auth-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; margin: 1rem; box-shadow: 0 4px 20px hsl(var(--shadow)); }
             .auth-header { text-align: center; margin-bottom: 2rem; }
-            .auth-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--primary)); text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+            .auth-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--brand-text)); text-decoration: none; display: inline-block; margin-bottom: 1rem; }
             .auth-brand:hover { text-decoration: none; }
             .auth-header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: hsl(var(--foreground)); }
             .auth-subtitle { color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
@@ -152,18 +181,21 @@ public namespace underlayer_web {
             .form-group { margin-bottom: 1.25rem; }
             .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; color: hsl(var(--foreground)); }
             .form-group input[type="password"] { width: 100%; padding: 0.75rem; border: 1px solid hsl(var(--border)); border-radius: 8px; font-size: 0.95rem; background: hsl(var(--background)); color: hsl(var(--foreground)); box-sizing: border-box; }
-            .form-group input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 15%); }
+            .form-group input:focus { outline: none; border-color: hsl(var(--brand-text)); box-shadow: 0 0 0 3px hsl(var(--primary) / 15%); }
             .password-field { position: relative; }
-            .password-toggle { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: hsl(var(--primary)); cursor: pointer; font-size: 0.85rem; font-weight: 500; padding: 0.25rem; }
+            .password-toggle { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: hsl(var(--brand-text)); cursor: pointer; font-size: 0.85rem; font-weight: 500; padding: 0.25rem; }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.15s; text-align: center; text-decoration: none; }
             .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .btn-primary:hover { background: hsl(var(--primary)); filter: brightness(0.9); }
             .btn-full { width: 100%; }
             .auth-footer { text-align: center; }
-            .auth-footer a { color: hsl(var(--primary)); text-decoration: none; font-size: 0.9rem; }
+            .auth-footer a { color: hsl(var(--brand-text)); text-decoration: none; font-size: 0.9rem; }
             .auth-footer a:hover { text-decoration: underline; }
             .auth-footer p { margin-top: 0.75rem; color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .auth-success { background: hsl(142 76% 95%); border: 1px solid hsl(142 76% 80%); color: hsl(142 76% 30%); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; text-align: center; }
+            [hidden] { display: none !important; }
+            .auth-message { background: hsl(var(--accent)); border: 1px solid hsl(var(--border)); border-left: 3px solid hsl(0 72% 42%); color: hsl(var(--foreground)); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+            .auth-message a { color: hsl(var(--brand-text)); font-weight: 600; }
             @media (max-width: 480px) { .auth-card { padding: 1.5rem; margin: 0.75rem; } }
         }
 
@@ -179,26 +211,40 @@ public namespace underlayer_web {
                 return params.get('token') || '';
             }
 
+            // UI-6-05: validate the token BEFORE showing a usable-looking form.
+            var resetToken = getToken();
+            if(!resetToken) {
+                document.getElementById('resetForm').hidden = true;
+                document.getElementById('reset-invalid').hidden = false;
+            }
+            function resetError(text) {
+                var box = document.getElementById('reset-error');
+                box.textContent = text;
+                box.hidden = false;
+            }
             document.getElementById('resetForm').addEventListener('submit', function(e) {
                 e.preventDefault();
                 var password = document.getElementById('password').value;
                 var confirmPassword = document.getElementById('confirmPassword').value;
-                var token = getToken();
-                if(password !== confirmPassword) { alert('Passwords do not match.'); return; }
-                if(!token) { alert('Invalid or missing reset token.'); return; }
+                var box = document.getElementById('reset-error');
+                box.textContent = ''; box.hidden = true;
+                if(password !== confirmPassword) { resetError('Passwords do not match.'); return; }
+                if(!resetToken) { resetError('This reset link is invalid or has expired.'); return; }
                 fetch('/api/auth/reset-password', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token: token, password: password })
-                }).then(function(r) { return r.json(); })
-                  .then(function(data) {
-                    if(data.error) { alert(data.error); }
-                    else {
-                        document.getElementById('resetForm').style.display = 'none';
-                        document.getElementById('success-msg').style.display = 'block';
-                        setTimeout(function() { window.location.href = '/login'; }, 2000);
+                    body: JSON.stringify({ token: resetToken, password: password })
+                }).then(function(r) {
+                    return r.json().then(function(d) { return { ok: r.ok, data: d }; });
+                }).then(function(res) {
+                    if(!res.ok || (res.data && res.data.error)) {
+                        resetError((res.data && res.data.error) || 'Could not reset the password. Please try again.');
+                        return;
                     }
-                  }).catch(function() { alert('Network error. Please try again.'); });
+                    document.getElementById('resetForm').style.display = 'none';
+                    document.getElementById('success-msg').style.display = 'block';
+                    setTimeout(function() { window.location.href = '/login'; }, 2000);
+                }).catch(function() { resetError('Network error. Please try again.'); });
             });
         }
 

@@ -168,15 +168,28 @@ public namespace underlayer_web {
         if(src.find_or_npos(string_view("rel=\"manifest\"")) == std::NPOS) {
             out.append_view("<link rel=\"manifest\" href=\"/manifest.webmanifest\">")
         }
+        // UI-6-11: the manifest declares theme_color #112241, but no page
+        // carried it into the tab/browser chrome. Idempotent, like the link.
+        if(src.find_or_npos(string_view("name=\"theme-color\"")) == std::NPOS) {
+            out.append_view("<meta name=\"theme-color\" content=\"#112241\">")
+        }
         out.append_view(whole.subview(at, src.size()))
         var doc = out
+        // UI-6-11: the served head also emits <link rel="icon" href="data:,">,
+        // which is an intentionally empty icon. Rewrite both spellings to the
+        // real /favicon.ico asset (the manifest already links its larger icons).
         var fav = doc.find_or_npos(string_view("href=\"/assets/favicon.png\""))
+        var fav_len : size_t = 26u
+        if(fav == std::NPOS) {
+            fav = doc.find_or_npos(string_view("href=\"data:,\""))
+            fav_len = 13u
+        }
         if(fav == std::NPOS) { return doc }
         var rebuilt = string()
         var dv = doc.to_view()
         rebuilt.append_view(dv.subview(0, fav))
         rebuilt.append_view("href=\"/favicon.ico\"")
-        rebuilt.append_view(dv.subview(fav + 26u, doc.size()))
+        rebuilt.append_view(dv.subview(fav + fav_len, doc.size()))
         return rebuilt
     }
 
@@ -463,12 +476,16 @@ public namespace underlayer_web {
                contract here too: the no-JS "Sign in" opener must never appear
                beside the identity slot (UI-2-18 regression). */
             [hidden] { display: none !important; }
+            /* The scratch page has no shared nav tokens; declare the brand
+               foreground here so the 404's links keep their colour. */
+            :root { --brand-text: 14 90% 38%; }
+            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
             .not-found { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
             .not-found h1 { font-size: 1.75rem; margin: 0 0 0.75rem; color: hsl(var(--foreground)); }
             .not-found p { color: hsl(var(--muted-foreground)); margin: 0 0 1rem; line-height: 1.6; }
             .not-found code { font-family: ui-monospace, 'SFMono-Regular', 'Consolas', monospace; background: hsl(var(--muted)); color: hsl(var(--foreground)); padding: 0.1rem 0.35rem; border-radius: 4px; }
             .not-found-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
-            .not-found a { color: hsl(var(--primary)); font-weight: 600; text-decoration: none; }
+            .not-found a { color: hsl(var(--brand-text)); font-weight: 600; text-decoration: none; }
             .not-found a:hover { text-decoration: underline; text-underline-offset: 3px; }
             .not-found .btn-primary { display: inline-block; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; }
             .not-found .btn-primary:hover { filter: brightness(0.92); text-decoration: none; }

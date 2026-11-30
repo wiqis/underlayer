@@ -49,13 +49,13 @@ public namespace underlayer_web {
             .proof-main .lede { color: hsl(var(--muted-foreground)); line-height: 1.6; }
             .proof-stats { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0; }
             .proof-stat { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1rem 1.25rem; min-width: 9rem; }
-            .proof-value { display: block; font-size: 1.6rem; font-weight: 700; color: hsl(var(--primary)); line-height: 1.2; }
+            .proof-value { display: block; font-size: 1.6rem; font-weight: 700; color: hsl(var(--brand-text)); line-height: 1.2; }
             .proof-label { display: block; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .proof-section { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
             .proof-section h2 { font-size: 1.15rem; margin: 0 0 1rem; }
             .proof-course, .proof-cert { padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border)); }
             .proof-course:last-child, .proof-cert:last-child { border-bottom: none; }
-            .proof-course a, .proof-cert a { color: hsl(var(--primary)); }
+            .proof-course a, .proof-cert a { color: hsl(var(--brand-text)); }
             .proof-empty { color: hsl(var(--muted-foreground)); font-size: 0.9rem; }
             .proof-note { color: hsl(var(--muted-foreground)); font-size: 0.85rem; line-height: 1.6; }
             :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }

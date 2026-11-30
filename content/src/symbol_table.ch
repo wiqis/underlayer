@@ -284,7 +284,7 @@ readelf -sW ./my_program</pre></div>
         .shortcuts-dialog h3 { margin: 0 0 1rem; font-size: 1.1rem; }
         .shortcuts-dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; }
         .shortcuts-dialog dt { font-family: monospace; }
-        .shortcuts-dialog dd { margin: 0; color: #6b7280; }
+        .shortcuts-dialog dd { margin: 0; color: hsl(var(--muted-foreground)); }
         .shortcuts-close { margin-top: 1rem; padding: 0.4rem 1rem; border: 1px solid #d1d5db; border-radius: 4px; background: white; cursor: pointer; }
         kbd { display: inline-block; padding: 0.15rem 0.4rem; border: 1px solid #d1d5db; border-radius: 3px; background: #f9fafb; font-family: monospace; font-size: 0.85em; }
         .lesson.high-contrast { background: #000; color: #fff; }
@@ -323,7 +323,7 @@ readelf -sW ./my_program</pre></div>
         .lesson p { font-size: clamp(0.9rem, 2vw, 1.05rem); }
         .lesson code { font-size: clamp(0.8rem, 1.8vw, 0.95em); }
         .feedback-rating { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.5rem 0.75rem; background: #f9fafb; border-radius: 6px; font-size: 0.85rem; }
-        .feedback-rating span { color: #6b7280; }
+        .feedback-rating span { color: hsl(var(--muted-foreground)); }
         .feedback-btn { padding: 0.3rem 0.7rem; border: 1px solid #d1d5db; border-radius: 4px; background: white; cursor: pointer; font-size: 0.85rem; }
         .feedback-btn:hover { background: #f3f4f6; }
         .feedback-btn.selected { background: #1f2937; color: white; border-color: #1f2937; }

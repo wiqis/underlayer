@@ -19,7 +19,7 @@ public namespace underlayer_web {
         }
         #css {
             .ul-support-footer { max-width: 68ch; margin: 2rem auto 0; padding: 1rem 1rem 2rem; border-top: 1px solid hsl(var(--border, 0 0% 85%)); font-size: 0.85rem; line-height: 1.6; color: hsl(var(--muted-foreground, 0 0% 40%)); text-align: center; }
-            .ul-support-footer a { color: hsl(var(--primary)); }
+            .ul-support-footer a { color: hsl(var(--brand-text)); }
         }
         // The nav is rendered before the page content, so a footer emitted
         // from it lands between the navbar and the hero. Move the one existing
@@ -85,7 +85,7 @@ public namespace underlayer_web {
             .support-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1rem; }
             .support-card h2 { font-size: 1.1rem; line-height: 1.6; margin: 0 0 0.75rem; }
             .support-card p, .support-card li { line-height: 1.6; }
-            .support-card a { color: hsl(var(--primary)); }
+            .support-card a { color: hsl(var(--brand-text)); }
             .btn { display: inline-block; padding: 0.75rem 1.5rem; border-radius: 0.5rem; background: hsl(var(--primary)); color: hsl(0 0% 100%); text-decoration: none; font-weight: 600; }
             @media (max-width: 600px) { .support-main { padding: 1rem 0.75rem 2rem; } .support-card { padding: 1.25rem; } }
         }

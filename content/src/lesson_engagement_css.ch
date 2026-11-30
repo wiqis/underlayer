@@ -23,7 +23,7 @@ public namespace underlayer_content {
             .ul-progress-state { padding: 0.1rem 0.5rem; border-radius: 9999px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); }
             .ul-progress-state.logged { border-color: hsl(142 71% 45%); background: hsl(142 40% 18%); color: hsl(142 72% 75%); }
             .ul-progress-state.due { border-color: hsl(38 92% 50%); background: hsl(38 40% 18%); color: hsl(48 96% 75%); }
-            .ul-progress-state.mastered { border-color: hsl(var(--primary)); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
+            .ul-progress-state.mastered { border-color: hsl(var(--brand-text)); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
             .ul-progress-nav { margin-left: auto; display: flex; gap: 0.5rem; }
             .ul-step { padding: 0.25rem 0.7rem; border: 1px solid hsl(var(--border)); border-radius: 6px; color: hsl(var(--foreground)); text-decoration: none; font-size: 0.8rem; font-weight: 600; background: hsl(var(--card)); }
             .ul-step[hidden] { display: none !important; }

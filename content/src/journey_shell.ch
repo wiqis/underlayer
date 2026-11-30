@@ -140,8 +140,8 @@ public namespace underlayer_content {
             html .lesson:not(.high-contrast) .reading-controls label,
             html .lesson:not(.high-contrast) .reading-controls span { color: hsl(var(--foreground)); }
             html .lesson:not(.high-contrast) .reading-controls select { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
-            html .lesson:not(.high-contrast) .a11y-btn.active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
-            html .lesson:not(.high-contrast) .unit { border-left-color: hsl(var(--primary)); }
+            html .lesson:not(.high-contrast) .a11y-btn.active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--brand-text)); }
+            html .lesson:not(.high-contrast) .unit { border-left-color: hsl(var(--brand-text)); }
             html .lesson:not(.high-contrast) .quiz-option.correct { background: hsl(142 71% 45% / 14%); border-color: hsl(142 71% 45%); color: hsl(var(--foreground)); }
             html .lesson:not(.high-contrast) .quiz-option.wrong { background: hsl(var(--destructive) / 12%); border-color: hsl(var(--destructive)); color: hsl(var(--foreground)); }
             .journey-arrival { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; text-align: center; color: hsl(var(--foreground)); }
@@ -151,7 +151,7 @@ public namespace underlayer_content {
             .journey-energy { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; align-items: center; margin: 0 0 0.75rem; }
             .journey-energy-label { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-right: 0.25rem; }
             .journey-energy-btn { border: 1px solid hsl(var(--border)); border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 0.35rem 0.7rem; font-size: 0.8rem; cursor: pointer; }
-            .journey-energy-btn[aria-pressed="true"] { border-color: hsl(var(--primary)); color: hsl(var(--primary)); background: hsl(var(--primary) / 8%); }
+            .journey-energy-btn[aria-pressed="true"] { border-color: hsl(var(--brand-text)); color: hsl(var(--brand-text)); background: hsl(var(--primary) / 8%); }
             .journey-break { border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--primary)); border-radius: 10px; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 1.25rem; margin-top: 1rem; text-align: center; }
             .journey-break h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
             .journey-break p { color: hsl(var(--muted-foreground)); margin: 0 0 1rem; }
@@ -174,7 +174,7 @@ public namespace underlayer_content {
             .journey-retrieve-ask { margin: 0 0 0.75rem; font-size: 1rem; }
             .journey-recall-label { display: block; font-size: 0.85rem; font-weight: 600; color: hsl(var(--muted-foreground)); margin: 0 0 0.35rem; }
             .journey-recall-input { display: block; width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; margin: 0 0 0.5rem; border: 1px solid hsl(var(--border)); border-radius: 6px; font: inherit; font-size: 1rem; background: hsl(var(--card)); color: hsl(var(--foreground)); }
-            .journey-recall-submit { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+            .journey-recall-submit { border-color: hsl(var(--brand-text)); color: hsl(var(--brand-text)); }
             .journey-ask-earlier { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid hsl(var(--border)); }
             .journey-retrieve-answer { margin: 0.75rem 0 0; font-size: 1rem; color: hsl(var(--muted-foreground)); }
             /* The "Was this helpful?" row is authored in each lesson with
@@ -185,7 +185,7 @@ public namespace underlayer_content {
             .feedback-rating span { color: hsl(var(--muted-foreground)); }
             .feedback-btn { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
             .feedback-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
-            .feedback-btn.selected { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+            .feedback-btn.selected { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--brand-text)); }
             /* The per-lesson stylesheets set `.feedback-thanks { display:none }`
                with a class selector, which silently beat the hidden attribute
                and left "Thanks!" invisible after Yes/No (UI-2-08). */
@@ -206,9 +206,9 @@ public namespace underlayer_content {
             .journey-deep .journey-action-feedback { display: none !important; }
             .journey-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border)); }
             .journey-btn { min-height: 2.75rem; padding: 0.6rem 1rem; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); color: hsl(var(--foreground)); font: inherit; font-size: 1rem; cursor: pointer; text-decoration: none; }
-            .journey-btn:hover:not(:disabled) { border-color: hsl(var(--primary)); background: hsl(var(--accent)); text-decoration: none; }
+            .journey-btn:hover:not(:disabled) { border-color: hsl(var(--brand-text)); background: hsl(var(--accent)); text-decoration: none; }
             .journey-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-            .journey-start, .journey-continue { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-weight: 600; }
+            .journey-start, .journey-continue { background: hsl(var(--primary)); border-color: hsl(var(--brand-text)); color: hsl(var(--primary-foreground)); font-weight: 600; }
             .journey-start:hover, .journey-continue:hover:not(:disabled) { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
             .journey-reveal { border-color: hsl(var(--border)); color: hsl(var(--muted-foreground)); }
             .journey-paused { padding: 1.5rem; text-align: center; border: 1px dashed hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); color: hsl(var(--foreground)); }
@@ -217,7 +217,7 @@ public namespace underlayer_content {
             .journey-finish-head { font-size: 1.2rem; margin: 0 0 0.5rem; }
             .journey-finish-line { font-size: 1rem; max-width: 68ch; margin: 0 auto 1.25rem; }
             .journey-start-panel { max-width: 68ch; margin: 1.25rem auto 2rem; padding: 1.5rem; border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--primary)); border-radius: 12px; background: hsl(var(--card)); color: hsl(var(--foreground)); font-family: var(--font-sans); }
-            .journey-start-eyebrow { margin: 0 0 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: hsl(var(--primary)); font-weight: 700; }
+            .journey-start-eyebrow { margin: 0 0 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: hsl(var(--brand-text)); font-weight: 700; }
             .journey-start-line { margin: 0 0 1rem; font-size: 1.05rem; max-width: 68ch; }
             .journey-start-note { margin: 0.75rem 0 0; font-size: 0.9rem; color: hsl(var(--muted-foreground)); }
             .journey-display { flex-basis: 100%; margin-top: 0.75rem; }

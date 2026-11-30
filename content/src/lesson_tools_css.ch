@@ -29,8 +29,8 @@ public namespace underlayer_content {
             .ul-chip-link:hover { text-decoration: underline; }
             .ul-tool { font: inherit; padding: 0.3rem 0.7rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--foreground)); cursor: pointer; font-weight: 600; }
             .ul-tool:hover { background: hsl(var(--accent)); }
-            .ul-tool-on { border-color: hsl(var(--primary)); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
-            .ul-tool-primary { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(0 0% 100%); }
+            .ul-tool-on { border-color: hsl(var(--brand-text)); background: hsl(217 40% 18%); color: hsl(214 95% 78%); }
+            .ul-tool-primary { border-color: hsl(var(--brand-text)); background: hsl(var(--primary)); color: hsl(0 0% 100%); }
             .ul-tool-primary:hover { background: hsl(217 91% 55%); }
             .ul-tools-offline { margin: 0.4rem 0 0; font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .ul-tools-offline[hidden] { display: none !important; }

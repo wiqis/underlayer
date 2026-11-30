@@ -137,7 +137,7 @@ public namespace underlayer_web {
             .ns-body { flex: 1 1 auto; min-width: 0; }
             .ns-what { font-size: 0.93rem; margin: 0 0 0.15rem; }
             .ns-why { font-size: 0.83rem; margin: 0; color: hsl(var(--muted-foreground)); }
-            .ns-go { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; }
+            .ns-go { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: hsl(var(--brand-text)); text-decoration: none; }
             .ns-go:hover { text-decoration: underline; }
             /* A review outranks a new concept, so it is the one item allowed to
                be visually stronger. Everything else is deliberately the same

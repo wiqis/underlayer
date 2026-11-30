@@ -138,7 +138,7 @@ public namespace underlayer_web {
             .stat-number { font-size: 2rem; font-weight: 700; color: hsl(var(--foreground)); }
             .stat-label { font-size: 0.85rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; }
             .stat-mastered .stat-number { color: hsl(142 76% 36%); }
-            .stat-learning .stat-number { color: hsl(38 92% 50%); }
+            .stat-learning .stat-number { color: hsl(38 92% 32%); }
             .stat-reviewing .stat-number { color: hsl(0 84% 60%); }
             .progress-section { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
             .progress-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
@@ -158,8 +158,8 @@ public namespace underlayer_web {
             .queue-stats { display: flex; justify-content: space-around; margin-bottom: 1rem; }
             .queue-stat { text-align: center; }
             .queue-count { font-size: 1.5rem; font-weight: 700; }
-            .queue-new { color: hsl(var(--primary)); }
-            .queue-due { color: hsl(38 92% 50%); }
+            .queue-new { color: hsl(var(--brand-text)); }
+            .queue-due { color: hsl(38 92% 32%); }
             .queue-mastered { color: hsl(142 76% 36%); }
             .queue-label { font-size: 0.8rem; color: hsl(var(--muted-foreground)); }
             .btn { display: inline-block; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer; border: none; text-decoration: none; }
@@ -168,7 +168,7 @@ public namespace underlayer_web {
             .concept-progress-list { display: flex; flex-direction: column; gap: 0.5rem; }
             .concept-row { display: flex; align-items: center; padding: 0.75rem 1rem; background: hsl(var(--secondary)); border-radius: 8px; }
             .concept-name { flex: 1; font-size: 0.9rem; color: hsl(var(--foreground)); }
-            .concept-link { color: hsl(var(--primary)); font-size: 0.8rem; text-decoration: none; margin-left: 1rem; }
+            .concept-link { color: hsl(var(--brand-text)); font-size: 0.8rem; text-decoration: none; margin-left: 1rem; }
             .concept-link:hover { text-decoration: underline; }
             .muted { color: hsl(var(--muted-foreground)); text-align: center; padding: 2rem; }
             @media (max-width: 768px) {

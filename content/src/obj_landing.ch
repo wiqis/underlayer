@@ -115,7 +115,7 @@ public func render_obj_landing() : string {
 
     #css {
         .specimen-link { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; background: hsl(var(--secondary)); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
-        .specimen-link a { color: hsl(var(--primary)); font-weight: 600; }
+        .specimen-link a { color: hsl(var(--brand-text)); font-weight: 600; }
         .specimen-toolchain { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
         body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.7; margin: 0; color: #111827; background: #ffffff; }
         .course-landing { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
@@ -134,8 +134,8 @@ public func render_obj_landing() : string {
         .concept-list li:last-child { border-bottom: none; }
         .concept-list a { color: #2563eb; text-decoration: none; }
         .concept-list a:hover { text-decoration: underline; }
-        .concept-time { color: #6b7280; font-size: 0.85rem; white-space: nowrap; }
-        .module-note { font-size: 0.9rem; color: #6b7280; font-style: italic; }
+        .concept-time { color: hsl(var(--muted-foreground)); font-size: 0.85rem; white-space: nowrap; }
+        .module-note { font-size: 0.9rem; color: hsl(var(--muted-foreground)); font-style: italic; }
         .course-footer-note { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid #e5e7eb; color: #4b5563; font-size: 0.95rem; }
         code { background: #f3f4f6; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9em; }
         @media (max-width: 640px) { .course-landing { padding: 1.5rem 1rem 3rem; } }

@@ -75,7 +75,7 @@ public namespace underlayer_content {
             .ul-signin-advisory { display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin: 0.75rem auto; max-width: 68ch; padding: 0.75rem 1.25rem; border: 1px solid hsl(var(--primary) / 30%); border-radius: 10px; background: hsl(var(--accent)); color: hsl(var(--muted-foreground)); font-size: 1rem; line-height: 1.6; }
             .ul-signin-advisory[hidden] { display: none !important; }
             .ul-advisory-text { color: hsl(var(--muted-foreground)); }
-            .ul-advisory-cta { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 0.75rem; color: hsl(var(--primary)); font-weight: 600; text-decoration: none; border-radius: 6px; }
+            .ul-advisory-cta { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 0.75rem; color: hsl(var(--brand-text)); font-weight: 600; text-decoration: none; border-radius: 6px; }
             .ul-advisory-cta:hover { text-decoration: underline; background: hsl(var(--primary) / 10%); }
             .ul-advisory-alt { color: hsl(var(--muted-foreground)); text-decoration: underline; font-size: 0.9rem; }
         }

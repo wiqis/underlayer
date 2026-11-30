@@ -52,7 +52,7 @@ public namespace underlayer_web {
             .navbar { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 0.25rem; column-gap: 1rem; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
-            .nav-brand:hover { color: hsl(var(--primary)); text-decoration: none; }
+            .nav-brand:hover { color: hsl(var(--brand-text)); text-decoration: none; }
             .nav-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; font-weight: 500; padding: 0.5rem 0.6rem; border-radius: 6px; transition: all 0.15s; white-space: nowrap; }
             .nav-link:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); text-decoration: none; }
             .nav-right { display: flex; align-items: center; gap: 0.75rem; }
@@ -65,7 +65,7 @@ public namespace underlayer_web {
             .page-header { margin-bottom: 1.5rem; }
             .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
             .subtitle { color: hsl(var(--muted-foreground)); }
-            .back-link { color: hsl(var(--primary)); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
+            .back-link { color: hsl(var(--brand-text)); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-top: 0.5rem; }
             .back-link:hover { text-decoration: underline; }
             .legend { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
             .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: hsl(var(--muted-foreground)); }
@@ -81,7 +81,7 @@ public namespace underlayer_web {
             .module-title { font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); }
             .concept-list { display: flex; flex-direction: column; padding: 0.5rem 1rem 1rem 1rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-top: none; border-radius: 0 0 10px 10px; gap: 0.25rem; }
             .concept-node { display: block; padding: 0.75rem 1rem; border-radius: 8px; text-decoration: none; transition: all 0.15s; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
-            .concept-node:hover { border-color: hsl(var(--primary)); text-decoration: none; transform: translateX(4px); }
+            .concept-node:hover { border-color: hsl(var(--brand-text)); text-decoration: none; transform: translateX(4px); }
             .concept-node.status-not-started { border-left: 4px solid hsl(var(--muted)); }
             .concept-node.status-learning { border-left: 4px solid hsl(38 92% 50%); background: hsl(38 92% 50% / 5%); }
             .concept-node.status-reviewing { border-left: 4px solid hsl(var(--primary)); background: hsl(217 91% 60% / 5%); }
