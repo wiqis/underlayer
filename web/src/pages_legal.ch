@@ -79,7 +79,8 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: chosen theme, not OS preference (see pages_help.ch). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.25rem; }
@@ -196,7 +197,8 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: chosen theme, not OS preference (see pages_help.ch). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .help-nav-links { display: flex; gap: 1.25rem; }

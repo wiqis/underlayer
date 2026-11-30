@@ -81,6 +81,13 @@ public namespace underlayer_web {
             // now land here. localStorage is only an offline fallback.
             var todaySessions = [];
             var todayCompleted = false;
+            // UI-7-02: the offline fallback is per LEARNER, not per browser.
+            // `ul_guest_id` is one browser-wide value, so without this the
+            // second account in the same browser inherited the first account's
+            // day ("About 40 minutes", its rows and its Done state) while the
+            // server correctly answered [] / "Ready when you are". Resolved from
+            // /api/auth/me before any fallback read; 'anon' is the offline case.
+            var todayOwner = 'anon';
             // UI-5-06: a stale response from an older build/complete request
             // must never overwrite a newer plan. Every async step captures the
             // generation it started with and applies only if it is still current.
@@ -104,7 +111,7 @@ public namespace underlayer_web {
                 var d = new Date();
                 return d.getFullYear() + '-' + todayPad(d.getMonth() + 1) + '-' + todayPad(d.getDate());
             }
-            function todayKey() { return 'ul_today_plan_v1_' + (todayGuest() || 'anon'); }
+            function todayKey() { return 'ul_today_plan_v1_' + (todayOwner || 'anon'); }
             function todayReadFallback() {
                 try {
                     var raw = localStorage.getItem(todayKey());
@@ -403,14 +410,25 @@ public namespace underlayer_web {
                     todayRender();
                 });
             }
+            // Resolve the owner BEFORE reading the fallback. Rendering the
+            // anonymous key first would flash account A's rows to account B --
+            // the exact leak this fixes. An unreachable server degrades to the
+            // anonymous key, which is the honest offline answer.
+            function todayStartAs(owner) {
+                todayOwner = owner || 'anon';
+                todayUseFallback();
+                todayRender();
+                todayLoadStatus();
+            }
             document.addEventListener('DOMContentLoaded', function() {
                 var b = document.getElementById('today-generate');
                 var d = document.getElementById('today-complete');
                 if (b) { b.onclick = todayBuild; }
                 if (d) { d.onclick = todayDone; }
-                todayUseFallback();
-                todayRender();
-                todayLoadStatus();
+                fetch('/api/auth/me', { credentials: 'same-origin' })
+                    .then(function(r) { if (!r.ok) { throw new Error('http ' + r.status); } return r.json(); })
+                    .then(function(me) { todayStartAs(me && me.learner_id ? me.learner_id : 'anon'); })
+                    .catch(function() { todayStartAs('anon'); });
             });
         }
         return underlayer_web::send_page(&page)

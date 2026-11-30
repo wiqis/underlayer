@@ -114,6 +114,19 @@ public namespace underlayer_content {
                 window.__ulIdentityWatchers.push(cb);
             };
 
+            // UI-7-01: a transport failure, a non-200 or a malformed body is an
+            // UNKNOWN identity, not a definite "signed out" answer. Painting
+            // null on a parse error is what stripped the nav chip and the lesson
+            // tools from a real learner whose profile had one bad field. Leave
+            // the last known state alone and keep the identity watchers pending;
+            // the server remains the only authority on the session, so an
+            // anonymous visitor still shows the static "Sign in" opener and a
+            // genuinely signed-out reader is handled by the explicit paint(null)
+            // in __ulSignOut / the deactivate flow.
+            window.__ulPaintIdentityUnknown = function() {
+                window.__ulIdentityResolved = false;
+            };
+
             window.__ulPaintIdentity = function(me) {
                 var slot = document.getElementById('ul-identity');
                 if (!slot) { return; }
@@ -247,6 +260,20 @@ public namespace underlayer_content {
                     .then(function() {
                         try { localStorage.removeItem('session_token'); } catch (e) { }
                         try { localStorage.removeItem('ul_identity_name'); } catch (e) { }
+                        // UI-7-02: drop every learner-keyed Today fallback so a
+                        // different account in this browser cannot inherit the
+                        // previous one's offline plan. Bounded prefix scan.
+                        try {
+                            var tk = 0;
+                            var todayKeys = [];
+                            while (tk < localStorage.length) {
+                                var key = localStorage.key(tk);
+                                if (key && key.indexOf('ul_today_plan_v1_') === 0) { todayKeys.push(key); }
+                                tk = tk + 1;
+                            }
+                            var tki = 0;
+                            while (tki < todayKeys.length) { localStorage.removeItem(todayKeys[tki]); tki = tki + 1; }
+                        } catch (e) { }
                         window.__ulPaintIdentity(null);
                         var acts = document.getElementById('ul-tools-actions');
                         if (acts) { acts.hidden = true; }
@@ -289,14 +316,20 @@ public namespace underlayer_content {
                 window.__ulShowOffline(false);
                 fetch('/api/auth/me', { credentials: 'same-origin', headers: window.__ulHeaders() })
                     .then(function(r) {
-                        if (!r.ok) { return null; }
-                        return r.json();
+                        if (!r.ok) { window.__ulPaintIdentityUnknown(); return undefined; }
+                        return r.json().catch(function() {
+                            // A 200 with an unparsable body is exactly the
+                            // malformed-field case: unknown, never signed-out.
+                            window.__ulPaintIdentityUnknown();
+                            return undefined;
+                        });
                     })
                     .then(function(d) {
+                        if (d === undefined) { return; }
                         if (!d || d.error) { window.__ulPaintIdentity(null); return; }
                         window.__ulPaintIdentity(d);
                     })
-                    .catch(function() { window.__ulPaintIdentity(null); });
+                    .catch(function() { window.__ulPaintIdentityUnknown(); });
             };
 
             document.addEventListener('DOMContentLoaded', function() { window.__ulLoadIdentity(); });
@@ -305,13 +338,21 @@ public namespace underlayer_content {
 
     public func render_identity_css(page : &mut HtmlPage) {
         #css {
-            .ul-signin { font-size: 0.9rem; font-weight: 600; color: hsl(var(--brand-text)); text-decoration: none; white-space: nowrap; min-height: 2.75rem; display: inline-flex; align-items: center; padding: 0.5rem 0.7rem; border-radius: 6px; }
+            /* UI-7-03: cap the label and ellipsize it. The full name stays in
+               the title attribute (set in __ulPaintIdentity) and in the
+               accessible text, so nothing is lost -- only the visual width.
+               inline-block is required: text-overflow has no effect on a flex
+               container's bare text node. */
+            .ul-signin { font-size: 0.9rem; font-weight: 600; color: hsl(var(--brand-text)); text-decoration: none; white-space: nowrap; min-height: 2.75rem; display: inline-block; box-sizing: border-box; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 2.75rem; padding: 0 0.7rem; border-radius: 6px; }
             .ul-signin:hover { text-decoration: underline; background: hsl(var(--accent)); }
             .ul-signed-in { color: hsl(var(--muted-foreground)); }
             .ul-signed-in:hover { color: hsl(var(--brand-text)); }
             .ul-signout { font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 0.65rem; min-height: 2.75rem; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); cursor: pointer; white-space: nowrap; }
             .ul-signout:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
-            .nav-identity { display: inline-flex; align-items: center; gap: 0.4rem; }
+            /* UI-7-03: the identity slot is one flex item; without a cap a
+               120-character name pushes the nav toggle off-screen at 768px. */
+            .nav-identity { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; max-width: 16rem; }
+            .nav-identity .ul-signout { flex-shrink: 0; }
             .ul-nav-signin[hidden] { display: none; }
         }
     }

@@ -157,6 +157,18 @@ public namespace underlayer_web {
             ci = ci + 1
         }
         var q_esc = query.copy()
+        // UI-7-09: an unbroken 500-character query in the echoed summary
+        // created ~4.4k px of horizontal scroll. Echo a bounded prefix in the
+        // visible text and keep the FULL value in the title attribute. Trim to
+        // a UTF-8 boundary so a multibyte character is never cut in half.
+        var q_short = string()
+        var qcut : size_t = 80
+        if(query.size() > qcut) {
+            while(qcut > 0 && (query.at(qcut - 1) as i64) < 0) { qcut = qcut - 1 }
+            q_short.append_view(query.to_view().subview(0, qcut))
+            q_short.append_view("...")
+        } else { q_short = query.copy() }
+        var q_short_esc = q_short.copy()
         // One count line, one meaning: how many results, for which query and
         // filters, drawn from how many concepts. The old "Found 2 of 114 of
         // 336 concepts" was two fractions nobody could parse.
@@ -185,7 +197,7 @@ public namespace underlayer_web {
         // its count is a page a checker (or a reader) cannot distinguish from
         // a broken query.
         var zero_count = string("Found 0 results for ")
-        zero_count.append_string(query)
+        zero_count.append_string(&q_short)
         zero_count.append_view(" in ")
         zero_count.append_string(&filter_desc)
         zero_count.append_view(", from ")
@@ -200,11 +212,11 @@ public namespace underlayer_web {
         }
         if(total == 0) {
             #html {
-                <p class="result-count">{zero_esc}</p>
+                <p class="result-count" title={q_esc}>{zero_esc}</p>
             }
             #html {
                 <div class="empty-state">
-                    <p class="no-hits">Nothing in {searched} concepts matches <strong>{q_esc}</strong> with these filters.</p>
+                    <p class="no-hits">Nothing in {searched} concepts matches <strong title={q_esc}>{q_short_esc}</strong> with these filters.</p>
                     <p class="empty-hint">Search is a case-insensitive substring match over concept titles, descriptions, module names and course titles. A shorter word is worth trying &mdash; and <a href="/search?q=byte">the byte search</a> shows every result, 25 at a time.</p>
                 </div>
             }
@@ -214,7 +226,7 @@ public namespace underlayer_web {
         var tn = underlayer_core::int_to_string(total as i64)
         count_line.append_string(&tn)
         count_line.append_view(" results for ")
-        count_line.append_string(query)
+        count_line.append_string(&q_short)
         count_line.append_view(" in ")
         count_line.append_string(&filter_desc)
         count_line.append_view(", from ")
@@ -223,7 +235,7 @@ public namespace underlayer_web {
         count_line.append_view(" concepts.")
         var count_esc = count_line.copy()
         #html {
-            <p class="result-count">{count_esc}</p>
+            <p class="result-count" title={q_esc}>{count_esc}</p>
         }
         if(filters.status.size() > 0 && !signed_in) {
             #html {

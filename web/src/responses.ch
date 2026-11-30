@@ -479,7 +479,16 @@ public namespace underlayer_web {
             /* The scratch page has no shared nav tokens; declare the brand
                foreground here so the 404's links keep their colour. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05/06: this scratch sheet is standalone, so it must carry
+               both tokens itself: the chosen theme drives links, and the shared
+               dark primary-foreground keeps the skip-link and primary button
+               legible on brand orange (white-on-orange was 3.14:1). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
+            /* The frozen app.css declares html:root { --primary-foreground: 0
+               0% 100% } AFTER this inline sheet, so an equal-specificity token
+               loses the cascade. :root:root raises specificity only; the value
+               is still the shared dark ink, never a second white-on-orange. */
+            html:root:root { --primary-foreground: 240 10% 10%; }
             .not-found { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
             .not-found h1 { font-size: 1.75rem; margin: 0 0 0.75rem; color: hsl(var(--foreground)); }
             .not-found p { color: hsl(var(--muted-foreground)); margin: 0 0 1rem; line-height: 1.6; }

@@ -40,9 +40,12 @@ public namespace underlayer_web {
             .empty-state { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.5rem; }
             .empty-state p { margin: 0.35rem 0; }
             .empty-hint { color: hsl(var(--muted-foreground)); font-size: 0.9rem; max-width: 80ch; }
-            .no-hits { font-size: 1rem; }
+            /* UI-7-09: this compiler rejects `overflow-wrap: anywhere`, so the
+               bounded echo is additionally allowed to break inside a word. */
+            .no-hits { font-size: 1rem; word-break: break-word; }
+            .no-hits strong { word-break: break-word; }
             code { background: hsl(var(--accent)); padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.9em; }
-            .result-count { color: hsl(var(--muted-foreground)); font-size: 0.95rem; margin-bottom: 0.25rem; }
+            .result-count { color: hsl(var(--muted-foreground)); font-size: 0.95rem; margin-bottom: 0.25rem; word-break: break-word; }
             .result-truncated { color: hsl(var(--muted-foreground)); font-size: 0.85rem; margin-bottom: 1rem; }
             .result-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; }
             .result { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 1.1rem 1.25rem; }

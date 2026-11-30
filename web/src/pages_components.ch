@@ -92,7 +92,8 @@ public namespace underlayer_web {
         #css {
             body { font-family: system-ui, sans-serif; margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); }
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: chosen theme, not the OS preference. */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .comp-nav { display: flex; gap: 1.5rem; align-items: center; padding: 0.75rem 2rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
             .comp-brand { font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
             .comp-link { color: hsl(var(--muted-foreground)); text-decoration: none; font-size: 0.9rem; }

@@ -413,18 +413,31 @@ public namespace underlayer_web {
             return send_error(404u, &err)
         }
         var profile = underlayer_repository::get_profile(db, &learner_id)
+        // UI-7-01: escape EVERY string at the JSON boundary. A display name
+        // containing a double quote used to emit `{"name":"O"Neil",...}`, which
+        // is not JSON; the nav's `r.json()` threw and a genuinely signed-in
+        // learner was painted as anonymous with all lesson tools stripped.
+        // json_escape is additive (same shape) and preserves UTF-8 bytes, so a
+        // CJK or accented name survives unchanged; use the same helper the
+        // note/study-plan handlers already use rather than a second escaper.
+        var id_esc = underlayer_core::json_escape(&learner.id.to_view())
+        var name_esc = underlayer_core::json_escape(&learner.name.to_view())
+        var email_esc = underlayer_core::json_escape(&learner.email.to_view())
+        var username_esc = underlayer_core::json_escape(&profile.username.to_view())
+        var display_esc = underlayer_core::json_escape(&profile.display_name.to_view())
+        var avatar_esc = underlayer_core::json_escape(&profile.avatar_url.to_view())
         var resp = string("{\"learner_id\":\"")
-        resp.append_string(&learner.id)
+        resp.append_view(id_esc.to_view())
         resp.append_view("\",\"name\":\"")
-        resp.append_string(&learner.name)
+        resp.append_view(name_esc.to_view())
         resp.append_view("\",\"email\":\"")
-        resp.append_string(&learner.email)
+        resp.append_view(email_esc.to_view())
         resp.append_view("\",\"username\":\"")
-        resp.append_string(&profile.username)
+        resp.append_view(username_esc.to_view())
         resp.append_view("\",\"display_name\":\"")
-        resp.append_string(&profile.display_name)
+        resp.append_view(display_esc.to_view())
         resp.append_view("\",\"avatar_url\":\"")
-        resp.append_string(&profile.avatar_url)
+        resp.append_view(avatar_esc.to_view())
         resp.append_view("\"}")
         return send_json_str(&resp)
     }

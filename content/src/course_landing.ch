@@ -267,7 +267,12 @@ using underlayer_models::Course
                                 if (paid && !entitled) {
                                     enrol.textContent = 'This course needs a pass. Your progress is saved.';
                                     var buy = document.createElement('a');
-                                    buy.href = '/account/purchase';
+                                    // UI-7-08: the server stamps the shared
+                                    // account URL on <body> (same source as the
+                                    // 402 page). A local /account/purchase route
+                                    // does not exist on this app and 404s.
+                                    var purchase = document.body.getAttribute('data-purchase-url');
+                                    buy.href = purchase ? purchase : 'https://account.wiqis.com/purchase';
                                     // A leading space in the link's own label
                                     // avoids createTextNode, which the Node
                                     // script harness used by integration_check

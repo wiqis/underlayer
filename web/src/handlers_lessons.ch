@@ -161,9 +161,18 @@ public namespace underlayer_web {
     private func mark_course_entitlement(src : &string, paid : bool, entitled : bool) : string {
         var at = src.find_or_npos(string_view("<body>"))
         if(at == std::NPOS) { return src.copy() }
-        var attrs = string("<body data-course-paid=\"0\" data-course-entitled=\"0\">")
-        if(paid) { attrs = string("<body data-course-paid=\"1\" data-course-entitled=\"0\">") }
-        if(paid && entitled) { attrs = string("<body data-course-paid=\"1\" data-course-entitled=\"1\">") }
+        // UI-7-08: stamp the SAME public purchase URL the 402 lesson page uses,
+        // derived from the fleet-wide ACCOUNT_URL config. The landing's client
+        // script read a local /account/purchase route that 404s on this app.
+        var purchase = underlayer_web::purchase_url()
+        var purchase_safe = underlayer_core::html_escape(&purchase)
+        var attrs = string("<body data-course-paid=\"")
+        if(paid) { attrs.append_view("1") } else { attrs.append_view("0") }
+        attrs.append_view("\" data-course-entitled=\"")
+        if(paid && entitled) { attrs.append_view("1") } else { attrs.append_view("0") }
+        attrs.append_view("\" data-purchase-url=\"")
+        attrs.append_view(purchase_safe.to_view())
+        attrs.append_view("\">")
         var out = string()
         out.append_view(src.to_view().subview(0, at))
         out.append_string(&attrs)

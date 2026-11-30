@@ -165,7 +165,10 @@ public namespace underlayer_web {
             /* UI-6-02: the frozen guide bundle defines the brand FOREGROUND
                here; every guide page links the same app.css. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: follow the CHOSEN theme, not the OS preference. An
+               OS-dark reader who picked Light was served the dark link token
+               on a light surface (2.21:1). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
@@ -309,7 +312,10 @@ public namespace underlayer_web {
             /* UI-6-02: the frozen guide bundle defines the brand FOREGROUND
                here; every guide page links the same app.css. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: follow the CHOSEN theme, not the OS preference. An
+               OS-dark reader who picked Light was served the dark link token
+               on a light surface (2.21:1). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
@@ -442,7 +448,10 @@ public namespace underlayer_web {
             /* UI-6-02: the frozen guide bundle defines the brand FOREGROUND
                here; every guide page links the same app.css. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: follow the CHOSEN theme, not the OS preference. An
+               OS-dark reader who picked Light was served the dark link token
+               on a light surface (2.21:1). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }
@@ -606,7 +615,10 @@ public namespace underlayer_web {
             /* UI-6-02: the frozen guide bundle defines the brand FOREGROUND
                here; every guide page links the same app.css. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05: follow the CHOSEN theme, not the OS preference. An
+               OS-dark reader who picked Light was served the dark link token
+               on a light surface (2.21:1). */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
             .help-nav { background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); padding: 0.75rem 0; position: sticky; top: 0; z-index: 100; }
             .help-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 2rem; display: flex; align-items: center; justify-content: space-between; }
             .nav-brand { font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground)); text-decoration: none; }

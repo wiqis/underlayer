@@ -15,7 +15,9 @@ public namespace underlayer_web {
         page.defaultUniversalSetup()
         page.defaultPrepare()
         page.injectDefaultComponentsTheme()
-        WiqisTheme(&mut page, false)
+        // UI-7-07: honour the stored `wiqis-theme` like every other surface.
+        // `false` forced data-theme=system and ignored the learner's choice.
+        WiqisTheme(&mut page, true)
         // THE PRE-PAINT THEME, on a page that draws no navbar.
         underlayer_content::render_theme_boot_js(&mut page, false)
         underlayer_content::render_color_scheme_meta(&mut page)
@@ -53,7 +55,10 @@ public namespace underlayer_web {
             /* UI-6-02: these pages draw no shared nav, so declare the brand
                foreground locally. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05/06: chosen theme drives the link token, and the shared
+               dark primary-foreground reaches this standalone sheet too. */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
+            html:root { --primary-foreground: 240 10% 10%; }
             .auth-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: hsl(var(--background)); font-family: system-ui, sans-serif; }
             .auth-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; margin: 1rem; box-shadow: 0 4px 20px hsl(var(--shadow)); }
             .auth-header { text-align: center; margin-bottom: 2rem; }
@@ -119,7 +124,9 @@ public namespace underlayer_web {
         page.defaultUniversalSetup()
         page.defaultPrepare()
         page.injectDefaultComponentsTheme()
-        WiqisTheme(&mut page, false)
+        // UI-7-07: honour the stored `wiqis-theme` like every other surface.
+        // `false` forced data-theme=system and ignored the learner's choice.
+        WiqisTheme(&mut page, true)
         underlayer_content::render_theme_boot_js(&mut page, false)
         underlayer_content::render_color_scheme_meta(&mut page)
         var title = std::string_view("Reset Password — Underlayer")
@@ -169,7 +176,10 @@ public namespace underlayer_web {
             /* UI-6-02: these pages draw no shared nav, so declare the brand
                foreground locally. */
             :root { --brand-text: 14 90% 38%; }
-            @media (prefers-color-scheme: dark) { :root { --brand-text: 11 100% 72%; } }
+            /* UI-7-05/06: chosen theme drives the link token, and the shared
+               dark primary-foreground reaches this standalone sheet too. */
+            [data-theme="dark"] { --brand-text: 11 100% 72%; }
+            html:root { --primary-foreground: 240 10% 10%; }
             .auth-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: hsl(var(--background)); font-family: system-ui, sans-serif; }
             .auth-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 420px; margin: 1rem; box-shadow: 0 4px 20px hsl(var(--shadow)); }
             .auth-header { text-align: center; margin-bottom: 2rem; }

@@ -47,7 +47,14 @@ def is_local(base):
 
 
 def parse_count(html):
-    match = re.search(r'<p class="result-count">Found (\d+)', html)
+    """Read the count from the .result-count paragraph.
+
+    UI-7-09 adds title=<full query> to that paragraph so a 500-character query
+    is not echoed unbroken; the count text itself is unchanged. Accept any
+    attribute list on the <p>, but still require the literal "Found N" inside
+    it. The selector is deliberately narrow -- see the negative plants below.
+    """
+    match = re.search(r'<p class="result-count"[^>]*>Found (\d+)', html)
     return int(match.group(1)) if match else -1
 
 
@@ -128,6 +135,13 @@ def run_selftest():
         "out-of-range page not empty": {
             "html": good, "require_out_of_range_empty": True,
         },
+        # UI-7-09: the count must not be lost when the title attribute moves.
+        "count paragraph renamed": {
+            "html": good.replace('class="result-count"', 'class="other"')},
+        "count text moved out of the paragraph": {
+            "html": good.replace('<p class="result-count">Found 110 of 329 concepts for byte.</p>',
+                                 '<p class="result-count" title="x">Results</p>')
+                    + '<p>Found 110 of 329 concepts for byte.</p>'},
     }
     for label, fixture in plants.items():
         bad, _, _, _ = selftest_evaluator(fixture)
@@ -144,6 +158,16 @@ def run_selftest():
         print("SELFTEST PASS: single-encoded apostrophe accepted")
     else:
         print("FAIL SELFTEST: correct apostrophe rendering rejected")
+        ok = False
+    # Positive control for UI-7-09: the bounded echo with a title attribute
+    # must still be parsed, or the check would reject the corrected page.
+    titled_problems, titled_count, _, _ = selftest_evaluator({
+        "html": good.replace('<p class="result-count">',
+                             '<p class="result-count" title="xxx...">')})
+    if not titled_problems and titled_count == 110:
+        print("SELFTEST PASS: bounded echo with title accepted")
+    else:
+        print("FAIL SELFTEST: bounded echo with title rejected (count=%s)" % titled_count)
         ok = False
     print("DISCOVERY SELFTEST %s" % ("plants rejected + positive control" if ok else "incomplete"))
     return 0 if ok else 1

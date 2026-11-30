@@ -28,9 +28,11 @@ There is ONE key, the company-wide `wiqis-theme` (`system` | `light` | `dark`):
     thing that drifts, so key agreement is asserted here.
   * <meta name="color-scheme" content="light dark"> lets the browser's own
     surfaces (scrollbars, form controls, the frame behind the document) follow.
-    Auth pages (/login, /register) deliberately call WiqisTheme(..., false) so a
-    stored choice is NOT honoured there; the brand script still sets
-    el.style.colorScheme inline, which is the equivalent frame guarantee.
+    The EMBEDDED account pages (/login, /register) still call WiqisTheme(...,
+    false): the account iframe owns identity there. UI-7-07 reversed this for
+    the recovery pages (/forgot-password, /reset-password), which are plain
+    Underlayer forms and now call WiqisTheme(..., true) so the stored choice is
+    honoured like everywhere else. Both facts are asserted below.
   * LESSONS ARE EXEMPT FROM THE BRAND SHELL, not from theming. A lesson page has
     no WiqisTheme and no nav getTheme; it carries only the small boot script and
     its navbar. An older version of this checker asserted "no theme read at all"
@@ -56,6 +58,7 @@ import os
 import re
 import sys
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 BASE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'http://localhost:9000'
@@ -79,9 +82,16 @@ def note(name, detail):
     print('  SKIP  %s  -- %s' % (name, detail))
 
 
-def get(path):
-    with urllib.request.urlopen(BASE + path, timeout=40) as r:
-        return r.read().decode('utf-8', 'replace')
+def get(path, allow_404=False):
+    """Fetch a page body. allow_404 is only for the 404 page itself: its HTTP
+    status is the point, but the rendered body is still a themed surface."""
+    try:
+        with urllib.request.urlopen(BASE + path, timeout=40) as r:
+            return r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as exc:
+        if allow_404 and exc.code == 404:
+            return exc.read().decode('utf-8', 'replace')
+        raise
 
 
 def split_head(html):
@@ -281,6 +291,69 @@ def _light_theme_contrast_check():
           old_amber < 4.5, 'computed %.2f:1' % old_amber)
 
 
+def _r7_standalone_check():
+    """UI-7-05/06/07: the six frozen guide pages plus the auth and 404 sheets.
+
+    These surfaces carry their OWN token declarations, outside the shared app
+    bundle, so the r6 fix never reached them. Two facts are proven: the brand
+    foreground follows the chosen [data-theme] rather than the OS preference,
+    and the shared dark --primary-foreground survives on the standalone sheets
+    (white-on-brand-orange is 3.14:1). Negative plants keep both failures live.
+    """
+    root = Path(__file__).resolve().parent.parent
+    web = root / 'web/src'
+    guide_sources = ['pages_help.ch', 'pages_legal.ch',
+                     'pages_auth_embedded.ch', 'pages_components.ch']
+    auth_source = 'pages_auth.ch'
+    notfound_source = 'responses.ch'
+    for name in guide_sources + [auth_source, notfound_source]:
+        text = (web / name).read_text(encoding='utf-8', errors='replace')
+        check('%s: no OS-driven brand-text token (UI-7-05)' % name,
+              re.search(r'@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{\s*--brand-text', text) is None)
+        check('%s: dark brand-text follows [data-theme] (UI-7-05)' % name,
+              '[data-theme="dark"]' in text and '--brand-text: 11 100% 72%' in text)
+    auth_text = (web / auth_source).read_text(encoding='utf-8', errors='replace')
+    check('recovery pages honour the stored theme (UI-7-07)',
+          auth_text.count('WiqisTheme(&mut page, true)') == 2
+          and 'WiqisTheme(&mut page, false)' not in auth_text)
+    for name in [auth_source, notfound_source]:
+        text = (web / name).read_text(encoding='utf-8', errors='replace')
+        check('%s: dark primary-foreground on standalone sheet (UI-7-06)' % name,
+              '--primary-foreground: 240 10% 10%' in text
+              and '--primary-foreground: 0 0% 100%' not in text)
+    nf = (web / notfound_source).read_text(encoding='utf-8', errors='replace')
+    check('404 token outranks the later frozen bundle (UI-7-06)',
+          'html:root:root { --primary-foreground' in nf,
+          'app.css declares html:root after this inline sheet')
+    # Negative plants: the two old failures must still be rejected by THIS check.
+    white_on_brand = _contrast((1.0, 1.0, 1.0), _hsl_to_rgb(11, 100, 60))
+    check('negative plant: white primary-foreground would still fail (UI-7-06)',
+          white_on_brand < 4.5, 'computed %.2f:1' % white_on_brand)
+    dark_link_on_light = _contrast(_hsl_to_rgb(11, 100, 72), (1.0, 1.0, 1.0))
+    check('negative plant: OS-dark link token on a light surface would fail (UI-7-05)',
+          dark_link_on_light < 4.5, 'computed %.2f:1' % dark_link_on_light)
+    # Served-page proof: the state the browser actually receives.
+    for path in ['/help', '/shortcuts', '/faq', '/about', '/terms', '/privacy',
+                 '/forgot-password', '/reset-password', '/no-such-page']:
+        try:
+            doc = get(path, allow_404=(path == '/no-such-page'))
+        except Exception as e:
+            check('%s: reachable for theme surface check' % path, False, str(e)[:60])
+            continue
+        check('%s: served CSS drives the dark token from data-theme' % path,
+              '[data-theme="dark"]' in doc
+              and re.search(r'@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{\s*--brand-text', doc) is None)
+    for path in ['/forgot-password', '/reset-password']:
+        doc = get(path)
+        check('%s: recovery page honours stored theme (UI-7-07)' % path,
+              '$wiqisThemeAllowStored = false' not in doc,
+              'REVERSED with reason: plain Underlayer form, not the embedded iframe')
+    for path in ['/login', '/register']:
+        doc = get(path)
+        check('%s: embedded account page still ignores stored theme' % path,
+              '$wiqisThemeAllowStored = false' in doc)
+
+
 def main():
     print('theme_check against ' + BASE)
 
@@ -425,6 +498,9 @@ def main():
 
     print('\n[8] light + dark text contrast (UI-6-02 / UI-6-07)')
     _light_theme_contrast_check()
+
+    print('\n[9] frozen guide + auth + 404 standalone surfaces (UI-7-05/06/07)')
+    _r7_standalone_check()
 
     print('\n' + ('theme_check: ALL %d CHECKS PASSED' % len(checks)
                   if not failures
