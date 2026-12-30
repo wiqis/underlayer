@@ -66,8 +66,6 @@
 name: ci
 
 on:
-  push:
-  pull_request:
   schedule:
     # 03:17 UTC daily. Nightly live gates; the founder deploys manually.
     - cron: '17 3 * * *'
